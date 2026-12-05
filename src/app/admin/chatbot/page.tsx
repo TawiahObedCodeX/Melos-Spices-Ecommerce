@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import { requireStaffPage } from "@/lib/auth/session";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { db } from "@/lib/db";
+import { AdminPageHeader } from "@/components/admin/admin-page";
+import { Badge, Stat } from "@/components/ui/card";
+import { Pagination } from "@/components/storefront/pagination";
+import { formatDateTime } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Chatbot",
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminChatbotPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  await requireStaffPage(PERMISSIONS.CHATBOT_MANAGE);
+  const query = await searchParams;
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const pageSize = 20;
+
+  const [conversations, total, messages, escalated] = await Promise.all([
+    db.chatbotConversation.findMany({
+      orderBy: { updatedAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: {
+        user: { select: { name: true, email: true } },
+        supportTicket: { select: { id: true } },
+        messages: { orderBy: { createdAt: "desc" }, take: 1, select: { role: true, content: true, createdAt: true } },
+        _count: { select: { messages: true } },
+      },
+    }),
+    db.chatbotConversation.count(),
+    db.chatbotMessage.count(),
+    db.chatbotConversation.count({ where: { supportTicketId: { not: null } } }),
+  ]);
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+
+  return (
+    <div>
+      <AdminPageHeader
+        eyebrow="Service"
+        title="Chatbot conversations"
+        description="Every assistant conversation, including which ones were escalated to a human support thread. The assistant answers only from catalogue and account data it is allowed to read."
+      />
+
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Conversations" value={total} hint="All time" />
+        <Stat label="Messages" value={messages} hint="Customer and assistant" tone="gold" />
+        <Stat label="Escalated" value={escalated} hint="Became support tickets" tone="clay" />
+        <Stat label="Avg. turns" value={total > 0 ? Math.round(messages / total) : 0} hint="Messages per conversation" />
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+        <ul className="divide-y divide-line">
+          {conversations.length === 0 ? (
+            <li className="px-5 py-10 text-center text-[13px] text-stone">No chatbot conversations yet.</li>
+          ) : (
+            conversations.map((conversation) => {
+              const last = conversation.messages[0];
+              return (
+                <li key={conversation.id} className="px-5 py-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-semibold text-forest">
+                        {conversation.title ?? "Untitled conversation"}
+                      </p>
+                      <p className="text-[11px] text-stone">
+                        {conversation.user?.name ?? "Guest"}
+                        {conversation.user?.email ? ` · ${conversation.user.email}` : ""}
+                        {conversation.visitorId ? ` · visitor ${conversation.visitorId.slice(0, 10)}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-stone">{conversation._count.messages} messages</span>
+                      {conversation.supportTicket ? <Badge tone="clay">Escalated</Badge> : null}
+                    </div>
+                  </div>
+                  {last ? (
+                    <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-stone">
+                      <span className="font-medium text-ink">{last.role === "USER" ? "Customer" : last.role === "ASSISTANT" ? "Assistant" : last.role}:</span>{" "}
+                      {last.content}
+                    </p>
+                  ) : null}
+                  <p className="mt-1 text-[10px] text-stone">Updated {formatDateTime(conversation.updatedAt)}</p>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      </div>
+
+      <div className="mt-4">
+        <Pagination page={page} pageCount={pageCount} basePath="/admin/chatbot" params={{}} />
+      </div>
+    </div>
+  );
+}

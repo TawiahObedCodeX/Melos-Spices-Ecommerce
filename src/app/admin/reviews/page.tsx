@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireStaffPage } from "@/lib/auth/session";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { db } from "@/lib/db";
+import { AdminPageHeader, AdminNotice } from "@/components/admin/admin-page";
+import { Badge, Stat } from "@/components/ui/card";
+import { Pagination } from "@/components/storefront/pagination";
+import { REVIEW_STATUS_LABELS } from "@/lib/constants";
+import { formatDateTime } from "@/lib/utils";
+import { moderateReviewAction } from "@/app/admin/actions";
+
+export const metadata: Metadata = {
+  title: "Reviews",
+  robots: { index: false, follow: false },
+};
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span aria-label={`${rating} out of 5`} className="text-gold">
+      {"★".repeat(rating)}
+      <span className="text-line">{"★".repeat(5 - rating)}</span>
+    </span>
+  );
+}
+
+export default async function AdminReviewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; page?: string; saved?: string; error?: string }>;
+}) {
+  await requireStaffPage(PERMISSIONS.REVIEWS_MODERATE);
+  const query = await searchParams;
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const pageSize = 20;
+  const status = ["PENDING", "APPROVED", "REJECTED"].includes(query.status ?? "") ? query.status : undefined;
+  const where = { deletedAt: null, ...(status ? { status: status as never } : {}) };
+
+  const [reviews, total, pending, approved] = await Promise.all([
+    db.productReview.findMany({
+      where,
+      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: { product: { select: { name: true, slug: true } }, user: { select: { name: true, email: true } } },
+    }),
+    db.productReview.count({ where }),
+    db.productReview.count({ where: { status: "PENDING", deletedAt: null } }),
+    db.productReview.count({ where: { status: "APPROVED", deletedAt: null } }),
+  ]);
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+
+  return (
+    <div>
+      <AdminPageHeader
+        eyebrow="Marketing"
+        title="Reviews"
+        description="Customer reviews are moderated before they appear on product pages. Approving recalculates the product rating from approved reviews only."
+      />
+      <AdminNotice saved={query.saved} error={query.error} />
+
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <Stat label="Awaiting review" value={pending} hint="Pending moderation" tone="clay" />
+        <Stat label="Approved" value={approved} hint="Visible on product pages" />
+        <Stat label="All" value={total} hint="Filtered view" tone="gold" />
+      </div>
+
+      <div className="mb-4 flex flex-wrap gap-1.5">
+        <Link href="/admin/reviews" className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
+        {["PENDING", "APPROVED", "REJECTED"].map((entry) => (
+          <Link key={entry} href={`/admin/reviews?status=${entry}`} className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+            {REVIEW_STATUS_LABELS[entry] ?? entry}
+          </Link>
+        ))}
+      </div>
+
+      <div className="space-y-3">
+        {reviews.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-10 text-center text-[13px] text-stone">No reviews match this filter.</p>
+        ) : (
+          reviews.map((review) => (
+            <article key={review.id} className="rounded-2xl border border-line bg-surface p-5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="text-[13px] font-semibold text-forest">
+                    <Link href={`/product/${review.product.slug}`} className="hover:underline">{review.product.name}</Link>
+                  </p>
+                  <p className="text-[11px] text-stone">{review.user.name} · {review.user.email}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Stars rating={review.rating} />
+                  <Badge tone={review.status === "APPROVED" ? "success" : review.status === "REJECTED" ? "error" : "warning"}>
+                    {REVIEW_STATUS_LABELS[review.status] ?? review.status}
+                  </Badge>
+                  {review.isVerifiedPurchase ? <Badge tone="forest">Verified</Badge> : null}
+                </div>
+              </div>
+              {review.title ? <p className="mt-2 text-[13px] font-medium text-ink">{review.title}</p> : null}
+              <p className="mt-1 text-[13px] leading-relaxed text-stone">{review.body}</p>
+              <p className="mt-2 text-[10px] text-stone">{formatDateTime(review.createdAt)}</p>
+
+              <form action={moderateReviewAction} className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3">
+                <input type="hidden" name="id" value={review.id} />
+                <input type="hidden" name="returnTo" value="/admin/reviews" />
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-stone">Decision</label>
+                  <select name="status" defaultValue={review.status} className="h-9 rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none">
+                    <option value="APPROVED">Approve</option>
+                    <option value="PENDING">Keep pending</option>
+                    <option value="REJECTED">Reject</option>
+                  </select>
+                </div>
+                <div className="min-w-[180px] flex-1">
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-stone">Moderation note</label>
+                  <input name="moderationNote" defaultValue={review.moderationNote ?? ""} className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none" />
+                </div>
+                <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[12px] font-semibold text-cream">Save</button>
+              </form>
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="mt-4">
+        <Pagination page={page} pageCount={pageCount} basePath="/admin/reviews" params={{ status }} />
+      </div>
+    </div>
+  );
+}

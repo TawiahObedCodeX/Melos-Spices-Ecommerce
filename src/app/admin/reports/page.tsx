@@ -1,0 +1,217 @@
+import type { Metadata } from "next";
+import { requireStaffPage } from "@/lib/auth/session";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { db } from "@/lib/db";
+import { AdminPageHeader } from "@/components/admin/admin-page";
+import { Stat } from "@/components/ui/card";
+import { ORDER_STATUS_LABELS } from "@/lib/constants";
+import { formatMoney, formatDate } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Reports",
+  robots: { index: false, follow: false },
+};
+
+function startOfDay(date: Date) {
+  const copy = new Date(date);
+  copy.setHours(0, 0, 0, 0);
+  return copy;
+}
+
+export default async function AdminReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ days?: string }>;
+}) {
+  await requireStaffPage(PERMISSIONS.REPORTS_VIEW);
+  const query = await searchParams;
+  const days = [7, 30, 90].includes(Number(query.days)) ? Number(query.days) : 30;
+
+  const now = new Date();
+  const from = startOfDay(new Date(now.getTime() - (days - 1) * 24 * 60 * 60 * 1000));
+
+  const [paid, paidInRange, ordersByStatus, topProducts, newCustomers, repeatCustomers, topCategories, refundTotals] =
+    await Promise.all([
+      db.order.aggregate({
+        where: { paymentStatus: "SUCCEEDED" },
+        _sum: { grandTotal: true, discountTotal: true, shippingTotal: true },
+        _count: { _all: true },
+      }),
+      db.order.findMany({
+        where: { paymentStatus: "SUCCEEDED", paidAt: { gte: from } },
+        select: { grandTotal: true, paidAt: true, userId: true, shippingTotal: true },
+      }),
+      db.order.groupBy({ by: ["status"], _count: { _all: true } }),
+      db.orderItem.groupBy({
+        by: ["productName"],
+        where: { order: { paymentStatus: "SUCCEEDED", paidAt: { gte: from } } },
+        _sum: { quantity: true, lineTotal: true },
+        orderBy: { _sum: { lineTotal: "desc" } },
+        take: 8,
+      }),
+      db.user.count({ where: { role: { name: "CUSTOMER" }, createdAt: { gte: from } } }),
+      db.order.groupBy({
+        by: ["userId"],
+        where: { paymentStatus: "SUCCEEDED", paidAt: { gte: from } },
+        _count: { _all: true },
+        having: { userId: { _count: { gt: 1 } } },
+      }),
+      db.orderItem.groupBy({
+        by: ["productId"],
+        where: { order: { paymentStatus: "SUCCEEDED", paidAt: { gte: from } }, productId: { not: null } },
+        _sum: { lineTotal: true },
+        orderBy: { _sum: { lineTotal: "desc" } },
+        take: 6,
+      }),
+      db.refund.aggregate({
+        where: { status: "COMPLETED", createdAt: { gte: from } },
+        _sum: { amount: true },
+        _count: { _all: true },
+      }),
+    ]);
+
+  const rangeRevenue = paidInRange.reduce((sum, order) => sum + Number(order.grandTotal), 0);
+  const rangeOrders = paidInRange.length;
+  const rangeAov = rangeOrders > 0 ? rangeRevenue / rangeOrders : 0;
+  const uniqueCustomers = new Set(paidInRange.map((order) => order.userId)).size;
+  const repeatRate = uniqueCustomers > 0 ? Math.round((repeatCustomers.length / uniqueCustomers) * 100) : 0;
+  const totalRevenue = Number(paid._sum.grandTotal ?? 0);
+  const allOrders = paid._count._all;
+
+  const statusTotal = ordersByStatus.reduce((sum, row) => sum + row._count._all, 0);
+
+  return (
+    <div>
+      <AdminPageHeader
+        eyebrow="Overview"
+        title="Reports"
+        description="Revenue, product and customer performance computed live from paid orders. Discounts and refunds are shown separately, never netted silently."
+        actions={
+          <div className="flex gap-1.5">
+            {[7, 30, 90].map((option) => (
+              <a
+                key={option}
+                href={`/admin/reports?days=${option}`}
+                className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${days === option ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
+              >
+                {option}d
+              </a>
+            ))}
+          </div>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label={`Revenue (${days}d)`} value={formatMoney(rangeRevenue)} hint={`${rangeOrders} paid orders`} />
+        <Stat label={`Average order (${days}d)`} value={formatMoney(rangeAov)} hint="Paid orders only" tone="gold" />
+        <Stat label={`New customers (${days}d)`} value={newCustomers} hint="Registered accounts" tone="clay" />
+        <Stat label="Repeat buyers" value={`${repeatRate}%`} hint={`${repeatCustomers.length} returning in range`} />
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="All-time revenue" value={formatMoney(totalRevenue)} hint={`${allOrders} paid orders`} />
+        <Stat label="Discounts given" value={formatMoney(Number(paid._sum.discountTotal ?? 0))} hint="All time, paid orders" />
+        <Stat label="Refunded in range" value={formatMoney(Number(refundTotals._sum.amount ?? 0))} hint={`${refundTotals._count._all} completed refunds`} />
+        <Stat label="Shipping collected" value={formatMoney(Number(paid._sum.shippingTotal ?? 0))} hint="All time, paid orders" tone="gold" />
+      </div>
+
+      <p className="mt-3 text-[11px] text-stone">Range: {formatDate(from)} to {formatDate(now)}.</p>
+
+      <div className="mt-6 grid gap-5 xl:grid-cols-2">
+        <section className="rounded-2xl border border-line bg-surface p-5">
+          <h2 className="font-display text-lg text-forest">Top products by revenue</h2>
+          <p className="mt-0.5 text-[11px] text-stone">Within the selected range, paid orders only.</p>
+          <ol className="mt-4 space-y-3">
+            {topProducts.length === 0 ? (
+              <li className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[12px] text-stone">No paid items in this range.</li>
+            ) : (
+              topProducts.map((product, index) => (
+                <li key={product.productName} className="flex items-center gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest/8 text-[11px] font-bold text-forest">{index + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-medium text-ink">{product.productName}</p>
+                    <p className="text-[11px] text-stone">{product._sum.quantity ?? 0} units</p>
+                  </div>
+                  <span className="text-[12px] font-semibold text-forest">{formatMoney(Number(product._sum.lineTotal ?? 0))}</span>
+                </li>
+              ))
+            )}
+          </ol>
+        </section>
+
+        <section className="rounded-2xl border border-line bg-surface p-5">
+          <h2 className="font-display text-lg text-forest">Orders by status</h2>
+          <p className="mt-0.5 text-[11px] text-stone">All orders, regardless of payment.</p>
+          <ul className="mt-4 space-y-2">
+            {ordersByStatus
+              .sort((a, b) => b._count._all - a._count._all)
+              .map((row) => {
+                const share = statusTotal > 0 ? Math.round((row._count._all / statusTotal) * 100) : 0;
+                return (
+                  <li key={row.status}>
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="text-ink">{ORDER_STATUS_LABELS[row.status] ?? row.status}</span>
+                      <span className="text-stone">{row._count._all} · {share}%</span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-cream">
+                      <div className="h-full rounded-full bg-forest/70" style={{ width: `${Math.max(2, share)}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      </div>
+
+      <section className="mt-5 rounded-2xl border border-line bg-surface p-5">
+        <h2 className="font-display text-lg text-forest">Revenue by category</h2>
+        <p className="mt-0.5 text-[11px] text-stone">Paid order items in the selected range, grouped by product category.</p>
+        <CategoryBreakdown from={from} rows={topCategories} />
+      </section>
+    </div>
+  );
+}
+
+async function CategoryBreakdown({
+  from,
+  rows,
+}: {
+  from: Date;
+  rows: Array<{ productId: string | null; _sum: { lineTotal: unknown } }>;
+}) {
+  const productIds = rows.map((row) => row.productId).filter((id): id is string => Boolean(id));
+  if (productIds.length === 0) {
+    return <p className="mt-4 rounded-xl border border-dashed border-line px-4 py-6 text-center text-[12px] text-stone">No paid items in this range.</p>;
+  }
+  const products = await db.product.findMany({
+    where: { id: { in: productIds } },
+    select: { id: true, category: { select: { name: true } } },
+  });
+  const categoryByProduct = new Map(products.map((product) => [product.id, product.category.name]));
+  const totals = new Map<string, number>();
+  for (const row of rows) {
+    if (!row.productId) continue;
+    const category = categoryByProduct.get(row.productId) ?? "Uncategorised";
+    totals.set(category, (totals.get(category) ?? 0) + Number(row._sum.lineTotal ?? 0));
+  }
+  const grand = Array.from(totals.values()).reduce((sum, value) => sum + value, 0) || 1;
+
+  return (
+    <div className="mt-4 space-y-2">
+      {Array.from(totals.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([category, total]) => (
+          <div key={category}>
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="text-ink">{category}</span>
+              <span className="text-stone">{formatMoney(total)} · {Math.round((total / grand) * 100)}%</span>
+            </div>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-cream">
+              <div className="h-full rounded-full bg-clay/70" style={{ width: `${Math.max(2, (total / grand) * 100)}%` }} />
+            </div>
+          </div>
+        ))}
+      <p className="pt-1 text-[10px] text-stone">Since {formatDate(from)}. Only the top products are included in this breakdown.</p>
+    </div>
+  );
+}

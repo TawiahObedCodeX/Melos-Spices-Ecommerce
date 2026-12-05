@@ -1,0 +1,176 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireStaffPage, userHasPermission } from "@/lib/auth/session";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { db } from "@/lib/db";
+import { AdminPageHeader, AdminNotice } from "@/components/admin/admin-page";
+import { Badge, Stat } from "@/components/ui/card";
+import { Pagination } from "@/components/storefront/pagination";
+import { formatDateTime } from "@/lib/utils";
+import { adjustInventoryAction } from "@/app/admin/actions";
+
+export const metadata: Metadata = {
+  title: "Inventory",
+  robots: { index: false, follow: false },
+};
+
+const field = "h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none";
+
+export default async function AdminInventoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; low?: string; page?: string; saved?: string; error?: string }>;
+}) {
+  const user = await requireStaffPage(PERMISSIONS.INVENTORY_VIEW);
+  const canManage = userHasPermission(user, PERMISSIONS.INVENTORY_MANAGE);
+  const query = await searchParams;
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const pageSize = 20;
+  const q = (query.q ?? "").trim();
+  const lowOnly = query.low === "1";
+
+  const where = {
+    ...(q ? { variant: { OR: [{ sku: { contains: q, mode: "insensitive" as const } }, { product: { name: { contains: q, mode: "insensitive" as const } } }] } } : {}),
+    ...(lowOnly ? { quantity: { lte: db.inventory.fields.lowStockThreshold } } : {}),
+  };
+
+  const [rows, total, totals, recentTxns] = await Promise.all([
+    db.inventory.findMany({
+      where,
+      orderBy: { quantity: "asc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: { variant: { include: { product: { select: { name: true, slug: true } } } } },
+    }),
+    db.inventory.count({ where }),
+    db.inventory.aggregate({ _sum: { quantity: true, reserved: true }, _count: { _all: true } }),
+    db.inventoryTransaction.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 12,
+      include: { inventory: { include: { variant: { include: { product: { select: { name: true } } } } } }, createdBy: { select: { name: true } } },
+    }),
+  ]);
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+
+  return (
+    <div>
+      <AdminPageHeader
+        eyebrow="Catalogue"
+        title="Inventory"
+        description="Live stock, reserved units and movement history. Every adjustment is written to an immutable transaction record with your name attached."
+      />
+      <AdminNotice saved={query.saved} error={query.error} />
+
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Units on hand" value={totals._sum.quantity ?? 0} hint={`${totals._count._all} tracked variants`} />
+        <Stat label="Reserved" value={totals._sum.reserved ?? 0} hint="Held against open orders" tone="gold" />
+        <Stat label="Available" value={(totals._sum.quantity ?? 0) - (totals._sum.reserved ?? 0)} hint="On hand minus reserved" />
+        <Stat label="Low stock" value={await db.inventory.count({ where: { quantity: { lte: db.inventory.fields.lowStockThreshold } } })} hint="At or below threshold" tone="clay" />
+      </div>
+
+      <form className="mb-4 flex flex-wrap gap-2" action="/admin/inventory">
+        <input name="q" defaultValue={q} placeholder="Search product or variant SKU" className="h-10 min-w-[240px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-[13px] focus:border-forest focus:outline-none" />
+        <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-[12px] text-stone">
+          <input type="checkbox" name="low" value="1" defaultChecked={lowOnly} className="h-4 w-4 rounded border-line accent-forest" />
+          Low stock only
+        </label>
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-[13px] font-semibold text-cream">Filter</button>
+      </form>
+
+      <div className="space-y-3">
+        {rows.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-10 text-center text-[13px] text-stone">No inventory rows match this filter.</p>
+        ) : (
+          rows.map((row) => {
+            const available = row.quantity - row.reserved;
+            return (
+              <article key={row.id} className="rounded-2xl border border-line bg-surface p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <Link href={`/product/${row.variant.product.slug}`} className="text-[13px] font-semibold text-forest hover:underline">
+                      {row.variant.product.name}
+                    </Link>
+                    <p className="text-[11px] text-stone">
+                      {row.variant.name} · {row.variant.sku}
+                      {row.batchNumber ? ` · batch ${row.batchNumber}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge tone={row.quantity <= 0 ? "error" : row.quantity <= row.lowStockThreshold ? "warning" : "success"}>
+                      {row.quantity} on hand
+                    </Badge>
+                    {row.reserved > 0 ? <Badge tone="gold">{row.reserved} reserved</Badge> : null}
+                    <span className="text-[11px] text-stone">{available} available</span>
+                  </div>
+                </div>
+
+                {canManage ? (
+                  <form action={adjustInventoryAction} className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3">
+                    <input type="hidden" name="variantId" value={row.variantId} />
+                    <input type="hidden" name="returnTo" value="/admin/inventory" />
+                    <div className="min-w-[110px]">
+                      <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-stone">Type</label>
+                      <select name="mode" className={field} defaultValue="RESTOCK">
+                        <option value="RESTOCK">Restock</option>
+                        <option value="ADJUSTMENT">Adjustment</option>
+                        <option value="RETURN">Return</option>
+                      </select>
+                    </div>
+                    <div className="w-[110px]">
+                      <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-stone">Qty (+/-)</label>
+                      <input name="quantity" type="number" step="1" required placeholder="20" className={field} />
+                    </div>
+                    <div className="min-w-[180px] flex-1">
+                      <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-stone">Note</label>
+                      <input name="note" required placeholder="Supplier delivery #..." className={field} />
+                    </div>
+                    <div className="w-[130px]">
+                      <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-stone">Batch</label>
+                      <input name="batchNumber" defaultValue={row.batchNumber ?? ""} className={field} />
+                    </div>
+                    <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[12px] font-semibold text-cream">Adjust</button>
+                  </form>
+                ) : null}
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      <div className="mt-4">
+        <Pagination page={page} pageCount={pageCount} basePath="/admin/inventory" params={{ q: q || undefined, low: lowOnly ? "1" : undefined }} />
+      </div>
+
+      <section className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="border-b border-line px-5 py-3.5">
+          <h2 className="font-display text-lg text-forest">Recent movements</h2>
+        </div>
+        <ul className="divide-y divide-line">
+          {recentTxns.length === 0 ? (
+            <li className="px-5 py-6 text-center text-[13px] text-stone">No stock movements recorded yet.</li>
+          ) : (
+            recentTxns.map((txn) => (
+              <li key={txn.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-[12px]">
+                <div>
+                  <p className="font-medium text-ink">
+                    {txn.inventory.variant.product.name} · {txn.inventory.variant.name}
+                  </p>
+                  <p className="text-[11px] text-stone">
+                    {txn.type} · {txn.note ?? "No note"}
+                    {txn.createdBy ? ` · ${txn.createdBy.name}` : ""}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className={`font-semibold ${txn.quantity >= 0 ? "text-success" : "text-error"}`}>
+                    {txn.quantity >= 0 ? "+" : ""}{txn.quantity}
+                  </p>
+                  <p className="text-[10px] text-stone">{formatDateTime(txn.createdAt)}</p>
+                </div>
+              </li>
+            ))
+          )}
+        </ul>
+      </section>
+    </div>
+  );
+}

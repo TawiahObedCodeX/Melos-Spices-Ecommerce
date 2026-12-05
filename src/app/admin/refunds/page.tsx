@@ -1,0 +1,162 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireStaffPage } from "@/lib/auth/session";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { db } from "@/lib/db";
+import { AdminPageHeader, AdminNotice } from "@/components/admin/admin-page";
+import { Badge } from "@/components/ui/card";
+import { Pagination } from "@/components/storefront/pagination";
+import { REFUND_STATUS_LABELS } from "@/lib/constants";
+import { formatMoney, formatDateTime } from "@/lib/utils";
+import { updateRefundStatusAction } from "@/app/admin/actions";
+
+export const metadata: Metadata = {
+  title: "Refunds",
+  robots: { index: false, follow: false },
+};
+
+const STATUSES = ["REQUESTED", "APPROVED", "PROCESSING", "COMPLETED", "REJECTED", "FAILED"] as const;
+
+export default async function AdminRefundsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; page?: string; saved?: string; error?: string }>;
+}) {
+  await requireStaffPage(PERMISSIONS.REFUNDS_VIEW);
+  const query = await searchParams;
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const pageSize = 20;
+  const status = query.status && STATUSES.includes(query.status as never) ? query.status : undefined;
+
+  const where = status ? { status: status as never } : {};
+  const [refunds, total] = await Promise.all([
+    db.refund.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: {
+        order: { select: { id: true, orderNumber: true, customerName: true, customerEmail: true, grandTotal: true } },
+        requestedBy: { select: { name: true } },
+        processedBy: { select: { name: true } },
+      },
+    }),
+    db.refund.count({ where }),
+  ]);
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+
+  return (
+    <div>
+      <AdminPageHeader
+        eyebrow="Commerce"
+        title="Refunds"
+        description="Refund requests raised from orders. Approving here records the decision; completing marks the order refunded. Actual money movement through Paystack remains a manual, recorded step."
+      />
+      <AdminNotice saved={query.saved} error={query.error} />
+
+      <div className="mb-4 flex flex-wrap gap-1.5">
+        <Link
+          href="/admin/refunds"
+          className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
+        >
+          All
+        </Link>
+        {STATUSES.map((entry) => (
+          <Link
+            key={entry}
+            href={`/admin/refunds?status=${entry}`}
+            className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
+          >
+            {REFUND_STATUS_LABELS[entry] ?? entry}
+          </Link>
+        ))}
+      </div>
+
+      <div className="space-y-3">
+        {refunds.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-10 text-center text-[13px] text-stone">
+            No refunds match this filter.
+          </p>
+        ) : (
+          refunds.map((refund) => (
+            <article key={refund.id} className="rounded-2xl border border-line bg-surface p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link href={`/admin/orders/${refund.order.id}`} className="font-mono text-[12px] font-semibold text-forest hover:underline">
+                      {refund.order.orderNumber}
+                    </Link>
+                    <Badge
+                      tone={
+                        refund.status === "COMPLETED"
+                          ? "success"
+                          : refund.status === "REJECTED" || refund.status === "FAILED"
+                            ? "error"
+                            : refund.status === "REQUESTED"
+                              ? "warning"
+                              : "forest"
+                      }
+                    >
+                      {REFUND_STATUS_LABELS[refund.status] ?? refund.status}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-[12px] text-stone">
+                    {refund.order.customerName} · {refund.order.customerEmail}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-display text-xl text-clay">{formatMoney(Number(refund.amount))}</p>
+                  <p className="text-[10px] text-stone">of {formatMoney(Number(refund.order.grandTotal))}</p>
+                </div>
+              </div>
+
+              <p className="mt-3 rounded-xl bg-cream px-3 py-2 text-[12px] leading-relaxed text-stone">{refund.reason}</p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-stone">
+                <span>Requested {formatDateTime(refund.createdAt)} by {refund.requestedBy.name}</span>
+                {refund.processedBy ? <span>Handled by {refund.processedBy.name}</span> : null}
+                {refund.adminNote ? <span>Note: {refund.adminNote}</span> : null}
+              </div>
+
+              {["REQUESTED", "APPROVED", "PROCESSING"].includes(refund.status) ? (
+                <form action={updateRefundStatusAction} className="mt-4 flex flex-wrap items-end gap-2 border-t border-line pt-4">
+                  <input type="hidden" name="refundId" value={refund.id} />
+                  <input type="hidden" name="returnTo" value="/admin/refunds" />
+                  <div className="min-w-[150px]">
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-stone">New status</label>
+                    <select
+                      name="status"
+                      required
+                      className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none"
+                    >
+                      <option value="APPROVED">Approve</option>
+                      <option value="PROCESSING">Mark processing</option>
+                      <option value="COMPLETED">Mark completed</option>
+                      <option value="REJECTED">Reject</option>
+                      <option value="FAILED">Mark failed</option>
+                    </select>
+                  </div>
+                  <div className="min-w-[200px] flex-1">
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-stone">Admin note</label>
+                    <input
+                      name="adminNote"
+                      placeholder="Optional note"
+                      className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none"
+                    />
+                  </div>
+                  <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[12px] font-semibold text-cream">
+                    Save
+                  </button>
+                </form>
+              ) : null}
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="mt-4">
+        <Pagination page={page} pageCount={pageCount} basePath="/admin/refunds" params={{ status }} />
+      </div>
+    </div>
+  );
+}

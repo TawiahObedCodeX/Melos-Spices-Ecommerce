@@ -1,0 +1,1331 @@
+
+### desktop home /
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 58 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 42 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 31 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.7 out of 5 from 27 reviews",
+   "scrollWidth": 260,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 58 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 42 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 35 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 31 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 5.0 out of 5",
+   "scrollWidth": 134,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "section.relative.overflow-hidden",
+   "top": 102,
+   "height": 654,
+   "left": 0,
+   "width": 1440
+  },
+  {
+   "el": "section.border-y.border-line.bg-surface",
+   "top": 755,
+   "height": 119,
+   "left": 0,
+   "width": 1440
+  },
+  {
+   "el": "section.container.py-14.lg:py-20",
+   "top": 874,
+   "height": 485,
+   "left": 0,
+   "width": 1280
+  },
+  {
+   "el": "section.bg-surface.py-14.lg:py-20",
+   "top": 1359,
+   "height": 769,
+   "left": 0,
+   "width": 1440
+  },
+  {
+   "el": "section.container.py-14.lg:py-20",
+   "top": 2127,
+   "height": 656,
+   "left": 0,
+   "width": 1280
+  },
+  {
+   "el": "section.bg-surface.py-14.lg:py-20",
+   "top": 2783,
+   "height": 738,
+   "left": 0,
+   "width": 1440
+  },
+  {
+   "el": "section.container.py-14.lg:py-20",
+   "top": 3521,
+   "height": 380,
+   "left": 0,
+   "width": 1280
+  },
+  {
+   "el": "section.border-y.border-line.bg-[#F3EDE2].py-14",
+   "top": 3901,
+   "height": 497,
+   "left": 0,
+   "width": 1440
+  }
+ ]
+}
+
+### desktop shop /shop
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.7 out of 5 from 10 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.7 out of 5 from 6 reviews",
+   "scrollWidth": 251,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.6 out of 5 from 21 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.5 out of 5 from 8 reviews",
+   "scrollWidth": 251,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 5.0 out of 5 from 14 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 35 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 58 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.6 out of 5 from 11 reviews",
+   "scrollWidth": 255,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.7 out of 5 from 9 reviews",
+   "scrollWidth": 251,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 12 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 24 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 2442,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### desktop product /product/tellicherry-black-pepper
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 42 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 42 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 31 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 24 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 19 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.6 out of 5 from 18 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 2252,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### desktop cart /cart
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 516,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### desktop login /login
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-10.lg:py-16",
+   "top": 102,
+   "height": 650,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### desktop register /register
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-10.lg:py-16",
+   "top": 102,
+   "height": 859,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### desktop categories /categories
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 1127,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### desktop search /search?q=cinnamon
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 5.0 out of 5 from 14 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 31 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 841,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### desktop about /about
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div",
+   "top": 102,
+   "height": 2193,
+   "left": 0,
+   "width": 1440
+  }
+ ]
+}
+
+### desktop faq /faq
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 1399,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### desktop checkout /checkout
+{
+ "docWidth": 1440,
+ "vw": 1440,
+ "vh": 1000,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-10.lg:py-16",
+   "top": 102,
+   "height": 650,
+   "left": 0,
+   "width": 1280
+  }
+ ]
+}
+
+### mobile home /
+{
+ "docWidth": 443,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": true,
+ "overflow": [
+  {
+   "el": "span.inline-flex.items-center.gap-1.text-stone",
+   "left": 356,
+   "right": 443,
+   "width": 87
+  },
+  {
+   "el": "span.flex",
+   "left": 356,
+   "right": 416,
+   "width": 60
+  },
+  {
+   "el": "svg",
+   "left": 380,
+   "right": 392,
+   "width": 12
+  },
+  {
+   "el": "svg",
+   "left": 392,
+   "right": 404,
+   "width": 12
+  },
+  {
+   "el": "path",
+   "left": 393,
+   "right": 403,
+   "width": 10
+  },
+  {
+   "el": "svg",
+   "left": 404,
+   "right": 416,
+   "width": 12
+  },
+  {
+   "el": "path",
+   "left": 405,
+   "right": 415,
+   "width": 10
+  },
+  {
+   "el": "span.text-[11px].font-medium.tabular-nums",
+   "left": 420,
+   "right": 443,
+   "width": 23
+  },
+  {
+   "el": "span.inline-flex.items-center.gap-1.text-stone",
+   "left": 356,
+   "right": 443,
+   "width": 87
+  },
+  {
+   "el": "span.flex",
+   "left": 356,
+   "right": 416,
+   "width": 60
+  },
+  {
+   "el": "svg",
+   "left": 380,
+   "right": 392,
+   "width": 12
+  },
+  {
+   "el": "svg",
+   "left": 392,
+   "right": 404,
+   "width": 12
+  }
+ ],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 58 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 42 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 31 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.7 out of 5 from 27 reviews",
+   "scrollWidth": 260,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 58 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 42 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 35 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 31 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 5.0 out of 5",
+   "scrollWidth": 134,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 4,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "section.relative.overflow-hidden",
+   "top": 102,
+   "height": 877,
+   "left": 0,
+   "width": 390
+  },
+  {
+   "el": "section.border-y.border-line.bg-surface",
+   "top": 978,
+   "height": 353,
+   "left": 0,
+   "width": 390
+  },
+  {
+   "el": "section.container.py-14.lg:py-20",
+   "top": 1331,
+   "height": 1454,
+   "left": 0,
+   "width": 390
+  },
+  {
+   "el": "section.bg-surface.py-14.lg:py-20",
+   "top": 2785,
+   "height": 1091,
+   "left": 0,
+   "width": 390
+  },
+  {
+   "el": "section.container.py-14.lg:py-20",
+   "top": 3876,
+   "height": 1049,
+   "left": 0,
+   "width": 390
+  },
+  {
+   "el": "section.bg-surface.py-14.lg:py-20",
+   "top": 4925,
+   "height": 1070,
+   "left": 0,
+   "width": 390
+  },
+  {
+   "el": "section.container.py-14.lg:py-20",
+   "top": 5994,
+   "height": 568,
+   "left": 0,
+   "width": 390
+  },
+  {
+   "el": "section.border-y.border-line.bg-[#F3EDE2].py-14",
+   "top": 6562,
+   "height": 442,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile shop /shop
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.7 out of 5 from 10 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.7 out of 5 from 6 reviews",
+   "scrollWidth": 251,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.6 out of 5 from 21 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.5 out of 5 from 8 reviews",
+   "scrollWidth": 251,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 5.0 out of 5 from 14 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 35 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 58 reviews",
+   "scrollWidth": 261,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.6 out of 5 from 11 reviews",
+   "scrollWidth": 255,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.7 out of 5 from 9 reviews",
+   "scrollWidth": 251,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 12 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 24 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 3511,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile product /product/tellicherry-black-pepper
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 42 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 42 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 31 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 24 reviews",
+   "scrollWidth": 262,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.9 out of 5 from 19 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.6 out of 5 from 18 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 3758,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile cart /cart
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 494,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile login /login
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-10.lg:py-16",
+   "top": 102,
+   "height": 627,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile register /register
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-10.lg:py-16",
+   "top": 102,
+   "height": 959,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile categories /categories
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 2316,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile search /search?q=cinnamon
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 5.0 out of 5 from 14 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "span.sr-only",
+   "text": "Rated 4.8 out of 5 from 31 reviews",
+   "scrollWidth": 258,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 699,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile about /about
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div",
+   "top": 102,
+   "height": 3919,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile faq /faq
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-8.lg:py-12",
+   "top": 102,
+   "height": 1708,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}
+
+### mobile checkout /checkout
+{
+ "docWidth": 390,
+ "vw": 390,
+ "vh": 844,
+ "horizontalOverflow": false,
+ "overflow": [],
+ "clipped": [
+  {
+   "el": "a.sr-only.focus:not-sr-only.focus:fixed.focus:left-4.focus:top-4",
+   "text": "Skip to content",
+   "scrollWidth": 114,
+   "clientWidth": 1
+  },
+  {
+   "el": "label.sr-only",
+   "text": "Email address",
+   "scrollWidth": 105,
+   "clientWidth": 1
+  }
+ ],
+ "badImages": 0,
+ "header": {
+  "height": 102,
+  "bottom": 102
+ },
+ "mainTop": 102,
+ "mainChildren": [
+  {
+   "el": "div.container.py-10.lg:py-16",
+   "top": 102,
+   "height": 627,
+   "left": 0,
+   "width": 390
+  }
+ ]
+}

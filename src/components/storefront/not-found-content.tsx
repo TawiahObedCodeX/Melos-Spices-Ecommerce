@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { SearchX } from "lucide-react";
+
+export function NotFoundContent() {
+  return (
+    <div className="container flex max-w-2xl flex-col items-center py-20 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-forest/8 text-forest">
+        <SearchX className="h-8 w-8" />
+      </span>
+      <p className="mt-6 label-caps">404 — page not found</p>
+      <h1 className="mt-2 font-display text-[36px] leading-tight text-forest sm:text-[44px]">
+        This shelf is empty.
+      </h1>
+      <p className="mt-3 max-w-md text-sm leading-7 text-stone">
+        The page you were looking for may have moved, sold out, or never existed. Try the shop, or search the
+        pantry from the header.
+      </p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <Link href="/shop" className="rounded-full bg-forest px-6 py-3 text-sm font-semibold text-cream">
+          Shop all spices
+        </Link>
+        <Link
+          href="/"
+          className="rounded-full border border-forest/25 px-6 py-3 text-sm font-semibold text-forest hover:bg-forest/5"
+        >
+          Back home
+        </Link>
+      </div>
+    </div>
+  );
+}

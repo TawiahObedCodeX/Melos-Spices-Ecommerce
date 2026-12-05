@@ -1,0 +1,310 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronRight, Leaf, PackageCheck, ShieldCheck } from "lucide-react";
+import { getProductBySlug, getRelatedProducts, variantsForDisplay } from "@/lib/catalogue";
+import { getCurrentUser } from "@/lib/auth/session";
+import { db } from "@/lib/db";
+import { ProductGallery } from "@/components/storefront/product-gallery";
+import { ProductPurchase } from "@/components/storefront/product-purchase";
+import { ProductCard, RatingStars } from "@/components/storefront/product-card";
+import { ReviewForm } from "@/components/storefront/review-form";
+import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
+import { SectionHeading } from "@/components/storefront/section-heading";
+import { formatDate } from "@/lib/utils";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) return { title: "Product not found" };
+
+  return {
+    title: product.seoTitle || product.name,
+    description:
+      product.seoDescription ||
+      product.shortDescription ||
+      product.description.slice(0, 155),
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: {
+      title: product.name,
+      description: product.shortDescription ?? product.description.slice(0, 155),
+      images: product.images[0]?.url ? [{ url: product.images[0].url }] : undefined,
+    },
+  };
+}
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) notFound();
+
+  const user = await getCurrentUser();
+  const [related, wishlist] = await Promise.all([
+    getRelatedProducts(product.id, product.categoryId, 4),
+    user
+      ? db.wishlistItem.findFirst({
+          where: { productId: product.id, wishlist: { userId: user.id } },
+          select: { id: true },
+        })
+      : null,
+  ]);
+
+  const variants = variantsForDisplay(product.variants);
+  const defaultVariant = variants.find((variant) => variant.isDefault) ?? variants[0] ?? null;
+  const totalAvailable = variants.reduce((sum, variant) => sum + variant.available, 0);
+  const canReview = Boolean(user);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: product.images.map((image) => image.url),
+    description: product.shortDescription ?? product.description,
+    sku: product.sku,
+    brand: { "@type": "Brand", name: product.brand },
+    category: product.category.name,
+    aggregateRating:
+      product.ratingCount > 0
+        ? {
+            "@type": "AggregateRating",
+            ratingValue: Number(product.ratingAverage),
+            reviewCount: product.ratingCount,
+          }
+        : undefined,
+    offers: variants.map((variant) => ({
+      "@type": "Offer",
+      name: variant.name,
+      price: variant.price,
+      priceCurrency: "GHS",
+      availability:
+        variant.available > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: `/product/${product.slug}`,
+    })),
+  };
+
+  return (
+    <div className="container py-8 lg:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <Breadcrumbs
+        items={[
+          { label: "Shop", href: "/shop" },
+          { label: product.category.name, href: `/category/${product.category.slug}` },
+          { label: product.name },
+        ]}
+      />
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
+        <ProductGallery
+          images={product.images}
+          productName={product.name}
+        />
+
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/category/${product.category.slug}`}
+              className="text-[11px] font-semibold uppercase tracking-[0.18em] text-clay hover:underline"
+            >
+              {product.category.name}
+            </Link>
+            {product.isBestSeller ? (
+              <span className="rounded-full bg-gold/20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-clay-700">
+                Best seller
+              </span>
+            ) : null}
+            {totalAvailable === 0 ? (
+              <span className="rounded-full bg-ink/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-ink">
+                Sold out
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="mt-3 font-display text-[34px] leading-[1.12] text-forest sm:text-[42px]">
+            {product.name}
+          </h1>
+
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <RatingStars value={Number(product.ratingAverage)} count={product.ratingCount} size={15} />
+            <a href="#reviews" className="text-xs text-stone underline-offset-2 hover:text-clay hover:underline">
+              Read reviews
+            </a>
+          </div>
+
+          {product.shortDescription ? (
+            <p className="mt-4 text-[15px] leading-7 text-stone">{product.shortDescription}</p>
+          ) : null}
+
+          <div className="mt-6">
+            <ProductPurchase
+              productId={product.id}
+              productName={product.name}
+              variants={variants}
+              initialVariantId={defaultVariant?.id ?? null}
+              wishlisted={Boolean(wishlist)}
+              authenticated={Boolean(user)}
+            />
+          </div>
+
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-[13px]">
+            <div>
+              <dt className="text-stone">Origin</dt>
+              <dd className="mt-0.5 font-medium text-ink">{product.countryOfOrigin}</dd>
+            </div>
+            <div>
+              <dt className="text-stone">Net weight</dt>
+              <dd className="mt-0.5 font-medium text-ink">{product.netWeight ?? "See options"}</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-stone">Ingredients</dt>
+              <dd className="mt-0.5 font-medium text-ink">{product.ingredients ?? "See pack"}</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-stone">SKU</dt>
+              <dd className="mt-0.5 font-mono text-xs text-ink">{product.sku}</dd>
+            </div>
+          </dl>
+
+          <ul className="mt-6 grid gap-3 border-t border-line pt-5 sm:grid-cols-3">
+            {[
+              { icon: Leaf, label: "No fillers or additives" },
+              { icon: PackageCheck, label: "Packed in small batches" },
+              { icon: ShieldCheck, label: "Secure Paystack checkout" },
+            ].map((item) => (
+              <li key={item.label} className="flex items-center gap-2 text-[12px] text-stone">
+                <item.icon className="h-4 w-4 shrink-0 text-clay" />
+                {item.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-14 grid gap-10 border-t border-line pt-10 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <h2 className="font-display text-2xl text-forest">About this spice</h2>
+          <div className="prose-spice mt-3 whitespace-pre-line">{product.description}</div>
+
+          {product.tags.length > 0 ? (
+            <div className="mt-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone">Notes</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {product.tags.map((tag) => (
+                  <Link
+                    key={tag.id}
+                    href={`/shop?tag=${tag.slug}`}
+                    className="rounded-full border border-line bg-surface px-3 py-1 text-[11px] text-stone hover:border-forest/40 hover:text-forest"
+                  >
+                    {tag.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <aside className="rounded-2xl border border-line bg-surface p-5">
+          <p className="font-display text-lg text-forest">How to store it</p>
+          <p className="mt-2 text-sm leading-7 text-stone">
+            Keep the jar sealed, away from direct sunlight and the heat of the stove. Whole spices hold
+            their aroma for 18–24 months; ground spices are best used within 6–12 months of opening.
+          </p>
+          <p className="mt-3 text-sm leading-7 text-stone">
+            Questions about a blend or an allergy?{" "}
+            <Link href="/contact" className="text-clay underline underline-offset-2">
+              Talk to our team
+            </Link>{" "}
+            or ask Melo in the corner chat.
+          </p>
+        </aside>
+      </div>
+
+      <section id="reviews" className="mt-14 border-t border-line pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="label-caps">Reviews</p>
+            <h2 className="mt-2 font-display text-2xl text-forest">
+              {product.ratingCount > 0
+                ? `${Number(product.ratingAverage).toFixed(1)} out of 5 from ${product.ratingCount} review${product.ratingCount === 1 ? "" : "s"}`
+                : "Be the first to review"}
+            </h2>
+          </div>
+          <RatingStars value={Number(product.ratingAverage)} count={product.ratingCount} size={16} />
+        </div>
+
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <div className="space-y-4">
+            {product.reviews.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-line bg-surface/60 px-5 py-8 text-sm text-stone">
+                No approved reviews yet. If you have cooked with this spice, we would love to hear how it
+                went.
+              </p>
+            ) : (
+              product.reviews.map((review) => (
+                <article key={review.id} className="rounded-2xl border border-line bg-surface p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <RatingStars value={review.rating} size={13} />
+                    <span className="text-[11px] text-stone">{formatDate(review.createdAt)}</span>
+                  </div>
+                  {review.title ? (
+                    <h3 className="mt-2 font-display text-lg text-forest">{review.title}</h3>
+                  ) : null}
+                  <p className="mt-1.5 text-sm leading-7 text-ink">{review.body}</p>
+                  <p className="mt-3 text-xs text-stone">
+                    {review.user.name}
+                    {review.isVerifiedPurchase ? " · Verified purchase" : ""}
+                  </p>
+                </article>
+              ))
+            )}
+          </div>
+
+          <div>
+            {canReview ? (
+              <ReviewForm productId={product.id} />
+            ) : (
+              <div className="rounded-2xl border border-line bg-surface p-5 text-sm text-stone">
+                <p className="font-display text-lg text-forest">Bought this before?</p>
+                <p className="mt-1.5 leading-7">
+                  <Link href={`/login?next=/product/${product.slug}`} className="text-clay underline underline-offset-2">
+                    Sign in
+                  </Link>{" "}
+                  to leave a review. Reviews are moderated before publishing.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {related.length > 0 ? (
+        <section className="mt-14 border-t border-line pt-10">
+          <SectionHeading
+            eyebrow="Goes well with"
+            title="More from the same shelf"
+            href={`/category/${product.category.slug}`}
+            linkLabel={`All ${product.category.name.toLowerCase()}`}
+          />
+          <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4 lg:gap-x-6">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <div className="mt-10">
+        <Link
+          href="/shop"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-clay hover:underline"
+        >
+          Back to all spices <ChevronRight className="h-4 w-4" />
+        </Link>
+      </div>
+    </div>
+  );
+}
