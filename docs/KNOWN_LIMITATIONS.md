@@ -60,7 +60,7 @@ production-ready.
 - Docker Desktop would not start in this environment. A local isolated PostgreSQL 18 cluster
   at `.pgdata` on port **5433** is used instead. `docker-compose.yml` targets port 5432.
 - `.env` (development) is git-ignored. `.env.example` contains no real secrets.
-- Demo credentials are development-only and documented in the README.
+- Demo credentials are development-only and documented in [`DEMO_LOGINS.md`](./DEMO_LOGINS.md) (not shown on login/register pages).
 
 ## 6. What "done" means here
 

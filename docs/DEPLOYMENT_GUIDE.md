@@ -52,7 +52,7 @@ npm run db:seed
 ```
 
 The seed refuses to run with `NODE_ENV=production`. Create the first real administrator,
-then remove or rotate all demo accounts.
+then remove or rotate all demo accounts. See [`DEMO_LOGINS.md`](./DEMO_LOGINS.md) for the development-only demo account list (kept out of the login/register UI).
 
 Recommended production settings:
 

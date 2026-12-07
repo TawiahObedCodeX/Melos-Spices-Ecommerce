@@ -140,4 +140,53 @@ export function LoginForm({ next }: { next?: string }) {
                   <span className="text-sm font-semibold text-charcoal">{demo.label}</span>
                   {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin text-clay" /> : null}
                 </div>
-                <p className="mt-
+                <p className="mt-0.5 text-xs text-muted">{demo.description}</p>
+                <p className="mt-1 font-mono text-[11px] text-muted/90">{demo.email}</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <Label htmlFor="email">Email address</Label>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@example.com"
+        />
+        <FieldError>{error?.details?.email?.[0]}</FieldError>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between">
+          <Label htmlFor="password">Password</Label>
+          <Link href="/forgot-password" className="mb-1.5 text-xs font-medium text-clay hover:underline">
+            Forgot password?
+          </Link>
+        </div>
+        <Input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="Your password"
+        />
+        <FieldError>{error?.details?.password?.[0]}</FieldError>
+      </div>
+
+      <Button type="submit" disabled={loading || loadingDemo !== null} className="w-full" size="lg">
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        {loading ? "Signing in…" : "Sign in"}
+      </Button>
+    </form>
+  );
+}

@@ -53,11 +53,20 @@ Last verified run: **17 E2E tests passed** against a production build on
    targets that already-running production deployment.
 4. Playwright browsers are installed (`npx playwright install chromium`).
 
+## 5. Demo accounts (local/dev seed)
+
+Demo role credentials are intentionally **not displayed on the login or registration pages**.  
+See [`DEMO_LOGINS.md`](./DEMO_LOGINS.md) for the full list of seeded development accounts (roles, emails, passwords, and access).
+
+Notes:
+- Credentials are for local development/testing only and are seeded by `prisma/seed.ts`.
+- In production, the seed requires `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` and does not create demo customer/staff accounts.
+
 E2E tests are deliberately non-destructive: they use a fresh browser context per test, add to
 a guest cart, read pages/APIs, and only sign in. They do not place paid orders, issue refunds
 or mutate catalogue data.
 
-## 5. Manual QA matrix (requires credentials)
+## 6. Manual QA matrix (requires credentials)
 
 | Area | Steps | Expected |
 |---|---|---|
@@ -71,7 +80,7 @@ or mutate catalogue data.
 | Multi-instance | Run two app instances behind a proxy | Confirm shared DB sessions; replace in-memory rate limiter with Redis |
 | Concurrency | Two checkouts for the last unit | Exactly one succeeds; the other gets a stock conflict |
 
-## 6. What is not covered by automated tests
+## 7. What is not covered by automated tests
 
 - Live Paystack, OpenAI and SMTP calls (no credentials in the repository).
 - Load, soak and concurrency tests.
@@ -81,7 +90,7 @@ or mutate catalogue data.
   indirectly; a captured fixture is recommended).
 - Multi-instance rate limiting (in-memory by design for now).
 
-## 7. CI recommendation
+## 8. CI recommendation
 
 Run on every pull request:
 

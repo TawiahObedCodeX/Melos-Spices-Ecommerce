@@ -75,15 +75,10 @@ Open <http://localhost:3000>.
 
 ## Demo accounts (development only)
 
-| Role | Email | Password |
-|---|---|---|
-| Super admin | `admin@melosspices.com` | `Admin123!` |
-| Customer | `customer@example.com` | `Customer123!` |
-| Order manager | `orders@melosspices.com` | `Admin123!` |
-| Inventory manager | `inventory@melosspices.com` | `Admin123!` |
-| Customer support | `support@melosspices.com` | `Admin123!` |
+Demo role credentials are **not shown on the login or registration pages**.  
+See [`docs/DEMO_LOGINS.md`](docs/DEMO_LOGINS.md) for the seeded development accounts.
 
-Never use these in production. Rotate or remove them before launch.
+Never use demo accounts in production. Rotate or remove them before launch.
 
 ## Scripts
 
