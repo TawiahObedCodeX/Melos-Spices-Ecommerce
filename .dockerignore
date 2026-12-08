@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.pgdata
+tmp
+tests
+docs/*.md
+*.log
+.env
+.env.*
+!.env.example

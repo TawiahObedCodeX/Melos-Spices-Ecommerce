@@ -1,14 +1,14 @@
 services:
-  db:
+  server_api:
     image: postgres:16-alpine
-    container_name: melos_spices_db
+    container_name: Server_API
     restart: unless-stopped
     environment:
       POSTGRES_USER: melos
       POSTGRES_PASSWORD: melos_dev_password
       POSTGRES_DB: melos_spices
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - melos_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -17,5 +17,45 @@ services:
       timeout: 5s
       retries: 10
 
+  frontend_web:
+    image: node:20-alpine
+    container_name: Frontend_Web
+    working_dir: /app
+    restart: unless-stopped
+    depends_on:
+      server_api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      DATABASE_URL: postgresql://melos:melos_dev_password@server_api:5432/melos_spices?schema=public
+      DIRECT_URL: postgresql://melos:melos_dev_password@server_api:5432/melos_spices?schema=public
+      AUTH_SECRET: local-dev-secret-change-me-32-chars-minimum-0000
+      SESSION_COOKIE_NAME: melos_session
+      SESSION_TTL_HOURS: "720"
+      EMAIL_FROM: "Melo's Spices <no-reply@melosspices.com>"
+      PAYSTACK_BASE_URL: https://api.paystack.co
+      PAYSTACK_CALLBACK_URL: http://localhost:3000/checkout/callback
+      OPENAI_MODEL: gpt-4o-mini
+      OPENAI_BASE_URL: https://api.openai.com/v1
+      AI_MAX_REQUESTS_PER_HOUR: "30"
+      STORE_CURRENCY: GHS
+      DEFAULT_TAX_RATE: "0"
+      FREE_SHIPPING_THRESHOLD: "500.00"
+      UPLOAD_DIR: ./public/uploads
+      MAX_UPLOAD_BYTES: "5242880"
+      LOG_LEVEL: info
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - web_node_modules:/app/node_modules
+      - web_next:/app/.next
+    command: sh -c "npm install --no-audit --no-fund && npx prisma migrate deploy && npx next dev -p 3000 -H 0.0.0.0"
+
 volumes:
   melos_pgdata:
+  web_node_modules:
+  web_next:
