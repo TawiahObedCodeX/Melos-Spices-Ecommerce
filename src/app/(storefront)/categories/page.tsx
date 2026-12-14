@@ -36,7 +36,7 @@ export default async function CategoriesPage() {
           <Link
             key={category.id}
             href={`/category/${category.slug}`}
-            className="group relative flex min-h-[260px] overflow-hidden rounded-[1.75rem] bg-sand"
+            className="group relative flex min-h-[260px] overflow-hidden rounded-2xl bg-sand"
           >
             {category.imageUrl ? (
               <Image

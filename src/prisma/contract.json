@@ -9756,6 +9756,14 @@
                 },
                 {
                   "columns": [
+                    "paymentStatus",
+                    "paidAt"
+                  ],
+                  "name": "Order_paymentStatus_paidAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "status"
                   ],
                   "name": "Order_status_idx",
@@ -13349,7 +13357,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e6faffa3fb22b96a1dc294ae6a0976cc734f447bee42e2c65d0334b2372bebdc"
+    "storageHash": "60e83da19d6cea8abd444cf5b987776b789daa77e3379ac84f3c1d385250510b"
   },
   "execution": {
     "executionHash": "a4a5e5a14cb98a7e008fbe0cfe130630cc5db06d242f7e62e18e1cddeaa749ee",

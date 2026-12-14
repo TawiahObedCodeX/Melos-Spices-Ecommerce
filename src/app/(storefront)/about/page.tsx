@@ -85,7 +85,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="relative min-h-[320px] overflow-hidden rounded-[2rem] bg-sand">
+          <div className="relative min-h-[320px] overflow-hidden rounded-3xl bg-sand">
             <Image
               src="/images/story-cinnamon.jpg"
               alt="Cinnamon quills being handled in the Melo's Spices kitchen"
@@ -114,7 +114,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="mt-16 rounded-[2rem] bg-cream p-6 sm:p-10">
+        <section className="mt-16 rounded-3xl bg-cream p-6 sm:p-10">
           <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
               <p className="label-caps">Visit the studio</p>
@@ -128,7 +128,7 @@ export default function AboutPage() {
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-cream"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-cream transition-colors hover:bg-primary-700"
                 >
                   Contact us <ArrowRight className="h-4 w-4" />
                 </Link>

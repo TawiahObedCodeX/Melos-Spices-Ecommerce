@@ -16,7 +16,7 @@ export function ProductGallery({
 
   if (!current) {
     return (
-      <div className="flex aspect-square items-center justify-center rounded-[2rem] bg-sand font-display text-3xl text-forest/25">
+      <div className="flex aspect-square items-center justify-center rounded-3xl bg-sand font-display text-3xl text-forest/25">
         Melo&apos;s
       </div>
     );
@@ -24,14 +24,14 @@ export function ProductGallery({
 
   return (
     <div>
-      <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-sand">
+      <div className="group relative aspect-square cursor-zoom-in overflow-hidden rounded-3xl border border-border/70 bg-sand shadow-soft">
         <Image
           src={current.url}
           alt={current.alt || productName}
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.12]"
         />
       </div>
       {images.length > 1 ? (
@@ -43,7 +43,7 @@ export function ProductGallery({
               onClick={() => setActive(index)}
               className={cn(
                 "relative aspect-square overflow-hidden rounded-xl border-2 bg-sand",
-                index === active ? "border-forest" : "border-transparent hover:border-line",
+                index === active ? "border-primary" : "border-transparent hover:border-border",
               )}
               aria-label={`View image ${index + 1}`}
               aria-pressed={index === active}

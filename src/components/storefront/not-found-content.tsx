@@ -16,12 +16,12 @@ export function NotFoundContent() {
         pantry from the header.
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
-        <Link href="/shop" className="rounded-full bg-forest px-6 py-3 text-sm font-semibold text-cream">
+        <Link href="/shop" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-cream transition-colors hover:bg-primary-700">
           Shop all spices
         </Link>
         <Link
           href="/"
-          className="rounded-full border border-forest/25 px-6 py-3 text-sm font-semibold text-forest hover:bg-forest/5"
+          className="rounded-full border border-forest/20 px-6 py-3 text-sm font-semibold text-forest transition-colors hover:border-primary hover:text-primary"
         >
           Back home
         </Link>

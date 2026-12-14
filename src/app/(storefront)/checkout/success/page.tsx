@@ -38,7 +38,7 @@ export default async function CheckoutSuccessPage({
   if (!order) {
     return (
       <div className="container max-w-2xl py-14">
-        <div className="rounded-[2rem] border border-line bg-surface p-8 text-center">
+        <div className="rounded-3xl border border-line bg-surface p-8 text-center">
           <h1 className="font-display text-3xl text-forest">Order not found</h1>
           <p className="mt-2 text-sm text-stone">
             We could not find that order on this account. Check your order history or contact support with
@@ -63,7 +63,7 @@ export default async function CheckoutSuccessPage({
 
   return (
     <div className="container max-w-3xl py-10 lg:py-14">
-      <div className="rounded-[2rem] border border-line bg-surface p-6 shadow-soft sm:p-9">
+      <div className="rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-9">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span

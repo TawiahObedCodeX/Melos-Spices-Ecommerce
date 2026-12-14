@@ -64,7 +64,7 @@ export default async function AdminChatbotPage({
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <ul className="divide-y divide-line">
           {conversations.length === 0 ? (
-            <li className="px-5 py-10 text-center text-[13px] text-stone">No chatbot conversations yet.</li>
+            <li className="px-5 py-10 text-center text-sm text-stone">No chatbot conversations yet.</li>
           ) : (
             conversations.map((conversation) => {
               const last = conversation.messages[0];
@@ -72,27 +72,27 @@ export default async function AdminChatbotPage({
                 <li key={conversation.id} className="px-5 py-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-forest">
+                      <p className="truncate text-sm font-semibold text-forest">
                         {conversation.title ?? "Untitled conversation"}
                       </p>
-                      <p className="text-[11px] text-stone">
+                      <p className="text-[12px] text-stone">
                         {conversation.user?.name ?? "Guest"}
                         {conversation.user?.email ? ` · ${conversation.user.email}` : ""}
                         {conversation.visitorId ? ` · visitor ${conversation.visitorId.slice(0, 10)}` : ""}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-stone">{messageCountMap.get(conversation.id) ?? 0} messages</span>
+                      <span className="text-[12px] text-stone">{messageCountMap.get(conversation.id) ?? 0} messages</span>
                       {conversation.supportTicket ? <Badge tone="clay">Escalated</Badge> : null}
                     </div>
                   </div>
                   {last ? (
-                    <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-stone">
+                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-stone">
                       <span className="font-medium text-ink">{last.role === "USER" ? "Customer" : last.role === "ASSISTANT" ? "Assistant" : last.role}:</span>{" "}
                       {last.content}
                     </p>
                   ) : null}
-                  <p className="mt-1 text-[10px] text-stone">Updated {formatDateTime(conversation.updatedAt)}</p>
+                  <p className="mt-1 text-[12px] text-stone">Updated {formatDateTime(conversation.updatedAt)}</p>
                 </li>
               );
             })

@@ -1,12 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { useId, useState } from "react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
-export function NewsletterForm({ compact = false }: { compact?: boolean }) {
+export function NewsletterForm({
+  compact = false,
+  tone = "light",
+}: {
+  compact?: boolean;
+  tone?: "light" | "dark";
+}) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
+  const emailId = useId();
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -30,30 +38,40 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
   }
 
   if (status === "done") {
-    return <p className="text-sm text-stone">Thank you — check your inbox for a welcome note.</p>;
+    return (
+      <p className={cn("text-sm", tone === "dark" ? "text-cream/75" : "text-stone")}>
+        Thank you — check your inbox for a welcome note.
+      </p>
+    );
   }
 
   return (
     <form onSubmit={submit} className={compact ? "flex gap-2" : "mt-4 flex flex-col gap-2 sm:flex-row"}>
-      <label htmlFor="newsletter-email" className="sr-only">
+      <label htmlFor={emailId} className="sr-only">
         Email address
       </label>
       <input
-        id="newsletter-email"
+        id={emailId}
         type="email"
         required
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         placeholder="Your email address"
-        className="h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-sm text-ink placeholder:text-stone/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-accent/25"
+        className={cn(
+          "h-12 min-w-0 flex-1 rounded-full border px-5 text-sm text-ink placeholder:text-stone/60 focus:outline-none focus:ring-2",
+          tone === "dark"
+            ? "border-cream/20 bg-cream text-ink focus:border-accent focus:ring-accent/30"
+            : "border-border bg-surface focus:border-primary focus:ring-primary/20",
+        )}
       />
       <button
         type="submit"
         disabled={status === "loading"}
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-forest-900 transition-colors hover:bg-gold-600 disabled:opacity-70"
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-cream transition-colors hover:bg-primary-700 disabled:opacity-70"
       >
         {status === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Subscribe
+        {status === "loading" ? null : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
       </button>
     </form>
   );

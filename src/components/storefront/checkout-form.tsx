@@ -567,7 +567,7 @@ export function CheckoutForm({
           <button
             type="submit"
             disabled={submitting || quoteLoading || !quote || !selectedOption}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-forest text-sm font-semibold text-cream hover:bg-forest-800 disabled:opacity-50"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-cream shadow-soft hover:bg-primary-700 disabled:opacity-50"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
             {submitting

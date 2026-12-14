@@ -41,7 +41,7 @@ export function CollectionPage({
       <Breadcrumbs items={[{ label: title }]} />
 
       {imageUrl ? (
-        <div className="relative mt-5 min-h-[220px] overflow-hidden rounded-[2rem] bg-forest sm:min-h-[280px]">
+        <div className="relative mt-5 min-h-[220px] overflow-hidden rounded-3xl bg-forest sm:min-h-[280px]">
           <Image src={imageUrl} alt={title} fill sizes="100vw" className="object-cover opacity-55" priority />
           <div className="relative z-10 flex min-h-[220px] max-w-2xl flex-col justify-end p-6 text-cream sm:min-h-[280px] sm:p-10">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">{eyebrow}</p>
@@ -70,7 +70,7 @@ export function CollectionPage({
             title={emptyTitle}
             description={emptyDescription}
             action={
-              <Link href="/shop" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream">
+              <Link href="/shop" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-primary-700">
                 Browse everything
               </Link>
             }

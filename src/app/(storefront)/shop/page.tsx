@@ -66,7 +66,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <div className="mt-5 flex flex-col gap-3 border-b border-line pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="label-caps">The full pantry</p>
-          <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[42px]">
+          <h1 className="mt-2 font-display text-[28px] leading-tight text-forest sm:text-[34px] lg:text-[42px]">
             {params.q ? `Results for “${params.q}”` : params.category ? categories.find((c) => c.slug === params.category)?.name ?? "Shop" : "Every spice, in its place"}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-stone">
@@ -88,13 +88,13 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               title="Nothing on this shelf yet"
               description="Try a broader search, remove a filter, or browse all of our spices."
               action={
-                <Link href="/shop" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream">
+                <Link href="/shop" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-primary-700">
                   Browse everything
                 </Link>
               }
             />
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-6">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-9 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-6">
               {result.products.map((product, index) => (
                 <ProductCard key={product.id} product={product} priority={index < 3} />
               ))}

@@ -616,6 +616,7 @@ model Order {
   @@index([userId])
   @@index([status])
   @@index([paymentStatus])
+  @@index([paymentStatus, paidAt])
   @@index([createdAt])
 }
 

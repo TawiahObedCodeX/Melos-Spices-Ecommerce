@@ -60,7 +60,7 @@ export default async function AdminProductsPage({
         title="Products"
         description="Create, edit and archive products. Stock changes made here feed the same inventory records used at checkout."
         actions={
-          <Link href="/admin/products/new" className="inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-[12px] font-semibold text-cream">
+          <Link href="/admin/products/new" className="inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-[13px] font-semibold text-cream">
             <Plus className="h-4 w-4" /> New product
           </Link>
         }
@@ -68,20 +68,20 @@ export default async function AdminProductsPage({
       <AdminNotice saved={query.saved} error={query.error} />
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/products">
-        <input name="q" defaultValue={q} placeholder="Search name or SKU" className="h-10 min-w-[220px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-[13px] focus:border-forest focus:outline-none" />
-        <select name="status" defaultValue={status ?? ""} className="h-10 rounded-xl border border-line bg-surface px-3 text-[13px] focus:border-forest focus:outline-none">
+        <input name="q" defaultValue={q} placeholder="Search name or SKU" className="h-10 min-w-[220px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none" />
+        <select name="status" defaultValue={status ?? ""} className="h-10 rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none">
           <option value="">All statuses</option>
           <option value="ACTIVE">Active</option>
           <option value="DRAFT">Draft</option>
           <option value="ARCHIVED">Archived</option>
         </select>
-        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-[13px] font-semibold text-cream">Filter</button>
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-cream">Filter</button>
       </form>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-[12px]">
-            <thead className="bg-cream/60 text-[10px] uppercase tracking-[0.12em] text-stone">
+          <table className="w-full min-w-[860px] text-left text-[13px]">
+            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
               <tr>
                 <th className="px-4 py-3 font-semibold">Product</th>
                 <th className="px-3 py-3 font-semibold">Category</th>
@@ -109,11 +109,11 @@ export default async function AdminProductsPage({
                           </div>
                           <div className="min-w-0">
                             <Link href={`/admin/products/${product.id}`} className="block truncate font-medium text-forest hover:underline">{product.name}</Link>
-                            <p className="text-[10px] text-stone">{product.sku}</p>
+                            <p className="text-[12px] text-stone">{product.sku}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-stone">{product.category.name}</td>
+                      <td className="px-3 py-3 text-stone">{product.category!.name}</td>
                       <td className="px-3 py-3">
                         <Badge tone={product.status === "ACTIVE" ? "success" : product.status === "ARCHIVED" ? "error" : "warning"}>
                           {PRODUCT_STATUS_LABELS[product.status] ?? product.status}
@@ -126,12 +126,12 @@ export default async function AdminProductsPage({
                       <td className="px-3 py-3 text-right font-semibold text-forest">{formatMoney(Number(product.basePrice))}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1.5">
-                          <Link href={`/admin/products/${product.id}`} className="rounded-full border border-forest/20 px-2.5 py-1 text-[11px] font-semibold text-forest hover:bg-forest/5">Edit</Link>
+                          <Link href={`/admin/products/${product.id}`} className="rounded-full border border-forest/20 px-2.5 py-1 text-[12px] font-semibold text-forest hover:bg-forest/5">Edit</Link>
                           <form action={toggleProductStatusAction}>
                             <input type="hidden" name="id" value={product.id} />
                             <input type="hidden" name="returnTo" value="/admin/products" />
                             <input type="hidden" name="status" value={product.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE"} />
-                            <button type="submit" className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-stone hover:text-forest">
+                            <button type="submit" className="rounded-full border border-line px-2.5 py-1 text-[12px] font-medium text-stone hover:text-forest">
                               {product.status === "ACTIVE" ? "Archive" : "Activate"}
                             </button>
                           </form>

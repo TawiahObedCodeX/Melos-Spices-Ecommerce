@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const field = "h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none";
+const field = "h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[13px] focus:border-forest focus:outline-none";
 
 export default async function AdminStaffPage({
   searchParams,
@@ -41,8 +41,8 @@ export default async function AdminStaffPage({
       <div className="grid gap-5 xl:grid-cols-[1.45fr_1fr]">
         <div className="overflow-hidden rounded-2xl border border-line bg-surface">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-[12px]">
-              <thead className="bg-cream/60 text-[10px] uppercase tracking-[0.12em] text-stone">
+            <table className="w-full min-w-[680px] text-left text-[13px]">
+              <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Staff member</th>
                   <th className="px-3 py-3 font-semibold">Role</th>
@@ -56,7 +56,7 @@ export default async function AdminStaffPage({
                   <tr key={member.id} className="hover:bg-cream/40">
                     <td className="px-4 py-3">
                       <p className="font-medium text-ink">{member.name}</p>
-                      <p className="text-[10px] text-stone">{member.email}</p>
+                      <p className="text-[12px] text-stone">{member.email}</p>
                     </td>
                     <td className="px-3 py-3">
                       <form action={updateStaffRoleAction} className="flex flex-wrap items-center gap-1.5">
@@ -71,7 +71,7 @@ export default async function AdminStaffPage({
                           <option value="ACTIVE">Active</option>
                           <option value="SUSPENDED">Suspended</option>
                         </select>
-                        <button type="submit" disabled={member.id === actor.id} className="h-9 rounded-lg bg-forest px-3 text-[11px] font-semibold text-cream disabled:opacity-40">
+                        <button type="submit" disabled={member.id === actor.id} className="h-9 rounded-lg bg-forest px-3 text-[12px] font-semibold text-cream disabled:opacity-40">
                           Save
                         </button>
                       </form>
@@ -81,8 +81,8 @@ export default async function AdminStaffPage({
                         {member.status.replace("_", " ").toLowerCase()}
                       </Badge>
                     </td>
-                    <td className="px-3 py-3 text-[11px] text-stone">{member.lastLoginAt ? formatDateTime(member.lastLoginAt) : "Never"}</td>
-                    <td className="px-4 py-3 text-right text-[10px] text-stone">
+                    <td className="px-3 py-3 text-[12px] text-stone">{member.lastLoginAt ? formatDateTime(member.lastLoginAt) : "Never"}</td>
+                    <td className="px-4 py-3 text-right text-[12px] text-stone">
                       {member.id === actor.id ? "You" : formatDateTime(member.createdAt)}
                     </td>
                   </tr>
@@ -94,24 +94,24 @@ export default async function AdminStaffPage({
 
         <section className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="font-display text-lg text-forest">Add a staff account</h2>
-          <p className="mt-0.5 text-[11px] text-stone">The account is created verified and active. Share the temporary password securely; they can change it after signing in.</p>
+          <p className="mt-0.5 text-[12px] text-stone">The account is created verified and active. Share the temporary password securely; they can change it after signing in.</p>
           <form action={createStaffAction} className="mt-4 space-y-3">
             <input type="hidden" name="returnTo" value="/admin/staff" />
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.1em] text-stone" htmlFor="name">Full name</label>
-              <input id="name" name="name" required className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] focus:border-forest focus:outline-none" />
+              <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone" htmlFor="name">Full name</label>
+              <input id="name" name="name" required className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.1em] text-stone" htmlFor="email">Email</label>
-              <input id="email" name="email" type="email" required className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] focus:border-forest focus:outline-none" />
+              <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone" htmlFor="email">Email</label>
+              <input id="email" name="email" type="email" required className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.1em] text-stone" htmlFor="password">Temporary password</label>
-              <input id="password" name="password" type="password" required minLength={8} className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] focus:border-forest focus:outline-none" />
+              <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone" htmlFor="password">Temporary password</label>
+              <input id="password" name="password" type="password" required minLength={8} className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.1em] text-stone" htmlFor="role">Role</label>
-              <select id="role" name="role" defaultValue="CUSTOMER_SUPPORT" className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] focus:border-forest focus:outline-none">
+              <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone" htmlFor="role">Role</label>
+              <select id="role" name="role" defaultValue="CUSTOMER_SUPPORT" className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none">
                 <option value="ORDER_MANAGER">Order Manager</option>
                 <option value="INVENTORY_MANAGER">Inventory Manager</option>
                 <option value="CUSTOMER_SUPPORT">Customer Support</option>
@@ -119,7 +119,7 @@ export default async function AdminStaffPage({
                 <option value="SUPER_ADMIN">Super Admin</option>
               </select>
             </div>
-            <button type="submit" className="h-10 w-full rounded-full bg-forest text-[13px] font-semibold text-cream">Create staff account</button>
+            <button type="submit" className="h-10 w-full rounded-full bg-forest text-sm font-semibold text-cream">Create staff account</button>
           </form>
         </section>
       </div>

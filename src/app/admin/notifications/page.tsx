@@ -76,14 +76,14 @@ export default async function AdminNotificationsPage({
       </div>
 
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href="/admin/notifications" className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${!channel && !status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
+        <Link href="/admin/notifications" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!channel && !status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
         {CHANNELS.map((entry) => (
-          <Link key={entry} href={buildHref({ channel: entry })} className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${channel === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+          <Link key={entry} href={buildHref({ channel: entry })} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${channel === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
             {entry}
           </Link>
         ))}
         {STATUSES.map((entry) => (
-          <Link key={entry} href={buildHref({ status: entry })} className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+          <Link key={entry} href={buildHref({ status: entry })} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
             {entry}
           </Link>
         ))}
@@ -91,8 +91,8 @@ export default async function AdminNotificationsPage({
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-[12px]">
-            <thead className="bg-cream/60 text-[10px] uppercase tracking-[0.12em] text-stone">
+          <table className="w-full min-w-[820px] text-left text-[13px]">
+            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
               <tr>
                 <th className="px-4 py-3 font-semibold">Notification</th>
                 <th className="px-3 py-3 font-semibold">Recipient</th>
@@ -111,12 +111,12 @@ export default async function AdminNotificationsPage({
                   <tr key={notification.id} className="hover:bg-cream/40">
                     <td className="px-4 py-3">
                       <p className="font-medium text-ink">{notification.title}</p>
-                      <p className="line-clamp-1 text-[10px] text-stone">{notification.template}</p>
-                      {notification.error ? <p className="mt-0.5 text-[10px] text-error">{notification.error}</p> : null}
+                      <p className="line-clamp-1 text-[12px] text-stone">{notification.template}</p>
+                      {notification.error ? <p className="mt-0.5 text-[12px] text-error">{notification.error}</p> : null}
                     </td>
                     <td className="px-3 py-3 text-stone">
                       {notification.user?.name ?? notification.email ?? notification.phone ?? "—"}
-                      {notification.user?.email ? <span className="block text-[10px]">{notification.user.email}</span> : null}
+                      {notification.user?.email ? <span className="block text-[12px]">{notification.user.email}</span> : null}
                     </td>
                     <td className="px-3 py-3 text-stone">{notification.channel}</td>
                     <td className="px-3 py-3">
@@ -124,7 +124,7 @@ export default async function AdminNotificationsPage({
                         {notification.status.toLowerCase()}
                       </Badge>
                     </td>
-                    <td className="px-3 py-3 text-[11px] text-stone">{formatDateTime(notification.createdAt)}</td>
+                    <td className="px-3 py-3 text-[12px] text-stone">{formatDateTime(notification.createdAt)}</td>
                   </tr>
                 ))
               )}

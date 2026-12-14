@@ -28,7 +28,7 @@ export default async function EditProductPage({
       .include("images", (i) => i.orderBy((x) => x.position.asc()))
       .include("tags")
       .include("variants", (v) =>
-        v.orderBy([(x) => x.isDefault.desc(), (x) => x.createdAt.asc()]).include("inventory"),
+        v.orderBy((x) => x.createdAt.asc()).include("inventory"),
       )
       .first(),
     db.orm.public.ProductCategory.where({ deletedAt: null })
@@ -43,10 +43,10 @@ export default async function EditProductPage({
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <Link href="/admin/products" className="inline-flex items-center gap-1 text-[12px] font-medium text-stone hover:text-forest">
+        <Link href="/admin/products" className="inline-flex items-center gap-1 text-[13px] font-medium text-stone hover:text-forest">
           <ArrowLeft className="h-3.5 w-3.5" /> All products
         </Link>
-        <Link href={`/product/${product.slug}`} className="text-[12px] font-medium text-clay hover:underline">
+        <Link href={`/product/${product.slug}`} className="text-[13px] font-medium text-clay hover:underline">
           View on storefront →
         </Link>
       </div>

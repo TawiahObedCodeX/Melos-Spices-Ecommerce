@@ -27,12 +27,12 @@ export default async function AdminAuditPage({
   const action = (query.action ?? "").trim();
 
   const pattern = `%${q}%`;
-  let query = db.orm.public.AuditLog.where({});
+  let logQuery = db.orm.public.AuditLog.where({});
   if (action) {
-    query = query.where((log) => log.action.ilike(`%${action}%`));
+    logQuery = logQuery.where((log) => log.action.ilike(`%${action}%`));
   }
   if (q) {
-    query = query.where((log) =>
+    logQuery = logQuery.where((log) =>
       or(
         log.entityType.ilike(pattern),
         log.entityId.ilike(pattern),
@@ -43,13 +43,13 @@ export default async function AdminAuditPage({
   }
 
   const [logs, totalAggregate, actionsRaw] = await Promise.all([
-    query
+    logQuery
       .orderBy((log) => log.createdAt.desc())
       .offset((page - 1) * pageSize)
       .limit(pageSize)
       .include("actor", (actor) => actor.select("name", "email"))
       .all(),
-    query.aggregate((a) => ({ count: a.count() })),
+    logQuery.aggregate((a) => ({ count: a.count() })),
     db.orm.public.AuditLog.groupBy("action").aggregate((a) => ({ count: a.count() })),
   ]);
   const total = totalAggregate.count;
@@ -65,24 +65,24 @@ export default async function AdminAuditPage({
       />
 
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href="/admin/audit" className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${!action ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
+        <Link href="/admin/audit" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!action ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
         {actions.map((entry) => (
-          <Link key={entry.action} href={`/admin/audit?action=${encodeURIComponent(entry.action)}`} className={`rounded-full px-3 py-1.5 text-[11px] font-medium ${action === entry.action ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+          <Link key={entry.action} href={`/admin/audit?action=${encodeURIComponent(entry.action)}`} className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${action === entry.action ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
             {entry.action} ({entry.count})
           </Link>
         ))}
       </div>
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/audit">
-        <input name="q" defaultValue={q} placeholder="Search actor, entity type or ID" className="h-10 min-w-[260px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-[13px] focus:border-forest focus:outline-none" />
+        <input name="q" defaultValue={q} placeholder="Search actor, entity type or ID" className="h-10 min-w-[260px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none" />
         {action ? <input type="hidden" name="action" value={action} /> : null}
-        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-[13px] font-semibold text-cream">Search</button>
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-cream">Search</button>
       </form>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-[12px]">
-            <thead className="bg-cream/60 text-[10px] uppercase tracking-[0.12em] text-stone">
+          <table className="w-full min-w-[760px] text-left text-[13px]">
+            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
               <tr>
                 <th className="px-4 py-3 font-semibold">When</th>
                 <th className="px-3 py-3 font-semibold">Actor</th>
@@ -99,12 +99,12 @@ export default async function AdminAuditPage({
               ) : (
                 logs.map((log) => (
                   <tr key={log.id} className="align-top hover:bg-cream/40">
-                    <td className="whitespace-nowrap px-4 py-3 text-[11px] text-stone">{formatDateTime(log.createdAt)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-[12px] text-stone">{formatDateTime(log.createdAt)}</td>
                     <td className="px-3 py-3">
                       {log.actor ? (
                         <>
                           <p className="text-ink">{log.actor.name}</p>
-                          <p className="text-[10px] text-stone">{log.actor.email}</p>
+                          <p className="text-[12px] text-stone">{log.actor.email}</p>
                         </>
                       ) : (
                         <span className="text-stone">System</span>
@@ -115,11 +115,11 @@ export default async function AdminAuditPage({
                     </td>
                     <td className="px-3 py-3 text-stone">
                       {log.entityType}
-                      {log.entityId ? <span className="block font-mono text-[10px]">{log.entityId}</span> : null}
+                      {log.entityId ? <span className="block font-mono text-[12px]">{log.entityId}</span> : null}
                     </td>
                     <td className="max-w-[260px] px-3 py-3">
                       {log.metadata ? (
-                        <pre className="overflow-x-auto rounded bg-cream px-2 py-1 font-mono text-[10px] text-stone">
+                        <pre className="overflow-x-auto rounded bg-cream px-2 py-1 font-mono text-[12px] text-stone">
                           {JSON.stringify(log.metadata)}
                         </pre>
                       ) : (

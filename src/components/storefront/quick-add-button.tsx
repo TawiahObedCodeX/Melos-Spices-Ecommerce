@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, ShoppingBag } from "lucide-react";
+import { Loader2, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { mutateCart } from "@/lib/cart-client";
 import { cn } from "@/lib/utils";
@@ -40,11 +40,11 @@ export function QuickAddButton({
       onClick={add}
       disabled={loading}
       className={cn(
-        "flex h-10 w-full items-center justify-center gap-2 rounded-full bg-forest px-4 text-[13px] font-semibold text-cream shadow-lift transition-colors hover:bg-forest-800 disabled:opacity-70",
+        "flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-cream shadow-lift transition-colors hover:bg-primary-700 disabled:opacity-70",
         className,
       )}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingBag className="h-4 w-4" />}
+      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
       {loading ? "Adding…" : label}
     </button>
   );

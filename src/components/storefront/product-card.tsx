@@ -25,11 +25,11 @@ export function RatingStars({
             key={star}
             width={size}
             height={size}
-            className={star <= rounded ? "fill-gold text-gold" : "fill-line text-line"}
+            className={star <= rounded ? "fill-accent text-accent" : "fill-line text-line"}
           />
         ))}
       </span>
-      <span className="text-[11px] font-medium tabular-nums">
+      <span className="text-[12px] font-medium tabular-nums">
         {value.toFixed(1)}
         {typeof count === "number" ? ` (${count})` : ""}
       </span>
@@ -53,13 +53,13 @@ export function Price({
 }) {
   const styles = {
     sm: "text-sm",
-    md: "text-[15px]",
+    md: "text-[16px]",
     lg: "text-2xl",
   }[size];
   const hasCompare = compareAt !== null && compareAt !== undefined && Number(compareAt) > Number(value);
   return (
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
-      <span className={cn("font-semibold text-forest", styles)}>{formatMoney(Number(value))}</span>
+      <span className={cn("font-semibold text-primary", styles)}>{formatMoney(Number(value))}</span>
       {hasCompare ? (
         <span className="text-xs text-stone line-through">{formatMoney(Number(compareAt))}</span>
       ) : null}
@@ -81,7 +81,7 @@ export function ProductCard({
 
   return (
     <article className="group relative flex flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/70 bg-sand transition-shadow duration-500 group-hover:shadow-lift">
         <Link href={`/product/${product.slug}`} className="absolute inset-0 z-10" aria-label={product.name} />
         {product.imageUrl ? (
           <>
@@ -90,7 +90,7 @@ export function ProductCard({
               alt={product.name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
               priority={priority}
             />
             {product.hoverImageUrl ? (
@@ -109,19 +109,19 @@ export function ProductCard({
           </div>
         )}
 
-        <div className="absolute left-3 top-3 z-20 flex flex-col gap-1.5">
+        <div className="absolute left-3 top-3 z-20 flex flex-col items-start gap-1.5">
           {discount ? (
-            <span className="rounded-full bg-clay px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
-              −{discount}%
+            <span className="rounded-full bg-accent px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-forest-900 shadow-sm">
+              Save {discount}%
             </span>
           ) : null}
           {product.isBestSeller ? (
-            <span className="rounded-full bg-cream/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-forest">
+            <span className="rounded-full bg-surface/95 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-primary shadow-sm backdrop-blur">
               Best seller
             </span>
           ) : null}
           {!product.inStock ? (
-            <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+            <span className="rounded-full bg-forest/90 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-cream">
               Sold out
             </span>
           ) : null}
@@ -135,18 +135,22 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-1 flex-col pt-3.5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-stone">{product.categoryName}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">
+          {product.categoryName}
+        </p>
         <h3 className="mt-1 font-display text-[17px] leading-snug text-forest">
-          <Link href={`/product/${product.slug}`} className="hover:text-clay">
+          <Link href={`/product/${product.slug}`} className="transition-colors hover:text-primary">
             {product.name}
           </Link>
         </h3>
         {product.shortDescription ? (
-          <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-stone">{product.shortDescription}</p>
+          <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-stone">{product.shortDescription}</p>
         ) : null}
-        <div className="mt-auto flex flex-col items-start gap-1.5 pt-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-          <Price value={product.price} compareAt={product.compareAtPrice} />
-          <RatingStars value={product.ratingAverage} count={product.ratingCount} size={12} className="shrink-0" />
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
+          <RatingStars value={product.ratingAverage} count={product.ratingCount} size={11} className="min-w-0" />
+        </div>
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <Price value={product.price} compareAt={product.compareAtPrice} className="min-w-0" />
         </div>
       </div>
     </article>

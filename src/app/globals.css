@@ -2,81 +2,104 @@
 
 @theme {
   /*
-   * Botanical theme tokens.
-   * Semantic aliases (primary/background/surface/accent/text/border) are the
-   * single source of truth. Legacy names (forest/cream/gold/stone…) are kept
-   * as aliases so every existing component shares the same palette.
+   * Melo's Spices — Afro-luxury spice market.
+   *
+   * Semantic tokens (primary/background/surface/accent/text/border) are the
+   * single source of truth. Legacy names (forest/cream/gold/stone/clay…)
+   * are kept as aliases so every existing surface, article and admin screen
+   * shares one palette without duplicating classes.
    */
-  --color-primary: #244b3c;
-  --color-background: #e8eee7;
-  --color-surface: #fcfbfc;
-  --color-accent: #c69b3c;
-  --color-text: #737a73;
-  --color-border: #d9ded8;
 
-  --color-cream: #e8eee7;
-  --color-canvas: #e8eee7;
-  --color-sand: #eeebe3;
+  /* Core brand palette */
+  --color-primary: #a92525; /* chilli red */
+  --color-primary-600: #931f1f;
+  --color-primary-700: #801b1b; /* deep red */
+  --color-secondary: #e66b24; /* burnt orange */
+  --color-secondary-600: #cc5b18;
+  --color-accent: #e5ac28; /* turmeric gold */
+  --color-accent-600: #c8901e;
+  --color-background: #fff4e3; /* warm ivory */
+  --color-surface: #fffbf3;
+  --color-surface-2: #f8ecda;
+  --color-text: #302019; /* dark cocoa */
+  --color-muted: #765d4c; /* muted brown */
+  --color-border: #e8d3b4;
 
-  --color-forest: #244b3c;
-  --color-forest-50: #f1f5f2;
-  --color-forest-100: #dfe8e2;
-  --color-forest-200: #bfd1c6;
-  --color-forest-300: #97b1a1;
-  --color-forest-400: #6d8f7a;
-  --color-forest-500: #4b6f5b;
-  --color-forest-600: #385744;
-  --color-forest-700: #244b3c;
-  --color-forest-800: #1a3a2d;
-  --color-forest-900: #12271d;
+  /* Semantic aliases */
+  --color-foreground: #302019;
+  --color-muted-foreground: #765d4c;
+  --color-canvas: #fff4e3;
+  --color-sand: #f3e3c9; /* spice cream */
+  --color-cream: #fff4e3; /* ivory — also used as light text on cocoa */
+  --color-line: #e8d3b4;
 
-  --color-clay: #8a5f1f;
-  --color-clay-50: #faf5ea;
-  --color-clay-100: #f2e6cc;
-  --color-clay-600: #7a5418;
-  --color-clay-700: #664614;
+  /* Cocoa neutrals (formerly the botanical "forest" scale) */
+  --color-forest: #302019;
+  --color-forest-50: #fbf1e4;
+  --color-forest-100: #f4e2cc;
+  --color-forest-200: #e7cbb0;
+  --color-forest-300: #d2ad8d;
+  --color-forest-400: #b08a6d;
+  --color-forest-500: #8b6750;
+  --color-forest-600: #6a4c3a;
+  --color-forest-700: #302019;
+  --color-forest-800: #231611;
+  --color-forest-900: #1a0f0b;
 
-  --color-gold: #c69b3c;
-  --color-gold-50: #fbf6e9;
-  --color-gold-100: #f3e6c4;
-  --color-gold-600: #a88028;
+  /* Chilli red scale (formerly "clay") */
+  --color-clay: #a92525;
+  --color-clay-50: #fbede8;
+  --color-clay-100: #f6d9ce;
+  --color-clay-600: #8a1d1d;
+  --color-clay-700: #801b1b;
 
-  --color-ink: #2f3a33;
-  --color-stone: #5f675f;
-  --color-line: #d9ded8;
+  /* Turmeric gold scale */
+  --color-gold: #e5ac28;
+  --color-gold-50: #fdf6e4;
+  --color-gold-100: #faeac3;
+  --color-gold-600: #c8901e;
+
+  --color-ink: #2b1b14;
+  --color-stone: #765d4c;
   --color-success: #2f7d52;
   --color-warning: #a06a16;
   --color-error: #b23a30;
 
-  --font-display: var(--font-playfair), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
 
-  --text-display-xl: clamp(2.75rem, 6vw, 4.75rem);
-  --text-display-xl--line-height: 1.05;
-  --text-display-xl--letter-spacing: -0.02em;
-  --text-display-lg: clamp(2.25rem, 4vw, 3.5rem);
-  --text-display-lg--line-height: 1.1;
-  --text-display-lg--letter-spacing: -0.02em;
-  --text-display-md: clamp(1.75rem, 3vw, 2.5rem);
-  --text-display-md--line-height: 1.15;
-  --text-display-md--letter-spacing: -0.01em;
+  --text-display-xl: clamp(3rem, 6.4vw, 5.5rem);
+  --text-display-xl--line-height: 0.98;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-lg: clamp(2.35rem, 4.4vw, 3.75rem);
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-md: clamp(1.85rem, 3.2vw, 2.65rem);
+  --text-display-md--line-height: 1.1;
+  --text-display-md--letter-spacing: -0.015em;
+  --text-display-sm: clamp(1.45rem, 2.4vw, 1.9rem);
+  --text-display-sm--line-height: 1.15;
+  --text-display-sm--letter-spacing: -0.01em;
 
-  --shadow-soft: 0 1px 2px rgba(36, 75, 60, 0.04), 0 8px 24px rgba(36, 75, 60, 0.06);
-  --shadow-lift: 0 2px 4px rgba(36, 75, 60, 0.05), 0 16px 40px rgba(36, 75, 60, 0.1);
+  --shadow-soft: 0 1px 2px rgba(48, 32, 25, 0.05), 0 10px 30px rgba(48, 32, 25, 0.07);
+  --shadow-lift: 0 2px 6px rgba(48, 32, 25, 0.06), 0 22px 50px rgba(48, 32, 25, 0.14);
+  --shadow-inset-line: inset 0 0 0 1px rgba(48, 32, 25, 0.06);
 
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.75rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
 
   --container-2xl: 82.5rem;
 
-  --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
   --animate-shimmer: shimmer 1.6s infinite;
+  --animate-cart-pop: cart-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(16px);
     }
     to {
       opacity: 1;
@@ -84,9 +107,30 @@
     }
   }
 
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   @keyframes shimmer {
     100% {
       transform: translateX(100%);
+    }
+  }
+
+  @keyframes cart-pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.18);
+    }
+    100% {
+      transform: scale(1);
     }
   }
 }
@@ -130,11 +174,12 @@
   }
 
   [id] {
-    scroll-margin-top: 7rem;
+    scroll-margin-top: 8rem;
   }
 
   body {
     @apply bg-background text-ink antialiased;
+    font-family: var(--font-sans);
   }
 
   ::selection {
@@ -146,6 +191,12 @@
   h3,
   h4 {
     @apply font-display text-forest;
+    text-wrap: balance;
+  }
+
+  h5,
+  h6 {
+    @apply font-sans font-semibold text-forest;
     text-wrap: balance;
   }
 
@@ -161,7 +212,7 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-clay/60 ring-offset-2 ring-offset-background;
+    @apply outline-none ring-2 ring-primary/50 ring-offset-2 ring-offset-background;
   }
 
   [disabled] {
@@ -171,11 +222,11 @@
 
 @layer components {
   .label-caps {
-    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-stone;
+    @apply text-[12px] font-semibold uppercase tracking-[0.2em] text-stone;
   }
 
   .rule-short {
-    @apply block h-px w-12 bg-accent/70;
+    @apply block h-px w-12 bg-secondary/80;
   }
 
   .prose-spice {
@@ -199,7 +250,7 @@
   }
 
   .prose-spice a {
-    @apply text-clay underline underline-offset-2;
+    @apply text-primary underline underline-offset-2;
   }
 
   .skeleton {
@@ -230,6 +281,21 @@
   .table-shell tbody tr:last-child td {
     @apply border-b-0;
   }
+
+  /* Editorial eyebrow with a drawn spice rule */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.26em] text-secondary;
+  }
+
+  .eyebrow::before {
+    content: "";
+    @apply block h-px w-7 bg-secondary;
+  }
+
+  /* Market-stamp circular seal used in the hero and promo */
+  .spice-seal {
+    @apply flex flex-col items-center justify-center rounded-full border border-accent/60 bg-forest text-center text-cream shadow-lift;
+  }
 }
 
 @layer utilities {
@@ -237,9 +303,15 @@
     text-wrap: balance;
   }
 
+  /* Warm paper grain — used sparingly behind editorial sections */
   .grain {
-    background-image: radial-gradient(rgba(36, 75, 60, 0.07) 0.5px, transparent 0.5px);
-    background-size: 4px 4px;
+    background-image: radial-gradient(rgba(48, 32, 25, 0.08) 0.5px, transparent 0.5px);
+    background-size: 5px 5px;
+  }
+
+  .grain-light {
+    background-image: radial-gradient(rgba(255, 244, 227, 0.12) 0.5px, transparent 0.5px);
+    background-size: 5px 5px;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -249,6 +321,17 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  .hover-lift {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
   }
 }
 

@@ -67,14 +67,14 @@ export default async function AdminCustomersPage({
       </div>
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/customers">
-        <input name="q" defaultValue={q} placeholder="Search name, email or phone" className="h-10 min-w-[240px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-[13px] focus:border-forest focus:outline-none" />
-        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-[13px] font-semibold text-cream">Search</button>
+        <input name="q" defaultValue={q} placeholder="Search name, email or phone" className="h-10 min-w-[240px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none" />
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-cream">Search</button>
       </form>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-[12px]">
-            <thead className="bg-cream/60 text-[10px] uppercase tracking-[0.12em] text-stone">
+          <table className="w-full min-w-[760px] text-left text-[13px]">
+            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
               <tr>
                 <th className="px-4 py-3 font-semibold">Customer</th>
                 <th className="px-3 py-3 font-semibold">Joined</th>
@@ -94,7 +94,7 @@ export default async function AdminCustomersPage({
                   <tr key={customer.id} className="hover:bg-cream/40">
                     <td className="px-4 py-3">
                       <p className="font-medium text-ink">{customer.name}</p>
-                      <p className="text-[10px] text-stone">{customer.email}</p>
+                      <p className="text-[12px] text-stone">{customer.email}</p>
                     </td>
                     <td className="px-3 py-3 text-stone">{formatDate(customer.createdAt)}</td>
                     <td className="px-3 py-3 text-stone">{customer.orders}</td>

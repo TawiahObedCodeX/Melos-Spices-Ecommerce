@@ -52,7 +52,7 @@ export function Pagination({
               className={cn(
                 "flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-[13px] font-medium",
                 value === page
-                  ? "bg-forest text-cream"
+                  ? "bg-primary text-cream"
                   : "border border-line bg-surface text-forest hover:border-forest",
               )}
             >

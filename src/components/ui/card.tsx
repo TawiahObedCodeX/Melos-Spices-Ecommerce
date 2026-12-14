@@ -37,7 +37,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold tracking-wide",
         tones[tone],
         className,
       )}
@@ -101,12 +101,12 @@ export function Stat({
   hint?: React.ReactNode;
   tone?: "forest" | "clay" | "gold";
 }) {
-  const accent = { forest: "text-forest", clay: "text-clay", gold: "text-gold-600" }[tone];
+  const accent = { forest: "text-forest", clay: "text-primary", gold: "text-secondary-600" }[tone];
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
       <p className="label-caps">{label}</p>
       <p className={cn("mt-2 font-display text-2xl leading-none sm:text-[28px]", accent)}>{value}</p>
-      {hint ? <p className="mt-2 text-xs text-stone">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-[13px] leading-5 text-stone">{hint}</p> : null}
     </div>
   );
 }

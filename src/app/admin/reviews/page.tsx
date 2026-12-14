@@ -74,9 +74,9 @@ export default async function AdminReviewsPage({
       </div>
 
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href="/admin/reviews" className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
+        <Link href="/admin/reviews" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
         {["PENDING", "APPROVED", "REJECTED"].map((entry) => (
-          <Link key={entry} href={`/admin/reviews?status=${entry}`} className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+          <Link key={entry} href={`/admin/reviews?status=${entry}`} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
             {REVIEW_STATUS_LABELS[entry] ?? entry}
           </Link>
         ))}
@@ -84,16 +84,16 @@ export default async function AdminReviewsPage({
 
       <div className="space-y-3">
         {reviews.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-10 text-center text-[13px] text-stone">No reviews match this filter.</p>
+          <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-10 text-center text-sm text-stone">No reviews match this filter.</p>
         ) : (
           reviews.map((review) => (
             <article key={review.id} className="rounded-2xl border border-line bg-surface p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="text-[13px] font-semibold text-forest">
-                    <Link href={`/product/${review.product.slug}`} className="hover:underline">{review.product.name}</Link>
+                  <p className="text-sm font-semibold text-forest">
+                    <Link href={`/product/${review.product!.slug}`} className="hover:underline">{review.product!.name}</Link>
                   </p>
-                  <p className="text-[11px] text-stone">{review.user.name} · {review.user.email}</p>
+                  <p className="text-[12px] text-stone">{review.user!.name} · {review.user!.email}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Stars rating={review.rating} />
@@ -103,26 +103,26 @@ export default async function AdminReviewsPage({
                   {review.isVerifiedPurchase ? <Badge tone="forest">Verified</Badge> : null}
                 </div>
               </div>
-              {review.title ? <p className="mt-2 text-[13px] font-medium text-ink">{review.title}</p> : null}
-              <p className="mt-1 text-[13px] leading-relaxed text-stone">{review.body}</p>
-              <p className="mt-2 text-[10px] text-stone">{formatDateTime(review.createdAt)}</p>
+              {review.title ? <p className="mt-2 text-sm font-medium text-ink">{review.title}</p> : null}
+              <p className="mt-1 text-sm leading-relaxed text-stone">{review.body}</p>
+              <p className="mt-2 text-[12px] text-stone">{formatDateTime(review.createdAt)}</p>
 
               <form action={moderateReviewAction} className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3">
                 <input type="hidden" name="id" value={review.id} />
                 <input type="hidden" name="returnTo" value="/admin/reviews" />
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-stone">Decision</label>
-                  <select name="status" defaultValue={review.status} className="h-9 rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none">
+                  <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone">Decision</label>
+                  <select name="status" defaultValue={review.status} className="h-9 rounded-lg border border-line bg-surface px-2.5 text-[13px] focus:border-forest focus:outline-none">
                     <option value="APPROVED">Approve</option>
                     <option value="PENDING">Keep pending</option>
                     <option value="REJECTED">Reject</option>
                   </select>
                 </div>
                 <div className="min-w-[180px] flex-1">
-                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-stone">Moderation note</label>
-                  <input name="moderationNote" defaultValue={review.moderationNote ?? ""} className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none" />
+                  <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone">Moderation note</label>
+                  <input name="moderationNote" defaultValue={review.moderationNote ?? ""} className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[13px] focus:border-forest focus:outline-none" />
                 </div>
-                <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[12px] font-semibold text-cream">Save</button>
+                <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[13px] font-semibold text-cream">Save</button>
               </form>
             </article>
           ))

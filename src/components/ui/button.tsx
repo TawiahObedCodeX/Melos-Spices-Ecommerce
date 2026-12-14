@@ -3,18 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   {
     variants: {
       variant: {
-        primary: "bg-forest text-cream hover:bg-forest-800",
-        clay: "bg-clay text-white hover:bg-clay-600",
-        outline: "border border-forest/25 bg-transparent text-forest hover:border-forest hover:bg-forest/5",
-        ghost: "text-forest hover:bg-forest/5",
-        soft: "bg-forest/8 text-forest hover:bg-forest/12",
+        primary: "bg-primary text-cream shadow-soft hover:bg-primary-700",
+        secondary: "bg-secondary text-forest-900 hover:bg-secondary-600",
+        clay: "bg-primary text-cream hover:bg-primary-700",
+        outline: "border border-primary/30 bg-transparent text-primary hover:border-primary hover:bg-primary/5",
+        ghost: "text-primary hover:bg-primary/5",
+        soft: "bg-primary/8 text-primary hover:bg-primary/12",
         danger: "bg-error text-white hover:bg-error/90",
-        gold: "bg-gold text-forest-900 hover:bg-gold-600",
-        link: "rounded-none text-clay underline-offset-4 hover:underline",
+        gold: "bg-accent text-forest-900 hover:bg-accent-600",
+        link: "rounded-none text-primary underline-offset-4 hover:underline",
       },
       size: {
         sm: "h-9 px-4 text-[13px]",

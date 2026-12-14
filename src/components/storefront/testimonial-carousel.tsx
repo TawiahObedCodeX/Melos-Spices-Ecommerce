@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Leaf, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 
 export interface TestimonialItem {
   id: string;
@@ -39,8 +39,8 @@ export function TestimonialCarousel({ items }: { items: TestimonialItem[] }) {
 
   return (
     <div className="mt-8">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-cream text-forest">
-        <Leaf className="h-6 w-6" aria-hidden="true" />
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-primary/15 bg-primary/5 text-primary">
+        <Quote className="h-7 w-7 fill-primary/10" aria-hidden="true" />
       </div>
 
       <div
@@ -57,52 +57,58 @@ export function TestimonialCarousel({ items }: { items: TestimonialItem[] }) {
         }}
         aria-live="polite"
       >
-        <div key={active.id} className="animate-fade-up">
+        <div key={active.id} className="animate-fade-in">
           <div className="flex items-center justify-center gap-0.5" aria-label={`Rated ${active.rating} out of 5`}>
             {[1, 2, 3, 4, 5].map((star) => (
               <Star
                 key={star}
                 className={
                   star <= Math.round(active.rating)
-                    ? "h-4 w-4 fill-gold text-gold"
-                    : "h-4 w-4 fill-line text-line"
+                    ? "h-4.5 w-4.5 fill-accent text-accent"
+                    : "h-4.5 w-4.5 fill-line text-line"
                 }
                 aria-hidden="true"
               />
             ))}
           </div>
-          <blockquote className="mx-auto mt-5 max-w-2xl font-display text-[22px] leading-relaxed text-forest sm:text-[26px]">
+          <blockquote className="mx-auto mt-6 max-w-3xl font-display text-[24px] leading-[1.45] text-forest sm:text-[32px]">
             “{active.body}”
           </blockquote>
-          <div className="mt-6 flex flex-col items-center gap-2">
+
+          <div className="mt-7 flex flex-col items-center gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-forest/10 text-[12px] font-semibold text-forest">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-[12px] font-semibold tracking-wide text-cream">
                 {initials(active.name)}
               </span>
+              <span className="text-left">
+                <span className="block text-sm font-semibold text-forest">{active.name}</span>
+                <span className="block text-[11px] text-stone">
+                  On{" "}
+                  <a
+                    href={`/product/${active.productSlug}`}
+                    className="underline-offset-2 hover:text-primary hover:underline"
+                  >
+                    {active.productName}
+                  </a>
+                </span>
+              </span>
               {active.productImage ? (
-                <span className="relative h-10 w-10 overflow-hidden rounded-full border border-line bg-sand">
-                  <Image src={active.productImage} alt="" fill sizes="40px" className="object-cover" />
+                <span className="relative ml-1 h-11 w-11 overflow-hidden rounded-full border border-border bg-sand">
+                  <Image src={active.productImage} alt="" fill sizes="44px" className="object-cover" />
                 </span>
               ) : null}
             </div>
-            <p className="text-sm font-semibold text-forest">{active.name}</p>
-            <p className="text-xs text-stone">
-              On{" "}
-              <a href={`/product/${active.productSlug}`} className="underline-offset-2 hover:text-clay hover:underline">
-                {active.productName}
-              </a>
-            </p>
           </div>
         </div>
       </div>
 
-      <div className="mt-7 flex items-center justify-center gap-5">
+      <div className="mt-8 flex items-center justify-center gap-5">
         <button
           type="button"
           onClick={() => go(-1)}
           disabled={total <= 1}
           aria-label="Previous testimonial"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-forest transition-colors hover:border-forest hover:bg-forest/5 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-forest transition-colors hover:border-primary hover:bg-primary hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -118,14 +124,14 @@ export function TestimonialCarousel({ items }: { items: TestimonialItem[] }) {
                 aria-current={dotIndex === index ? "true" : undefined}
                 className={
                   dotIndex === index
-                    ? "h-1.5 w-5 rounded-full bg-forest"
-                    : "h-1.5 w-1.5 rounded-full bg-line transition-colors hover:bg-forest/40"
+                    ? "h-1.5 w-6 rounded-full bg-primary"
+                    : "h-1.5 w-1.5 rounded-full bg-line transition-colors hover:bg-primary/40"
                 }
               />
             ))}
           </div>
         ) : (
-          <span className="h-1.5 w-5 rounded-full bg-forest" aria-hidden="true" />
+          <span className="h-1.5 w-6 rounded-full bg-primary" aria-hidden="true" />
         )}
 
         <button
@@ -133,7 +139,7 @@ export function TestimonialCarousel({ items }: { items: TestimonialItem[] }) {
           onClick={() => go(1)}
           disabled={total <= 1}
           aria-label="Next testimonial"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-forest transition-colors hover:border-forest hover:bg-forest/5 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-forest transition-colors hover:border-primary hover:bg-primary hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

@@ -95,7 +95,7 @@ export default async function AdminReportsPage({
               <a
                 key={option}
                 href={`/admin/reports?days=${option}`}
-                className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${days === option ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
+                className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${days === option ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
               >
                 {option}d
               </a>
@@ -118,33 +118,33 @@ export default async function AdminReportsPage({
         <Stat label="Shipping collected" value={formatMoney(Number(paid.sumShipping ?? 0))} hint="All time, paid orders" tone="gold" />
       </div>
 
-      <p className="mt-3 text-[11px] text-stone">Range: {formatDate(from)} to {formatDate(now)}.</p>
+      <p className="mt-3 text-[12px] text-stone">Range: {formatDate(from)} to {formatDate(now)}.</p>
 
       <div className="mt-6 grid gap-5 xl:grid-cols-2">
-        <section className="rounded-2xl border border-line bg-surface p-5">
+        <section className="min-w-0 rounded-2xl border border-line bg-surface p-5">
           <h2 className="font-display text-lg text-forest">Top products by revenue</h2>
-          <p className="mt-0.5 text-[11px] text-stone">Within the selected range, paid orders only.</p>
+          <p className="mt-0.5 text-[12px] text-stone">Within the selected range, paid orders only.</p>
           <ol className="mt-4 space-y-3">
             {topProducts.length === 0 ? (
-              <li className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[12px] text-stone">No paid items in this range.</li>
+              <li className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[13px] text-stone">No paid items in this range.</li>
             ) : (
               topProducts.map((product, index) => (
                 <li key={product.productName} className="flex items-center gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest/8 text-[11px] font-bold text-forest">{index + 1}</span>
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest/8 text-[12px] font-bold text-forest">{index + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-ink">{product.productName}</p>
-                    <p className="text-[11px] text-stone">{product.quantity ?? 0} units</p>
+                    <p className="truncate text-sm font-medium text-ink">{product.productName}</p>
+                    <p className="text-[12px] text-stone">{product.quantity ?? 0} units</p>
                   </div>
-                  <span className="text-[12px] font-semibold text-forest">{formatMoney(Number(product.lineTotal ?? 0))}</span>
+                  <span className="text-[13px] font-semibold text-forest">{formatMoney(Number(product.lineTotal ?? 0))}</span>
                 </li>
               ))
             )}
           </ol>
         </section>
 
-        <section className="rounded-2xl border border-line bg-surface p-5">
+        <section className="min-w-0 rounded-2xl border border-line bg-surface p-5">
           <h2 className="font-display text-lg text-forest">Orders by status</h2>
-          <p className="mt-0.5 text-[11px] text-stone">All orders, regardless of payment.</p>
+          <p className="mt-0.5 text-[12px] text-stone">All orders, regardless of payment.</p>
           <ul className="mt-4 space-y-2">
             {ordersByStatus
               .sort((a, b) => b.count - a.count)
@@ -152,7 +152,7 @@ export default async function AdminReportsPage({
                 const share = statusTotal > 0 ? Math.round((row.count / statusTotal) * 100) : 0;
                 return (
                   <li key={row.status}>
-                    <div className="flex items-center justify-between text-[12px]">
+                    <div className="flex items-center justify-between text-[13px]">
                       <span className="text-ink">{ORDER_STATUS_LABELS[row.status] ?? row.status}</span>
                       <span className="text-stone">{row.count} · {share}%</span>
                     </div>
@@ -166,9 +166,9 @@ export default async function AdminReportsPage({
         </section>
       </div>
 
-      <section className="mt-5 rounded-2xl border border-line bg-surface p-5">
+      <section className="mt-5 min-w-0 rounded-2xl border border-line bg-surface p-5">
         <h2 className="font-display text-lg text-forest">Revenue by category</h2>
-        <p className="mt-0.5 text-[11px] text-stone">Paid order items in the selected range, grouped by product category.</p>
+        <p className="mt-0.5 text-[12px] text-stone">Paid order items in the selected range, grouped by product category.</p>
         <CategoryBreakdown from={from} rows={topCategories} />
       </section>
     </div>
@@ -180,22 +180,23 @@ async function CategoryBreakdown({
   rows,
 }: {
   from: Date;
-  rows: Array<{ productId: string | null; _sum: { lineTotal: unknown } }>;
+  rows: Array<{ productId: string | null; lineTotal: unknown }>;
 }) {
   const productIds = rows.map((row) => row.productId).filter((id): id is string => Boolean(id));
   if (productIds.length === 0) {
-    return <p className="mt-4 rounded-xl border border-dashed border-line px-4 py-6 text-center text-[12px] text-stone">No paid items in this range.</p>;
+    return <p className="mt-4 rounded-xl border border-dashed border-line px-4 py-6 text-center text-[13px] text-stone">No paid items in this range.</p>;
   }
-  const products = await db.product.findMany({
-    where: { id: { in: productIds } },
-    select: { id: true, category: { select: { name: true } } },
-  });
-  const categoryByProduct = new Map(products.map((product) => [product.id, product.category.name]));
+  const products = await db.orm.public.Product.where((p) => p.id.in(productIds))
+    .include("category", (category) => category.select("name"))
+    .all();
+  const categoryByProduct = new Map(
+    products.map((product) => [product.id, product.category?.name ?? "Uncategorised"]),
+  );
   const totals = new Map<string, number>();
   for (const row of rows) {
     if (!row.productId) continue;
     const category = categoryByProduct.get(row.productId) ?? "Uncategorised";
-    totals.set(category, (totals.get(category) ?? 0) + Number(row._sum.lineTotal ?? 0));
+    totals.set(category, (totals.get(category) ?? 0) + Number(row.lineTotal ?? 0));
   }
   const grand = Array.from(totals.values()).reduce((sum, value) => sum + value, 0) || 1;
 
@@ -205,7 +206,7 @@ async function CategoryBreakdown({
         .sort((a, b) => b[1] - a[1])
         .map(([category, total]) => (
           <div key={category}>
-            <div className="flex items-center justify-between text-[12px]">
+            <div className="flex items-center justify-between text-[13px]">
               <span className="text-ink">{category}</span>
               <span className="text-stone">{formatMoney(total)} · {Math.round((total / grand) * 100)}%</span>
             </div>
@@ -214,7 +215,7 @@ async function CategoryBreakdown({
             </div>
           </div>
         ))}
-      <p className="pt-1 text-[10px] text-stone">Since {formatDate(from)}. Only the top products are included in this breakdown.</p>
+      <p className="pt-1 text-[12px] text-stone">Since {formatDate(from)}. Only the top products are included in this breakdown.</p>
     </div>
   );
 }

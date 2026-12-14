@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Loader2, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { mutateCart } from "@/lib/cart-client";
 import { formatMoney, cn } from "@/lib/utils";
@@ -63,9 +63,9 @@ export function CartView({
       <EmptyState
         title="Your cart is empty"
         description="Start with a jar of something that still smells alive."
-        icon={<ShoppingBag className="h-8 w-8" />}
+        icon={<ShoppingCart className="h-8 w-8" />}
         action={
-          <Link href="/shop" className="rounded-full bg-forest px-6 py-3 text-sm font-semibold text-cream">
+          <Link href="/shop" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-cream hover:bg-primary-700">
             Shop the pantry
           </Link>
         }
@@ -206,7 +206,7 @@ export function CartView({
         <Link
           href="/checkout"
           className={cn(
-            "mt-5 flex h-12 w-full items-center justify-center rounded-full bg-forest text-sm font-semibold text-cream hover:bg-forest-800",
+            "mt-5 flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-cream shadow-soft hover:bg-primary-700",
           )}
         >
           Proceed to checkout

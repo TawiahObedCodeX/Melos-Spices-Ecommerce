@@ -49,7 +49,7 @@ export function ShopFilters({
             <p className="flex items-center gap-2 text-sm font-semibold text-forest">
               <SlidersHorizontal className="h-4 w-4" /> Filters
             </p>
-            <Link href="/shop" className="text-[11px] font-medium text-clay hover:underline">
+            <Link href="/shop" className="text-[12px] font-medium text-clay hover:underline">
               Clear all
             </Link>
           </div>
@@ -57,7 +57,7 @@ export function ShopFilters({
           {params.q ? <input type="hidden" name="q" value={params.q} /> : null}
 
           <div>
-            <label htmlFor="filter-category" className="mb-1.5 block text-[12px] font-medium text-ink">
+            <label htmlFor="filter-category" className="mb-1.5 block text-[13px] font-medium text-ink">
               Category
             </label>
             <select
@@ -76,7 +76,7 @@ export function ShopFilters({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[12px] font-medium text-ink">Price (GHS)</p>
+            <p className="mb-1.5 text-[13px] font-medium text-ink">Price (GHS)</p>
             <div className="flex items-center gap-2">
               <input
                 type="number"
@@ -103,7 +103,7 @@ export function ShopFilters({
           </div>
 
           <div>
-            <label htmlFor="filter-sort" className="mb-1.5 block text-[12px] font-medium text-ink">
+            <label htmlFor="filter-sort" className="mb-1.5 block text-[13px] font-medium text-ink">
               Sort by
             </label>
             <select
@@ -131,23 +131,23 @@ export function ShopFilters({
             </label>
           </div>
 
-          <button type="submit" className="h-10 w-full rounded-full bg-forest text-[13px] font-semibold text-cream hover:bg-forest-800">
+          <button type="submit" className="h-10 w-full rounded-full bg-primary text-[13px] font-semibold text-cream hover:bg-primary-700">
             Apply filters
           </button>
         </form>
 
         {tags.length > 0 ? (
           <div className="rounded-2xl border border-line bg-surface p-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-stone">Browse by note</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-stone">Browse by note</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {tags.slice(0, 20).map((tag) => (
                 <Link
                   key={tag.slug}
                   href={tagHref(tag.slug, params)}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-[11px] transition-colors",
+                    "rounded-full border px-2.5 py-1 text-[12px] transition-colors",
                     params.tag === tag.slug
-                      ? "border-forest bg-forest text-cream"
+                      ? "border-primary bg-primary text-cream"
                       : "border-line bg-cream/60 text-stone hover:border-forest/40 hover:text-forest",
                   )}
                 >
@@ -158,7 +158,7 @@ export function ShopFilters({
             {params.tag ? (
               <Link
                 href={`/shop${params.q ? `?q=${encodeURIComponent(params.q)}` : ""}`}
-                className="mt-3 inline-block text-[11px] font-medium text-clay hover:underline"
+                className="mt-3 inline-block text-[12px] font-medium text-clay hover:underline"
               >
                 Clear tag
               </Link>

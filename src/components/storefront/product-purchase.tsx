@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Heart, Loader2, Minus, Plus, ShoppingBag, Truck } from "lucide-react";
+import { Heart, Loader2, Minus, Plus, ShoppingCart, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { formatMoney, cn } from "@/lib/utils";
 import { mutateCart } from "@/lib/cart-client";
@@ -123,7 +123,7 @@ export function ProductPurchase({
                 className={cn(
                   "rounded-full border px-4 py-2 text-[13px] font-medium transition-colors",
                   active
-                    ? "border-forest bg-forest text-cream"
+                    ? "border-primary bg-primary text-cream"
                     : "border-line bg-surface text-ink hover:border-forest/40",
                   variant.available <= 0 && "cursor-not-allowed text-stone/50 line-through",
                 )}
@@ -173,9 +173,9 @@ export function ProductPurchase({
           type="button"
           onClick={add}
           disabled={adding || soldOut}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-forest px-6 text-sm font-semibold text-cream transition-colors hover:bg-forest-800 disabled:opacity-50"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-cream shadow-soft transition-colors hover:bg-primary-700 disabled:opacity-50"
         >
-          {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingBag className="h-4 w-4" />}
+          {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
           {adding ? "Adding…" : soldOut ? "Sold out" : "Add to cart"}
         </button>
 

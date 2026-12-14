@@ -59,7 +59,7 @@ export default async function AdminRefundsPage({
       <div className="mb-4 flex flex-wrap gap-1.5">
         <Link
           href="/admin/refunds"
-          className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
+          className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
         >
           All
         </Link>
@@ -67,7 +67,7 @@ export default async function AdminRefundsPage({
           <Link
             key={entry}
             href={`/admin/refunds?status=${entry}`}
-            className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
+            className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
           >
             {REFUND_STATUS_LABELS[entry] ?? entry}
           </Link>
@@ -76,7 +76,7 @@ export default async function AdminRefundsPage({
 
       <div className="space-y-3">
         {refunds.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-10 text-center text-[13px] text-stone">
+          <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-10 text-center text-sm text-stone">
             No refunds match this filter.
           </p>
         ) : (
@@ -85,8 +85,8 @@ export default async function AdminRefundsPage({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/admin/orders/${refund.order.id}`} className="font-mono text-[12px] font-semibold text-forest hover:underline">
-                      {refund.order.orderNumber}
+                    <Link href={`/admin/orders/${refund.order!.id}`} className="font-mono text-[13px] font-semibold text-forest hover:underline">
+                      {refund.order!.orderNumber}
                     </Link>
                     <Badge
                       tone={
@@ -102,20 +102,20 @@ export default async function AdminRefundsPage({
                       {REFUND_STATUS_LABELS[refund.status] ?? refund.status}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-[12px] text-stone">
-                    {refund.order.customerName} · {refund.order.customerEmail}
+                  <p className="mt-1 text-[13px] text-stone">
+                    {refund.order!.customerName} · {refund.order!.customerEmail}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="font-display text-xl text-clay">{formatMoney(Number(refund.amount))}</p>
-                  <p className="text-[10px] text-stone">of {formatMoney(Number(refund.order.grandTotal))}</p>
+                  <p className="text-[12px] text-stone">of {formatMoney(Number(refund.order!.grandTotal))}</p>
                 </div>
               </div>
 
-              <p className="mt-3 rounded-xl bg-cream px-3 py-2 text-[12px] leading-relaxed text-stone">{refund.reason}</p>
+              <p className="mt-3 rounded-xl bg-cream px-3 py-2 text-[13px] leading-relaxed text-stone">{refund.reason}</p>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-stone">
-                <span>Requested {formatDateTime(refund.createdAt)} by {refund.requestedBy.name}</span>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] text-stone">
+                <span>Requested {formatDateTime(refund.createdAt)} by {refund.requestedBy!.name}</span>
                 {refund.processedBy ? <span>Handled by {refund.processedBy.name}</span> : null}
                 {refund.adminNote ? <span>Note: {refund.adminNote}</span> : null}
               </div>
@@ -125,11 +125,11 @@ export default async function AdminRefundsPage({
                   <input type="hidden" name="refundId" value={refund.id} />
                   <input type="hidden" name="returnTo" value="/admin/refunds" />
                   <div className="min-w-[150px]">
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-stone">New status</label>
+                    <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.12em] text-stone">New status</label>
                     <select
                       name="status"
                       required
-                      className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none"
+                      className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[13px] focus:border-forest focus:outline-none"
                     >
                       <option value="APPROVED">Approve</option>
                       <option value="PROCESSING">Mark processing</option>
@@ -139,14 +139,14 @@ export default async function AdminRefundsPage({
                     </select>
                   </div>
                   <div className="min-w-[200px] flex-1">
-                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-stone">Admin note</label>
+                    <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.12em] text-stone">Admin note</label>
                     <input
                       name="adminNote"
                       placeholder="Optional note"
-                      className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[12px] focus:border-forest focus:outline-none"
+                      className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[13px] focus:border-forest focus:outline-none"
                     />
                   </div>
-                  <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[12px] font-semibold text-cream">
+                  <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[13px] font-semibold text-cream">
                     Save
                   </button>
                 </form>

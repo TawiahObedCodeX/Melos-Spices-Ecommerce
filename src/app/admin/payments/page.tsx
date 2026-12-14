@@ -61,14 +61,14 @@ export default async function AdminPaymentsPage({
       </div>
 
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href="/admin/payments" className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+        <Link href="/admin/payments" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
           All
         </Link>
         {Object.entries(PAYMENT_STATUS_LABELS).map(([key, label]) => (
           <Link
             key={key}
             href={`/admin/payments?status=${key}`}
-            className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${status === key ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
+            className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === key ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
           >
             {label}
           </Link>
@@ -77,8 +77,8 @@ export default async function AdminPaymentsPage({
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-[12px]">
-            <thead className="bg-cream/60 text-[10px] uppercase tracking-[0.12em] text-stone">
+          <table className="w-full min-w-[760px] text-left text-[13px]">
+            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
               <tr>
                 <th className="px-4 py-3 font-semibold">Reference</th>
                 <th className="px-3 py-3 font-semibold">Order</th>
@@ -97,14 +97,14 @@ export default async function AdminPaymentsPage({
                 payments.map((payment) => (
                   <tr key={payment.id} className="hover:bg-cream/40">
                     <td className="px-4 py-3">
-                      <p className="font-mono text-[11px] text-ink">{payment.reference}</p>
-                      {payment.channel ? <p className="text-[10px] text-stone">{payment.channel}</p> : null}
+                      <p className="font-mono text-[12px] text-ink">{payment.reference}</p>
+                      {payment.channel ? <p className="text-[12px] text-stone">{payment.channel}</p> : null}
                     </td>
                     <td className="px-3 py-3">
-                      <Link href={`/admin/orders/${payment.order.id}`} className="font-mono text-[11px] font-semibold text-forest hover:underline">
-                        {payment.order.orderNumber}
+                      <Link href={`/admin/orders/${payment.order!.id}`} className="font-mono text-[12px] font-semibold text-forest hover:underline">
+                        {payment.order!.orderNumber}
                       </Link>
-                      <p className="text-[10px] text-stone">{payment.order.customerName}</p>
+                      <p className="text-[12px] text-stone">{payment.order!.customerName}</p>
                     </td>
                     <td className="px-3 py-3 text-stone">{payment.provider}</td>
                     <td className="px-3 py-3">

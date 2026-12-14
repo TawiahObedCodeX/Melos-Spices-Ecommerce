@@ -107,7 +107,7 @@ export function ReviewForm({ productId }: { productId: string }) {
       <button
         type="submit"
         disabled={loading}
-        className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-forest px-6 text-sm font-semibold text-cream disabled:opacity-60"
+        className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-cream shadow-soft hover:bg-primary-700 disabled:opacity-60"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Submit review

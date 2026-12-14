@@ -14,7 +14,7 @@ export function AuthShell({
 }) {
   return (
     <div className="container py-10 lg:py-16">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-line bg-surface shadow-soft lg:grid-cols-[1.05fr_1fr]">
+      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-line bg-surface shadow-soft lg:grid-cols-[1.05fr_1fr]">
         <div className="relative hidden min-h-[520px] overflow-hidden bg-forest lg:block">
           <Image
             src="/images/story-cinnamon.jpg"
