@@ -34,20 +34,28 @@ export default async function AdminReviewsPage({
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   const pageSize = 20;
   const status = ["PENDING", "APPROVED", "REJECTED"].includes(query.status ?? "") ? query.status : undefined;
-  const where = { deletedAt: null, ...(status ? { status: status as never } : {}) };
+  const base = db.orm.public.ProductReview.where({ deletedAt: null });
+  const filtered = status ? base.where({ status: status as never }) : base;
 
-  const [reviews, total, pending, approved] = await Promise.all([
-    db.productReview.findMany({
-      where,
-      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: { product: { select: { name: true, slug: true } }, user: { select: { name: true, email: true } } },
-    }),
-    db.productReview.count({ where }),
-    db.productReview.count({ where: { status: "PENDING", deletedAt: null } }),
-    db.productReview.count({ where: { status: "APPROVED", deletedAt: null } }),
+  const [reviews, totalAggregate, pendingAggregate, approvedAggregate] = await Promise.all([
+    filtered
+      .orderBy([(r) => r.status.asc(), (r) => r.createdAt.desc()])
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("product", (p) => p.select("name", "slug"))
+      .include("user", (u) => u.select("name", "email"))
+      .all(),
+    filtered.aggregate((a) => ({ count: a.count() })),
+    db.orm.public.ProductReview.where({ status: "PENDING", deletedAt: null }).aggregate((a) => ({
+      count: a.count(),
+    })),
+    db.orm.public.ProductReview.where({ status: "APPROVED", deletedAt: null }).aggregate((a) => ({
+      count: a.count(),
+    })),
   ]);
+  const total = totalAggregate.count;
+  const pending = pendingAggregate.count;
+  const approved = approvedAggregate.count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (

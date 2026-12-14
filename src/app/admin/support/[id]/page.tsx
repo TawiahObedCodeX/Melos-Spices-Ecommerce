@@ -27,15 +27,14 @@ export default async function AdminSupportDetailPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const canManage = userHasPermission(user, PERMISSIONS.SUPPORT_MANAGE);
 
-  const conversation = await db.supportConversation.findUnique({
-    where: { id },
-    include: {
-      user: { select: { name: true, email: true, phone: true } },
-      order: { select: { id: true, orderNumber: true, status: true, grandTotal: true } },
-      assignedTo: { select: { name: true } },
-      messages: { orderBy: { createdAt: "asc" }, include: { sender: { select: { name: true } } } },
-    },
-  });
+  const conversation = await db.orm.public.SupportConversation.whereUnique({ id })
+    .include("user", (u) => u.select("name", "email", "phone"))
+    .include("order", (o) => o.select("id", "orderNumber", "status", "grandTotal"))
+    .include("assignedTo", (a) => a.select("name"))
+    .include("messages", (m) =>
+      m.orderBy((x) => x.createdAt.asc()).include("sender", (u) => u.select("name")),
+    )
+    .first();
   if (!conversation) notFound();
 
   return (

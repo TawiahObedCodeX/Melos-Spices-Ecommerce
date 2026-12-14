@@ -6,6 +6,16 @@ import { logger } from "@/lib/logger";
 
 let transporter: Transporter | null = null;
 
+async function markNotificationAttempt(
+  id: string,
+  patch: { status: "FAILED" | "SENT"; sentAt?: Date; error?: string | null },
+): Promise<void> {
+  await db.orm.public.Notification.where({ id }).updateAll((n, { fns }) => ({
+    ...patch,
+    attempts: fns.raw`${n.attempts} + ${1}`.returns("pg/int4@1"),
+  }));
+}
+
 function getTransport(): Transporter | null {
   if (!emailConfigured) return null;
   if (transporter) return transporter;
@@ -65,26 +75,24 @@ interface SendEmailInput {
  */
 export async function sendEmail(input: SendEmailInput): Promise<boolean> {
   if (input.dedupeKey) {
-    const existing = await db.notification.findUnique({ where: { dedupeKey: input.dedupeKey } });
+    const existing = await db.orm.public.Notification.where({ dedupeKey: input.dedupeKey }).first();
     if (existing) return existing.status === "SENT";
   }
 
-  const notification = await db.notification
+  const notification = await db.orm.public.Notification
     .create({
-      data: {
-        userId: input.userId ?? null,
-        email: input.to,
-        channel: "EMAIL",
-        template: input.template,
-        title: input.subject,
-        body: input.text.slice(0, 4000),
-        status: "PENDING",
-        dedupeKey: input.dedupeKey,
-      },
+      userId: input.userId ?? null,
+      email: input.to,
+      channel: "EMAIL",
+      template: input.template,
+      title: input.subject,
+      body: input.text.slice(0, 4000),
+      status: "PENDING",
+      dedupeKey: input.dedupeKey,
     })
     .catch(async (error: unknown) => {
       if (input.dedupeKey) {
-        const existing = await db.notification.findUnique({ where: { dedupeKey: input.dedupeKey } });
+        const existing = await db.orm.public.Notification.where({ dedupeKey: input.dedupeKey }).first();
         if (existing) return existing;
       }
       throw error;
@@ -99,9 +107,9 @@ export async function sendEmail(input: SendEmailInput): Promise<boolean> {
       to: input.to,
       subject: input.subject,
     });
-    await db.notification.update({
-      where: { id: notification.id },
-      data: { status: "FAILED", error: "SMTP is not configured.", attempts: { increment: 1 } },
+    await markNotificationAttempt(notification.id, {
+      status: "FAILED",
+      error: "SMTP is not configured.",
     });
     return false;
   }
@@ -114,17 +122,18 @@ export async function sendEmail(input: SendEmailInput): Promise<boolean> {
       text: input.text,
       html: input.html,
     });
-    await db.notification.update({
-      where: { id: notification.id },
-      data: { status: "SENT", sentAt: new Date(), attempts: { increment: 1 }, error: null },
+    await markNotificationAttempt(notification.id, {
+      status: "SENT",
+      sentAt: new Date(),
+      error: null,
     });
     return true;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown SMTP error";
     logger.error("Email delivery failed", { template: input.template, to: input.to, error: message });
-    await db.notification.update({
-      where: { id: notification.id },
-      data: { status: "FAILED", error: message.slice(0, 500), attempts: { increment: 1 } },
+    await markNotificationAttempt(notification.id, {
+      status: "FAILED",
+      error: message.slice(0, 500),
     });
     return false;
   }

@@ -1,5 +1,5 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { SHOP_PAGE_SIZE } from "@/lib/constants";
 import { roundMoney } from "@/lib/money";
@@ -26,33 +26,52 @@ export interface ProductCardData {
   tags: string[];
 }
 
-const cardInclude = {
-  images: { orderBy: [{ isPrimary: "desc" }, { position: "asc" }] as const },
-  category: { select: { name: true, slug: true } },
+interface CardRow {
+  id: string;
+  name: string;
+  slug: string;
+  shortDescription: string | null;
+  basePrice: string;
+  compareAtPrice: string | null;
+  ratingAverage: string;
+  ratingCount: number;
+  soldCount: number;
+  isBestSeller: boolean;
+  isFeatured: boolean;
+  images: { url: string; isPrimary: boolean; position: number }[];
+  category: { name: string; slug: string } | null;
   variants: {
-    where: { isActive: true },
-    orderBy: { price: "asc" },
-    include: { inventory: true },
-  },
-  tags: { select: { name: true, slug: true } },
-} satisfies Prisma.ProductInclude;
+    id: string;
+    name: string;
+    price: string;
+    compareAtPrice: string | null;
+    inventory: { quantity: number; reserved: number } | null;
+  }[];
+  tags: { name: string; slug: string }[];
+}
 
-type CardProduct = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
+function sortImages<T extends { isPrimary: boolean; position: number }>(images: T[]): T[] {
+  return [...images].sort((a, b) => {
+    if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+    return a.position - b.position;
+  });
+}
 
-function toCard(product: CardProduct): ProductCardData {
+function toCard(product: CardRow): ProductCardData {
   const variants = product.variants;
   const cheapest = variants[0];
   const inStock = variants.some(
     (variant) => (variant.inventory?.quantity ?? 0) - (variant.inventory?.reserved ?? 0) > 0,
   );
   const compareAt = product.compareAtPrice ?? cheapest?.compareAtPrice ?? null;
+  const images = sortImages(product.images);
   return {
     id: product.id,
     name: product.name,
     slug: product.slug,
     shortDescription: product.shortDescription,
-    imageUrl: product.images[0]?.url ?? null,
-    hoverImageUrl: product.images[1]?.url ?? null,
+    imageUrl: images[0]?.url ?? null,
+    hoverImageUrl: images[1]?.url ?? null,
     variantId: cheapest?.id ?? null,
     variantName: cheapest?.name ?? null,
     price: (cheapest?.price ?? product.basePrice).toString(),
@@ -62,19 +81,22 @@ function toCard(product: CardProduct): ProductCardData {
     soldCount: product.soldCount,
     isBestSeller: product.isBestSeller,
     isFeatured: product.isFeatured,
-    categoryName: product.category.name,
-    categorySlug: product.category.slug,
+    categoryName: product.category?.name ?? "Uncategorised",
+    categorySlug: product.category?.slug ?? "",
     inStock,
     tags: product.tags.map((tag) => tag.name),
   };
 }
 
 export async function getCategories() {
-  return db.productCategory.findMany({
-    where: { isActive: true, deletedAt: null },
-    orderBy: [{ position: "asc" }, { name: "asc" }],
-    include: { _count: { select: { products: { where: { status: "ACTIVE", deletedAt: null } } } } },
-  });
+  const rows = await db.orm.public.ProductCategory.where({ isActive: true, deletedAt: null })
+    .orderBy([(c) => c.position.asc(), (c) => c.name.asc()])
+    .include("products", (p) => p.where({ status: "ACTIVE", deletedAt: null }).count())
+    .all();
+  return rows.map((category) => ({
+    ...category,
+    _count: { products: category.products },
+  }));
 }
 
 export interface ProductFilters {
@@ -96,69 +118,90 @@ export async function listProducts(filters: ProductFilters) {
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = Math.min(48, filters.pageSize ?? SHOP_PAGE_SIZE);
 
-  const where: Prisma.ProductWhereInput = {
-    status: "ACTIVE",
-    deletedAt: null,
-  };
+  let base = db.orm.public.Product.where({ status: "ACTIVE", deletedAt: null });
 
-  if (filters.category) where.category = { slug: filters.category, isActive: true };
+  if (filters.category) {
+    base = base.where((p) => p.category.some({ slug: filters.category!, isActive: true }));
+  }
   if (filters.q) {
     const term = filters.q.trim();
     if (term) {
-      where.OR = [
-        { name: { contains: term, mode: "insensitive" } },
-        { shortDescription: { contains: term, mode: "insensitive" } },
-        { description: { contains: term, mode: "insensitive" } },
-        { tags: { some: { name: { contains: term, mode: "insensitive" } } } },
-        { category: { name: { contains: term, mode: "insensitive" } } },
-      ];
+      const pattern = `%${term}%`;
+      base = base.where((p) =>
+        or(
+          p.name.ilike(pattern),
+          p.shortDescription.ilike(pattern),
+          p.description.ilike(pattern),
+          p.tags.some((t) => t.name.ilike(pattern)),
+          p.category.some((c) => c.name.ilike(pattern)),
+        ),
+      );
     }
   }
-  if (filters.tag) where.tags = { some: { slug: filters.tag } };
-  if (filters.bestSeller) where.isBestSeller = true;
-  if (filters.featured) where.isFeatured = true;
+  if (filters.tag) {
+    base = base.where((p) => p.tags.some({ slug: filters.tag! }));
+  }
+  if (filters.bestSeller) base = base.where({ isBestSeller: true });
+  if (filters.featured) base = base.where({ isFeatured: true });
   if (filters.newArrivals) {
-    where.createdAt = { gte: new Date(Date.now() - 1000 * 60 * 60 * 24 * 90) };
+    const since = new Date(Date.now() - 1000 * 60 * 60 * 24 * 90);
+    base = base.where((p) => p.createdAt.gte(since));
   }
   if (filters.offers) {
-    where.OR = [
-      ...((where.OR as Prisma.ProductWhereInput[]) ?? []),
-      { compareAtPrice: { not: null } },
-      { variants: { some: { isActive: true, compareAtPrice: { not: null } } } },
-    ];
+    base = base.where((p) =>
+      or(
+        p.compareAtPrice.isNotNull(),
+        p.variants.some((v) => and(v.isActive.eq(true), v.compareAtPrice.isNotNull())),
+      ),
+    );
   }
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-    const price: Prisma.DecimalFilter = {};
-    if (filters.minPrice !== undefined) price.gte = filters.minPrice;
-    if (filters.maxPrice !== undefined) price.lte = filters.maxPrice;
-    where.variants = { some: { isActive: true, price } };
+    const min = filters.minPrice;
+    const max = filters.maxPrice;
+    base = base.where((p) =>
+      p.variants.some((v) => {
+        const conditions = [v.isActive.eq(true)];
+        if (min !== undefined) conditions.push(v.price.gte(String(min)));
+        if (max !== undefined) conditions.push(v.price.lte(String(max)));
+        return and(...conditions);
+      }),
+    );
   }
 
-  const orderBy: Prisma.ProductOrderByWithRelationInput[] = (() => {
+  const filtered = base;
+
+  const recordsPromise = (() => {
+    const withIncludes = filtered
+      .include("images", (i) => i.orderBy((img) => img.position.asc()))
+      .include("category", (c) => c.select("name", "slug"))
+      .include("variants", (v) =>
+        v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+      )
+      .include("tags", (t) => t.select("name", "slug"));
+    const offset = (page - 1) * pageSize;
     switch (filters.sort) {
       case "price-asc":
-        return [{ basePrice: "asc" }];
+        return withIncludes.orderBy((p) => p.basePrice.asc()).offset(offset).limit(pageSize).all();
       case "price-desc":
-        return [{ basePrice: "desc" }];
+        return withIncludes.orderBy((p) => p.basePrice.desc()).offset(offset).limit(pageSize).all();
       case "popular":
-        return [{ soldCount: "desc" }];
+        return withIncludes.orderBy((p) => p.soldCount.desc()).offset(offset).limit(pageSize).all();
       case "rating":
-        return [{ ratingAverage: "desc" }, { ratingCount: "desc" }];
+        return withIncludes
+          .orderBy([(p) => p.ratingAverage.desc(), (p) => p.ratingCount.desc()])
+          .offset(offset)
+          .limit(pageSize)
+          .all();
       default:
-        return [{ createdAt: "desc" }];
+        return withIncludes.orderBy((p) => p.createdAt.desc()).offset(offset).limit(pageSize).all();
     }
   })();
 
-  const [total, records] = await Promise.all([
-    db.product.count({ where }),
-    db.product.findMany({
-      where,
-      include: cardInclude,
-      orderBy,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
+  const [aggregate, records] = await Promise.all([
+    filtered.aggregate((a) => ({ count: a.count() })),
+    recordsPromise,
   ]);
+  const total = aggregate.count;
 
   return {
     products: records.map(toCard),
@@ -170,109 +213,132 @@ export async function listProducts(filters: ProductFilters) {
 }
 
 export async function getFeaturedProducts(limit = 4) {
-  const records = await db.product.findMany({
-    where: { status: "ACTIVE", deletedAt: null, isFeatured: true },
-    include: cardInclude,
-    orderBy: [{ soldCount: "desc" }],
-    take: limit,
-  });
+  const records = await db.orm.public.Product.where({
+    status: "ACTIVE",
+    deletedAt: null,
+    isFeatured: true,
+  })
+    .include("images", (i) => i.orderBy((img) => img.position.asc()))
+    .include("category", (c) => c.select("name", "slug"))
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("tags", (t) => t.select("name", "slug"))
+    .orderBy((p) => p.soldCount.desc())
+    .limit(limit)
+    .all();
   return records.map(toCard);
 }
 
 export async function getBestSellers(limit = 4) {
-  const records = await db.product.findMany({
-    where: { status: "ACTIVE", deletedAt: null, isBestSeller: true },
-    include: cardInclude,
-    orderBy: [{ soldCount: "desc" }],
-    take: limit,
-  });
+  const records = await db.orm.public.Product.where({
+    status: "ACTIVE",
+    deletedAt: null,
+    isBestSeller: true,
+  })
+    .include("images", (i) => i.orderBy((img) => img.position.asc()))
+    .include("category", (c) => c.select("name", "slug"))
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("tags", (t) => t.select("name", "slug"))
+    .orderBy((p) => p.soldCount.desc())
+    .limit(limit)
+    .all();
   return records.map(toCard);
 }
 
 export async function getNewArrivals(limit = 4) {
-  const records = await db.product.findMany({
-    where: { status: "ACTIVE", deletedAt: null },
-    include: cardInclude,
-    orderBy: [{ createdAt: "desc" }],
-    take: limit,
-  });
+  const records = await db.orm.public.Product.where({ status: "ACTIVE", deletedAt: null })
+    .include("images", (i) => i.orderBy((img) => img.position.asc()))
+    .include("category", (c) => c.select("name", "slug"))
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("tags", (t) => t.select("name", "slug"))
+    .orderBy((p) => p.createdAt.desc())
+    .limit(limit)
+    .all();
   return records.map(toCard);
 }
 
 export async function getProductsBySlugs(slugs: string[]) {
   if (slugs.length === 0) return [];
-  const records = await db.product.findMany({
-    where: { slug: { in: slugs }, status: "ACTIVE", deletedAt: null },
-    include: cardInclude,
-  });
+  const records = await db.orm.public.Product.where((p) => p.slug.in(slugs))
+    .where({ status: "ACTIVE", deletedAt: null })
+    .include("images", (i) => i.orderBy((img) => img.position.asc()))
+    .include("category", (c) => c.select("name", "slug"))
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("tags", (t) => t.select("name", "slug"))
+    .all();
   return records.map(toCard);
 }
 
 export async function getProductsByIds(ids: string[]) {
   if (ids.length === 0) return [];
-  const records = await db.product.findMany({
-    where: { id: { in: ids }, status: "ACTIVE", deletedAt: null },
-    include: cardInclude,
-  });
+  const records = await db.orm.public.Product.where((p) => p.id.in(ids))
+    .where({ status: "ACTIVE", deletedAt: null })
+    .include("images", (i) => i.orderBy((img) => img.position.asc()))
+    .include("category", (c) => c.select("name", "slug"))
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("tags", (t) => t.select("name", "slug"))
+    .all();
   return records.map(toCard);
 }
 
 export async function getProductBySlug(slug: string) {
-  const product = await db.product.findUnique({
-    where: { slug },
-    include: {
-      category: true,
-      images: { orderBy: [{ isPrimary: "desc" }, { position: "asc" }] },
-      tags: true,
-      variants: {
-        where: { isActive: true },
-        orderBy: [{ isDefault: "desc" }, { price: "asc" }],
-        include: { inventory: true },
-      },
-      reviews: {
-        where: { status: "APPROVED", deletedAt: null },
-        orderBy: { createdAt: "desc" },
-        take: 12,
-        include: { user: { select: { name: true } } },
-      },
-    },
-  });
+  const product = await db.orm.public.Product.where({ slug })
+    .include("category")
+    .include("images", (i) => i.orderBy((img) => img.position.asc()))
+    .include("tags")
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("reviews", (r) =>
+      r.where({ status: "APPROVED", deletedAt: null }).orderBy((x) => x.createdAt.desc()).limit(12).include("user", (u) => u.select("name")),
+    )
+    .first();
   if (!product || product.status !== "ACTIVE" || product.deletedAt) return null;
-  return product;
+  return { ...product, images: sortImages(product.images) };
 }
 
 export async function getRelatedProducts(productId: string, categoryId: string, limit = 4) {
-  const records = await db.product.findMany({
-    where: {
-      status: "ACTIVE",
-      deletedAt: null,
-      categoryId,
-      id: { not: productId },
-    },
-    include: cardInclude,
-    orderBy: { soldCount: "desc" },
-    take: limit,
-  });
+  const records = await db.orm.public.Product.where({
+    status: "ACTIVE",
+    deletedAt: null,
+    categoryId,
+  })
+    .where((p) => p.id.neq(productId))
+    .include("images", (i) => i.orderBy((img) => img.position.asc()))
+    .include("category", (c) => c.select("name", "slug"))
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("tags", (t) => t.select("name", "slug"))
+    .orderBy((p) => p.soldCount.desc())
+    .limit(limit)
+    .all();
   return records.map(toCard);
 }
 
 export async function getFacets() {
   const [tags, priceRange] = await Promise.all([
-    db.productTag.findMany({
-      orderBy: { name: "asc" },
-      include: { _count: { select: { products: true } } },
-    }),
-    db.productVariant.aggregate({
-      where: { isActive: true, product: { status: "ACTIVE", deletedAt: null } },
-      _min: { price: true },
-      _max: { price: true },
-    }),
+    db.orm.public.ProductTag.orderBy((t) => t.name.asc())
+      .include("products", (p) => p.count())
+      .all(),
+    db.orm.public.ProductVariant.where({ isActive: true }).where((v) =>
+      v.product.some({ status: "ACTIVE", deletedAt: null }),
+    ).aggregate((a) => ({ min: a.min("price"), max: a.max("price") })),
   ]);
 
   return {
-    tags: tags.map((tag) => ({ name: tag.name, slug: tag.slug, count: tag._count.products })),
-    minPrice: priceRange._min.price ? Number(roundMoney(priceRange._min.price)) : 0,
-    maxPrice: priceRange._max.price ? Math.ceil(Number(priceRange._max.price)) : 500,
+    tags: tags.map((tag) => ({ name: tag.name, slug: tag.slug, count: tag.products })),
+    minPrice: priceRange.min ? Number(roundMoney(priceRange.min)) : 0,
+    maxPrice: priceRange.max ? Math.ceil(Number(priceRange.max)) : 500,
   };
 }
 
@@ -287,8 +353,8 @@ export function variantsForDisplay(
     id: string;
     name: string;
     sku: string;
-    price: Prisma.Decimal;
-    compareAtPrice: Prisma.Decimal | null;
+    price: string;
+    compareAtPrice: string | null;
     isDefault: boolean;
     inventory: { quantity: number; reserved: number; lowStockThreshold: number } | null;
   }>,

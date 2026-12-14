@@ -28,23 +28,28 @@ export default async function AdminNotificationsPage({
   const channel = CHANNELS.includes(query.channel as never) ? query.channel : undefined;
   const status = STATUSES.includes(query.status as never) ? query.status : undefined;
 
-  const where = {
-    ...(channel ? { channel: channel as never } : {}),
-    ...(status ? { status: status as never } : {}),
-  };
+  let collection = db.orm.public.Notification.where({});
+  if (channel) {
+    collection = collection.where({ channel: channel as never });
+  }
+  if (status) {
+    collection = collection.where({ status: status as never });
+  }
 
-  const [notifications, total, failed, pending] = await Promise.all([
-    db.notification.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: { user: { select: { name: true, email: true } } },
-    }),
-    db.notification.count({ where }),
-    db.notification.count({ where: { status: "FAILED" } }),
-    db.notification.count({ where: { status: "PENDING" } }),
+  const [notifications, totalAggregate, failedAggregate, pendingAggregate] = await Promise.all([
+    collection
+      .orderBy((n) => n.createdAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("user", (u) => u.select("name", "email"))
+      .all(),
+    collection.aggregate((a) => ({ count: a.count() })),
+    db.orm.public.Notification.where({ status: "FAILED" }).aggregate((a) => ({ count: a.count() })),
+    db.orm.public.Notification.where({ status: "PENDING" }).aggregate((a) => ({ count: a.count() })),
   ]);
+  const total = totalAggregate.count;
+  const failed = failedAggregate.count;
+  const pending = pendingAggregate.count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   const buildHref = (next: Record<string, string | undefined>) => {

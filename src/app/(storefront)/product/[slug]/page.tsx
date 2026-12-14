@@ -46,10 +46,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const [related, wishlist] = await Promise.all([
     getRelatedProducts(product.id, product.categoryId, 4),
     user
-      ? db.wishlistItem.findFirst({
-          where: { productId: product.id, wishlist: { userId: user.id } },
-          select: { id: true },
-        })
+      ? db.orm.public.WishlistItem.where({ productId: product.id })
+          .where((wi) => wi.wishlist.some({ userId: user.id }))
+          .select("id")
+          .first()
       : null,
   ]);
 
@@ -255,7 +255,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   ) : null}
                   <p className="mt-1.5 text-sm leading-7 text-ink">{review.body}</p>
                   <p className="mt-3 text-xs text-stone">
-                    {review.user.name}
+                    {review.user?.name ?? "Customer"}
                     {review.isVerifiedPurchase ? " · Verified purchase" : ""}
                   </p>
                 </article>

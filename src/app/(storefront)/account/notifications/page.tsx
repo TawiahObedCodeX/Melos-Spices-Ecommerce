@@ -14,11 +14,13 @@ export const metadata: Metadata = {
 export default async function NotificationsPage() {
   const user = await requireUser("/account/notifications");
 
-  const notifications = await db.notification.findMany({
-    where: { userId: user.id, channel: "IN_APP" },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+  const notifications = await db.orm.public.Notification.where({
+    userId: user.id,
+    channel: "IN_APP",
+  })
+    .orderBy((n) => n.createdAt.desc())
+    .limit(100)
+    .all();
 
   const unread = notifications.filter((entry) => entry.status !== "READ").length;
 

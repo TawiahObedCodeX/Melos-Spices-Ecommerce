@@ -1,7 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { Prisma } from "@prisma/client";
 import { logger } from "@/lib/logger";
 
 export class AppError extends Error {
@@ -62,16 +61,19 @@ export function errorResponse(error: unknown): NextResponse {
       { status: 422 },
     );
   }
-  if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    if (error.code === "P2002") {
-      return NextResponse.json(
-        { error: "That record already exists.", code: "DUPLICATE" },
-        { status: 409 },
-      );
-    }
-    if (error.code === "P2025") {
-      return NextResponse.json({ error: "Not found.", code: "NOT_FOUND" }, { status: 404 });
-    }
+  // Prisma 8 surfaces SQL driver errors with a Postgres SQLSTATE on `sqlState`.
+  const sqlState = (error as { sqlState?: unknown } | null)?.sqlState;
+  if (sqlState === "23505") {
+    return NextResponse.json(
+      { error: "That record already exists.", code: "DUPLICATE" },
+      { status: 409 },
+    );
+  }
+  if (sqlState === "23503") {
+    return NextResponse.json(
+      { error: "That record is still referenced by other data.", code: "CONFLICT" },
+      { status: 409 },
+    );
   }
   const correlationId = crypto.randomUUID();
   logger.error("Unhandled server error", {

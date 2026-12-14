@@ -7,14 +7,19 @@
  * SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD and run the seed once.
  */
 import "dotenv/config";
-import { PrismaClient, Prisma } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
+import { readFileSync } from "node:fs";
 import bcrypt from "bcryptjs";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type { Contract } from "../src/prisma/contract";
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const db = new PrismaClient({ adapter: new PrismaPg(pool) });
-const D = (value: number | string) => new Prisma.Decimal(value);
+const contractJson = JSON.parse(
+  readFileSync(new URL("../src/prisma/contract.json", import.meta.url), "utf8"),
+);
+const contract = contractFromJson<Contract>(contractJson);
+const db = postgres({ contract, url: process.env.DATABASE_URL! });
+// Decimal columns take `string | number` on input; normalise so no float drift.
+const D = (value: number | string) => String(value);
 const isProduction = process.env.NODE_ENV === "production";
 
 const PERMISSIONS: Record<string, string> = {
@@ -576,30 +581,42 @@ const PRODUCTS: SeedProduct[] = [
 
 async function seedPermissions() {
   for (const [key, description] of Object.entries(PERMISSIONS)) {
-    await db.permission.upsert({ where: { key }, update: { description }, create: { key, description } });
+    const existing = await db.orm.public.Permission.where({ key }).first();
+    if (existing) {
+      await db.orm.public.Permission.where({ id: existing.id }).update({ description });
+    } else {
+      await db.orm.public.Permission.create({ key, description });
+    }
   }
   for (const role of ROLE_DEFINITIONS) {
-    const record = await db.role.upsert({
-      where: { name: role.name },
-      update: { description: role.description },
-      create: { name: role.name, description: role.description },
-    });
-    const permissions = await db.permission.findMany({
-      where: { key: { in: ROLE_PERMISSIONS[role.name] ?? [] } },
-      select: { id: true },
-    });
-    await db.rolePermission.deleteMany({ where: { roleId: record.id } });
-    if (permissions.length) {
-      await db.rolePermission.createMany({
-        data: permissions.map((permission) => ({ roleId: record.id, permissionId: permission.id })),
-        skipDuplicates: true,
+    const existingRole = await db.orm.public.Role.where({ name: role.name }).first();
+    const record = existingRole
+      ? await db.orm.public.Role.where({ id: existingRole.id }).update({
+          description: role.description,
+        })
+      : await db.orm.public.Role.create({
+          name: role.name,
+          description: role.description,
+        });
+    if (!record) throw new Error(`Could not seed role ${role.name}.`);
+    const permissions = await db.orm.public.Permission.where((p) =>
+      p.key.in(ROLE_PERMISSIONS[role.name] ?? []),
+    )
+      .select("id")
+      .all();
+    await db.orm.public.RolePermission.where({ roleId: record.id }).deleteAndCount();
+    for (const permission of permissions) {
+      await db.orm.public.RolePermission.create({
+        roleId: record.id,
+        permissionId: permission.id,
       });
     }
   }
 }
 
 async function roleId(name: string) {
-  const role = await db.role.findUniqueOrThrow({ where: { name: name as never } });
+  const role = await db.orm.public.Role.where((r) => r.name.eq(name as never)).first();
+  if (!role) throw new Error(`Role ${name} was not seeded.`);
   return role.id;
 }
 
@@ -626,21 +643,25 @@ async function seedUsers() {
   for (const user of users) {
     if (isProduction && user.role === "CUSTOMER") continue;
     const role = await roleId(user.role);
-    const record = await db.user.upsert({
-      where: { email: user.email },
-      update: { roleId: role, status: "ACTIVE", emailVerifiedAt: new Date() },
-      create: {
-        email: user.email,
-        name: user.name,
-        passwordHash: user.password,
-        roleId: role,
-        status: "ACTIVE",
-        emailVerifiedAt: new Date(),
-        phone: user.role === "CUSTOMER" ? "+233 24 000 0000" : null,
-        profile: { create: { marketingOptIn: user.role === "CUSTOMER" } },
-        wishlist: { create: {} },
-      },
-    });
+    const existing = await db.orm.public.User.where({ email: user.email }).first();
+    const record = existing
+      ? await db.orm.public.User.where({ email: user.email }).update({
+          roleId: role,
+          status: "ACTIVE",
+          emailVerifiedAt: new Date(),
+        })
+      : await db.orm.public.User.create({
+          email: user.email,
+          name: user.name,
+          passwordHash: user.password,
+          roleId: role,
+          status: "ACTIVE",
+          emailVerifiedAt: new Date(),
+          phone: user.role === "CUSTOMER" ? "+233 24 000 0000" : null,
+          profile: (p) => p.create({ marketingOptIn: user.role === "CUSTOMER" }),
+          wishlist: (w) => w.create({}),
+        });
+    if (!record) throw new Error(`Could not seed user ${user.email}.`);
     created[user.email] = record.id;
   }
   return created;
@@ -649,17 +670,19 @@ async function seedUsers() {
 async function seedCatalogue() {
   const categories: Record<string, string> = {};
   for (const category of CATEGORIES) {
-    const record = await db.productCategory.upsert({
-      where: { slug: category.slug },
-      update: {
-        name: category.name,
-        description: category.description,
-        imageUrl: category.imageUrl,
-        position: category.position,
-        isActive: true,
-      },
-      create: category,
-    });
+    const existingCategory = await db.orm.public.ProductCategory.where({
+      slug: category.slug,
+    }).first();
+    const record = existingCategory
+      ? await db.orm.public.ProductCategory.where({ id: existingCategory.id }).update({
+          name: category.name,
+          description: category.description,
+          imageUrl: category.imageUrl,
+          position: category.position,
+          isActive: true,
+        })
+      : await db.orm.public.ProductCategory.create(category);
+    if (!record) throw new Error(`Could not seed category ${category.slug}.`);
     categories[category.slug] = record.id;
   }
 
@@ -670,63 +693,55 @@ async function seedCatalogue() {
     const basePrice = D(defaultVariant.price);
     const compareAt = defaultVariant.compareAt ? D(defaultVariant.compareAt) : null;
 
-    const record = await db.product.upsert({
-      where: { slug: product.slug },
-      update: {
-        name: product.name,
-        description: product.description,
-        shortDescription: product.short,
-        categoryId,
-        basePrice,
-        compareAtPrice: compareAt,
-        status: "ACTIVE",
-        isFeatured: product.featured ?? false,
-        isBestSeller: product.bestSeller ?? false,
-        ratingAverage: D(product.rating),
-        ratingCount: product.ratingCount,
-        soldCount: product.sold,
-        seoTitle: `${product.name} | Melo's Spices`,
-        seoDescription: product.short,
-      },
-      create: {
-        name: product.name,
-        slug: product.slug,
-        sku: product.sku,
-        description: product.description,
-        shortDescription: product.short,
-        categoryId,
-        brand: "Melo's Spices",
-        ingredients: product.ingredients,
-        countryOfOrigin: product.origin,
-        netWeight: product.netWeight,
-        basePrice,
-        compareAtPrice: compareAt,
-        status: "ACTIVE",
-        isFeatured: product.featured ?? false,
-        isBestSeller: product.bestSeller ?? false,
-        ratingAverage: D(product.rating),
-        ratingCount: product.ratingCount,
-        soldCount: product.sold,
-        seoTitle: `${product.name} | Melo's Spices`,
-        seoDescription: product.short,
-        images: {
-          create: [
-            { url: product.image, alt: product.name, position: 0, isPrimary: true },
-            { url: `/images/categories/${product.category}.jpg`, alt: `${product.name} styling`, position: 1 },
-          ],
-        },
-      },
-    });
+    const commonFields = {
+      name: product.name,
+      description: product.description,
+      shortDescription: product.short,
+      categoryId,
+      basePrice,
+      compareAtPrice: compareAt,
+      status: "ACTIVE" as const,
+      isFeatured: product.featured ?? false,
+      isBestSeller: product.bestSeller ?? false,
+      ratingAverage: D(product.rating),
+      ratingCount: product.ratingCount,
+      soldCount: product.sold,
+      seoTitle: `${product.name} | Melo's Spices`,
+      seoDescription: product.short,
+    };
+
+    const existingProduct = await db.orm.public.Product.where({ slug: product.slug }).first();
+    const record = existingProduct
+      ? await db.orm.public.Product.where({ slug: product.slug }).update(commonFields)
+      : await db.orm.public.Product.create({
+          ...commonFields,
+          slug: product.slug,
+          sku: product.sku,
+          brand: "Melo's Spices",
+          ingredients: product.ingredients,
+          countryOfOrigin: product.origin,
+          netWeight: product.netWeight,
+          images: (r) =>
+            r.create([
+              { url: product.image, alt: product.name, position: 0, isPrimary: true },
+              { url: `/images/categories/${product.category}.jpg`, alt: `${product.name} styling`, position: 1 },
+            ]),
+        });
+    if (!record) throw new Error(`Could not seed product ${product.slug}.`);
 
     for (const tagName of product.tags) {
-      const tag = await db.productTag.upsert({
-        where: { slug: tagName },
-        update: { name: tagName.replace(/-/g, " ") },
-        create: { name: tagName.replace(/-/g, " "), slug: tagName },
-      });
-      await db.product.update({
-        where: { id: record.id },
-        data: { tags: { connect: { id: tag.id } } },
+      const existingTag = await db.orm.public.ProductTag.where({ slug: tagName }).first();
+      const tag = existingTag
+        ? await db.orm.public.ProductTag.where({ id: existingTag.id }).update({
+            name: tagName.replace(/-/g, " "),
+          })
+        : await db.orm.public.ProductTag.create({
+            name: tagName.replace(/-/g, " "),
+            slug: tagName,
+          });
+      if (!tag) throw new Error(`Could not seed tag ${tagName}.`);
+      await db.orm.public.Product.whereUnique({ id: record.id }).update({
+        tags: (r) => r.connect({ id: tag.id }),
       });
     }
 
@@ -735,59 +750,55 @@ async function seedCatalogue() {
       const expiresAt = variant.expiresInMonths
         ? new Date(Date.now() + variant.expiresInMonths * 30 * 24 * 60 * 60 * 1000)
         : null;
-      const existing = await db.productVariant.findUnique({ where: { sku } });
+      const existing = await db.orm.public.ProductVariant.where({ sku }).first();
       const variantRecord = existing
-        ? await db.productVariant.update({
-            where: { sku },
-            data: {
-              productId: record.id,
-              name: variant.name,
-              price: D(variant.price),
-              compareAtPrice: variant.compareAt ? D(variant.compareAt) : null,
-              weightGrams: variant.grams ?? null,
-              isDefault: index === 0,
-              isActive: true,
-            },
+        ? await db.orm.public.ProductVariant.where({ sku }).update({
+            productId: record.id,
+            name: variant.name,
+            price: D(variant.price),
+            compareAtPrice: variant.compareAt ? D(variant.compareAt) : null,
+            weightGrams: variant.grams ?? null,
+            isDefault: index === 0,
+            isActive: true,
           })
-        : await db.productVariant.create({
-            data: {
-              productId: record.id,
-              name: variant.name,
-              sku,
-              price: D(variant.price),
-              compareAtPrice: variant.compareAt ? D(variant.compareAt) : null,
-              weightGrams: variant.grams ?? null,
-              isDefault: index === 0,
-              isActive: true,
-            },
+        : await db.orm.public.ProductVariant.create({
+            productId: record.id,
+            name: variant.name,
+            sku,
+            price: D(variant.price),
+            compareAtPrice: variant.compareAt ? D(variant.compareAt) : null,
+            weightGrams: variant.grams ?? null,
+            isDefault: index === 0,
+            isActive: true,
           });
+      if (!variantRecord) throw new Error(`Could not seed variant ${sku}.`);
 
-      const inventory = await db.inventory.upsert({
-        where: { variantId: variantRecord.id },
-        update: {
-          lowStockThreshold: variant.lowStock ?? 10,
-          batchNumber: variant.batch ?? null,
-          expiresAt,
-        },
-        create: {
-          variantId: variantRecord.id,
-          quantity: variant.quantity,
-          reserved: 0,
-          lowStockThreshold: variant.lowStock ?? 10,
-          batchNumber: variant.batch ?? null,
-          expiresAt,
-        },
-      });
+      const existingInventory = await db.orm.public.Inventory.where({
+        variantId: variantRecord.id,
+      }).first();
+      const inventory = existingInventory
+        ? await db.orm.public.Inventory.where({ id: existingInventory.id }).update({
+            lowStockThreshold: variant.lowStock ?? 10,
+            batchNumber: variant.batch ?? null,
+            expiresAt,
+          })
+        : await db.orm.public.Inventory.create({
+            variantId: variantRecord.id,
+            quantity: variant.quantity,
+            reserved: 0,
+            lowStockThreshold: variant.lowStock ?? 10,
+            batchNumber: variant.batch ?? null,
+            expiresAt,
+          });
+      if (!inventory) throw new Error(`Could not seed inventory for ${sku}.`);
 
       if (!existing) {
-        await db.inventoryTransaction.create({
-          data: {
-            inventoryId: inventory.id,
-            type: "RESTOCK",
-            quantity: variant.quantity,
-            note: `Opening stock — batch ${variant.batch ?? "n/a"}`,
-            metadata: { source: "seed" },
-          },
+        await db.orm.public.InventoryTransaction.create({
+          inventoryId: inventory.id,
+          type: "RESTOCK",
+          quantity: variant.quantity,
+          note: `Opening stock — batch ${variant.batch ?? "n/a"}`,
+          metadata: { source: "seed" },
         });
       }
     }
@@ -796,8 +807,8 @@ async function seedCatalogue() {
 }
 
 async function seedShipping() {
-  const accra = await db.shippingZone.upsert({
-    where: { id: "zone-greater-accra" },
+  const accra = await db.orm.public.ShippingZone.upsert({
+      conflictOn: { id: "zone-greater-accra" },
     update: { name: "Greater Accra", regions: ["Greater Accra"], isActive: true },
     create: {
       id: "zone-greater-accra",
@@ -807,13 +818,13 @@ async function seedShipping() {
       isActive: true,
     },
   });
-  const ashanti = await db.shippingZone.upsert({
-    where: { id: "zone-ashanti" },
+  const ashanti = await db.orm.public.ShippingZone.upsert({
+      conflictOn: { id: "zone-ashanti" },
     update: { name: "Ashanti", regions: ["Ashanti"], isActive: true },
     create: { id: "zone-ashanti", name: "Ashanti", regions: ["Ashanti"], countries: ["Ghana"], isActive: true },
   });
-  const other = await db.shippingZone.upsert({
-    where: { id: "zone-other-ghana" },
+  const other = await db.orm.public.ShippingZone.upsert({
+      conflictOn: { id: "zone-other-ghana" },
     update: { name: "Other Ghana regions", regions: ["*"], isActive: true },
     create: {
       id: "zone-other-ghana",
@@ -888,9 +899,11 @@ async function seedShipping() {
   ];
 
   for (const method of methods) {
-    await db.shippingMethod.upsert({
-      where: { code: method.code },
-      update: {
+    const existingMethod = await db.orm.public.ShippingMethod.where({
+      code: method.code,
+    }).first();
+    if (existingMethod) {
+      await db.orm.public.ShippingMethod.where({ id: existingMethod.id }).update({
         name: method.name,
         description: method.description,
         price: D(method.price),
@@ -899,24 +912,28 @@ async function seedShipping() {
         zoneId: method.zoneId,
         isPickup: method.isPickup,
         isActive: true,
-      },
-      create: {
+      });
+    } else {
+      await db.orm.public.ShippingMethod.create({
         ...method,
         price: D(method.price),
         isActive: true,
-      },
-    });
+      });
+    }
   }
 
-  await db.taxConfiguration.deleteMany({ where: { name: "Ghana VAT (not registered)" } });
-  await db.taxConfiguration.create({
-    data: { name: "Ghana VAT (not registered)", country: "Ghana", rate: D(0), isActive: true },
+  await db.orm.public.TaxConfiguration.where({ name: "Ghana VAT (not registered)" }).deleteAndCount();
+  await db.orm.public.TaxConfiguration.create({
+    name: "Ghana VAT (not registered)",
+    country: "Ghana",
+    rate: D(0),
+    isActive: true,
   });
 }
 
 async function seedStoreSettings() {
-  await db.storeSettings.upsert({
-    where: { id: "default" },
+  await db.orm.public.StoreSettings.upsert({
+      conflictOn: { id: "default" },
     update: {},
     create: {
       id: "default",
@@ -937,10 +954,11 @@ async function seedStoreSettings() {
 
 async function seedPromotions() {
   const now = new Date();
-  await db.coupon.upsert({
-    where: { code: "WELCOME10" },
-    update: { isActive: true },
-    create: {
+  const welcomeCoupon = await db.orm.public.Coupon.where({ code: "WELCOME10" }).first();
+  if (welcomeCoupon) {
+    await db.orm.public.Coupon.where({ id: welcomeCoupon.id }).update({ isActive: true });
+  } else {
+    await db.orm.public.Coupon.create({
       code: "WELCOME10",
       description: "10% off your first order over GHS 100.",
       type: "PERCENTAGE",
@@ -952,12 +970,13 @@ async function seedPromotions() {
       perUserLimit: 1,
       usageLimit: 500,
       isActive: true,
-    },
-  });
-  await db.coupon.upsert({
-    where: { code: "SPICE50" },
-    update: { isActive: true },
-    create: {
+    });
+  }
+  const spiceCoupon = await db.orm.public.Coupon.where({ code: "SPICE50" }).first();
+  if (spiceCoupon) {
+    await db.orm.public.Coupon.where({ id: spiceCoupon.id }).update({ isActive: true });
+  } else {
+    await db.orm.public.Coupon.create({
       code: "SPICE50",
       description: "GHS 50 off orders over GHS 300.",
       type: "FIXED",
@@ -968,13 +987,16 @@ async function seedPromotions() {
       perUserLimit: 2,
       usageLimit: 200,
       isActive: true,
-    },
-  });
+    });
+  }
 
-  await db.promotion.upsert({
-    where: { slug: "jollof-season" },
-    update: { isActive: true },
-    create: {
+  const jollofPromotion = await db.orm.public.Promotion.where({
+    slug: "jollof-season",
+  }).first();
+  if (jollofPromotion) {
+    await db.orm.public.Promotion.where({ id: jollofPromotion.id }).update({ isActive: true });
+  } else {
+    await db.orm.public.Promotion.create({
       name: "Jollof season",
       slug: "jollof-season",
       description: "Build the perfect pot with our house jollof blend and Tellicherry pepper.",
@@ -986,12 +1008,15 @@ async function seedPromotions() {
       bannerImage: "/images/products/jollof-blend.jpg",
       bannerUrl: "/product/jollof-rice-spice",
       position: 1,
-    },
-  });
-  await db.promotion.upsert({
-    where: { slug: "gift-of-warmth" },
-    update: { isActive: true },
-    create: {
+    });
+  }
+  const giftPromotion = await db.orm.public.Promotion.where({
+    slug: "gift-of-warmth",
+  }).first();
+  if (giftPromotion) {
+    await db.orm.public.Promotion.where({ id: giftPromotion.id }).update({ isActive: true });
+  } else {
+    await db.orm.public.Promotion.create({
       name: "The gift of warmth",
       slug: "gift-of-warmth",
       description: "Four signature spices, boxed and ready to give.",
@@ -1002,8 +1027,8 @@ async function seedPromotions() {
       bannerImage: "/images/products/gift-set.jpg",
       bannerUrl: "/product/melos-signature-spice-set",
       position: 2,
-    },
-  });
+    });
+  }
 }
 
 async function seedDemoOrders(users: Record<string, string>) {
@@ -1012,18 +1037,31 @@ async function seedDemoOrders(users: Record<string, string>) {
   const secondCustomerId = users["kojo@example.com"];
   if (!customerId || !secondCustomerId) return;
 
-  const cinnamon = await db.product.findUniqueOrThrow({ where: { slug: "ceylon-cinnamon-sticks" } });
-  const jollof = await db.product.findUniqueOrThrow({ where: { slug: "jollof-rice-spice" } });
-  const pepper = await db.product.findUniqueOrThrow({ where: { slug: "tellicherry-black-pepper" } });
-  const cinnamonVariant = await db.productVariant.findFirstOrThrow({ where: { productId: cinnamon.id, name: "250g" } });
-  const jollofVariant = await db.productVariant.findFirstOrThrow({ where: { productId: jollof.id, name: "250g" } });
-  const pepperVariant = await db.productVariant.findFirstOrThrow({ where: { productId: pepper.id, name: "100g" } });
-  const shipping = await db.shippingMethod.findUniqueOrThrow({ where: { code: "ACCRA-STANDARD" } });
+  const cinnamon = await db.orm.public.Product.where({ slug: "ceylon-cinnamon-sticks" }).first();
+  const jollof = await db.orm.public.Product.where({ slug: "jollof-rice-spice" }).first();
+  const pepper = await db.orm.public.Product.where({ slug: "tellicherry-black-pepper" }).first();
+  if (!cinnamon || !jollof || !pepper) throw new Error("Seed catalogue is missing demo products.");
+  const cinnamonVariant = await db.orm.public.ProductVariant.where({
+    productId: cinnamon.id,
+    name: "250g",
+  }).first();
+  const jollofVariant = await db.orm.public.ProductVariant.where({
+    productId: jollof.id,
+    name: "250g",
+  }).first();
+  const pepperVariant = await db.orm.public.ProductVariant.where({
+    productId: pepper.id,
+    name: "100g",
+  }).first();
+  if (!cinnamonVariant || !jollofVariant || !pepperVariant) {
+    throw new Error("Seed catalogue is missing demo variants.");
+  }
+  const shipping = await db.orm.public.ShippingMethod.where({ code: "ACCRA-STANDARD" }).first();
+  if (!shipping) throw new Error("Seed shipping method is missing.");
 
-  const delivered = await db.order.upsert({
-    where: { orderNumber: "MLS-DEMO-0001" },
-    update: {},
-    create: {
+  let delivered = await db.orm.public.Order.where({ orderNumber: "MLS-DEMO-0001" }).first();
+  if (!delivered) {
+    delivered = await db.orm.public.Order.create({
       orderNumber: "MLS-DEMO-0001",
       userId: customerId,
       status: "DELIVERED",
@@ -1041,8 +1079,7 @@ async function seedDemoOrders(users: Record<string, string>) {
       paidAt: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000),
       deliveredAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
       createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
-      items: {
-        create: [
+      items: (r) => r.create([
           {
             productId: cinnamon.id,
             variantId: cinnamonVariant.id,
@@ -1065,10 +1102,8 @@ async function seedDemoOrders(users: Record<string, string>) {
             lineTotal: D(65),
             imageUrl: "/images/products/jollof-blend.jpg",
           },
-        ],
-      },
-      deliveryAddress: {
-        create: {
+        ]),
+      deliveryAddress: (r) => r.create({
           fullName: "Ama Mensah",
           phone: "+233 24 000 0000",
           line1: "12 Labone Crescent",
@@ -1076,10 +1111,8 @@ async function seedDemoOrders(users: Record<string, string>) {
           region: "Greater Accra",
           digitalAddress: "GA-123-4567",
           landmark: "Near Labone Secondary School",
-        },
-      },
-      statusHistory: {
-        create: [
+        }),
+      statusHistory: (r) => r.create([
           { toStatus: "PENDING_PAYMENT", note: "Order created", createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000) },
           { fromStatus: "PENDING_PAYMENT", toStatus: "PAID", note: "Payment verified by Paystack", createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000 + 120000) },
           { fromStatus: "PAID", toStatus: "CONFIRMED", note: "Confirmed by operations", createdAt: new Date(Date.now() - 19 * 24 * 60 * 60 * 1000) },
@@ -1088,10 +1121,8 @@ async function seedDemoOrders(users: Record<string, string>) {
           { fromStatus: "PACKED", toStatus: "SHIPPED", createdAt: new Date(Date.now() - 17 * 24 * 60 * 60 * 1000) },
           { fromStatus: "SHIPPED", toStatus: "OUT_FOR_DELIVERY", createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000) },
           { fromStatus: "OUT_FOR_DELIVERY", toStatus: "DELIVERED", note: "Received by customer", createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000 + 7200000) },
-        ],
-      },
-      payments: {
-        create: {
+        ]),
+      payments: (r) => r.create({
           provider: "PAYSTACK",
           status: "SUCCEEDED",
           reference: "seed_paystack_delivered_0001",
@@ -1100,24 +1131,22 @@ async function seedDemoOrders(users: Record<string, string>) {
           channel: "card",
           paidAt: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000),
           rawPayload: { seed: true, status: "success" },
-        },
-      },
-      shipment: {
-        create: {
+        }),
+      shipment: (r) => r.create({
           trackingNumber: "MLS-TRK-0001",
           carrier: "Melo's Express",
           status: "DELIVERED",
           shippedAt: new Date(Date.now() - 17 * 24 * 60 * 60 * 1000),
           deliveredAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
-        },
-      },
-    },
-  });
+        }),
+    });
+  }
 
-  await db.order.upsert({
-    where: { orderNumber: "MLS-DEMO-0002" },
-    update: {},
-    create: {
+  const existingSecondOrder = await db.orm.public.Order.where({
+    orderNumber: "MLS-DEMO-0002",
+  }).first();
+  if (!existingSecondOrder) {
+    await db.orm.public.Order.create({
       orderNumber: "MLS-DEMO-0002",
       userId: secondCustomerId,
       status: "PAID",
@@ -1133,8 +1162,7 @@ async function seedDemoOrders(users: Record<string, string>) {
       customerPhone: "+233 55 111 2222",
       paidAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
       createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-      items: {
-        create: [
+      items: (r) => r.create([
           {
             productId: pepper.id,
             variantId: pepperVariant.id,
@@ -1157,26 +1185,20 @@ async function seedDemoOrders(users: Record<string, string>) {
             lineTotal: D(65),
             imageUrl: "/images/products/jollof-blend.jpg",
           },
-        ],
-      },
-      deliveryAddress: {
-        create: {
+        ]),
+      deliveryAddress: (r) => r.create({
           fullName: "Kojo Appiah",
           phone: "+233 55 111 2222",
           line1: "7 Ahodwo Road",
           city: "Kumasi",
           region: "Ashanti",
           digitalAddress: "AK-222-3333",
-        },
-      },
-      statusHistory: {
-        create: [
+        }),
+      statusHistory: (r) => r.create([
           { toStatus: "PENDING_PAYMENT", note: "Order created" },
           { fromStatus: "PENDING_PAYMENT", toStatus: "PAID", note: "Payment verified by Paystack" },
-        ],
-      },
-      payments: {
-        create: {
+        ]),
+      payments: (r) => r.create({
           provider: "PAYSTACK",
           status: "SUCCEEDED",
           reference: "seed_paystack_paid_0002",
@@ -1185,90 +1207,95 @@ async function seedDemoOrders(users: Record<string, string>) {
           channel: "mobile_money",
           paidAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
           rawPayload: { seed: true, status: "success" },
-        },
-      },
-    },
-  });
+        }),
+    });
+  }
 
   // Verified-purchase review tied to a delivered order item.
-  const cinnamonItem = await db.orderItem.findFirst({ where: { orderId: delivered.id, productId: cinnamon.id } });
+  const cinnamonItem = await db.orm.public.OrderItem.where({
+    orderId: delivered.id,
+    productId: cinnamon.id,
+  }).first();
   if (cinnamonItem) {
-    const existingReview = await db.productReview.findFirst({ where: { orderItemId: cinnamonItem.id } });
+    const existingReview = await db.orm.public.ProductReview.where({
+      orderItemId: cinnamonItem.id,
+    }).first();
     if (!existingReview) {
-      await db.productReview.create({
-        data: {
-          productId: cinnamon.id,
-          userId: customerId,
-          orderItemId: cinnamonItem.id,
-          rating: 5,
-          title: "The real thing",
-          body: "Fragrant, delicate and nothing like the cassia I used to buy. The quills arrived intact and the jar smells wonderful every time I open it. I use it in tea and rice.",
-          status: "APPROVED",
-          isVerifiedPurchase: true,
-        },
+      await db.orm.public.ProductReview.create({
+        productId: cinnamon.id,
+        userId: customerId,
+        orderItemId: cinnamonItem.id,
+        rating: 5,
+        title: "The real thing",
+        body: "Fragrant, delicate and nothing like the cassia I used to buy. The quills arrived intact and the jar smells wonderful every time I open it. I use it in tea and rice.",
+        status: "APPROVED",
+        isVerifiedPurchase: true,
       });
     }
   }
 
-  const support = await db.supportConversation.findFirst({ where: { customerEmail: "customer@example.com", subject: { contains: "Delivery" } } });
+  const support = await db.orm.public.SupportConversation.where({
+    customerEmail: "customer@example.com",
+  })
+    .where((s) => s.subject.ilike("%Delivery%"))
+    .first();
   if (!support) {
-    await db.supportConversation.create({
-      data: {
-        userId: customerId,
-        customerEmail: "customer@example.com",
-        subject: "Delivery window for my order",
-        status: "OPEN",
-        priority: "NORMAL",
-        lastMessageAt: new Date(),
-        messages: {
-          create: [
-            {
-              author: "CUSTOMER",
-              senderId: customerId,
-              body: "Good afternoon — could you confirm whether my order can arrive before Friday? I am travelling on Saturday.",
-            },
-          ],
-        },
-      },
+    await db.orm.public.SupportConversation.create({
+      userId: customerId,
+      customerEmail: "customer@example.com",
+      subject: "Delivery window for my order",
+      status: "OPEN",
+      priority: "NORMAL",
+      lastMessageAt: new Date(),
+      messages: (r) =>
+        r.create([
+          {
+            author: "CUSTOMER",
+            senderId: customerId,
+            body: "Good afternoon — could you confirm whether my order can arrive before Friday? I am travelling on Saturday.",
+          },
+        ]),
     });
   }
 
-  const chatbot = await db.chatbotConversation.findFirst({ where: { userId: customerId } });
+  const chatbot = await db.orm.public.ChatbotConversation.where({ userId: customerId }).first();
   if (!chatbot) {
-    await db.chatbotConversation.create({
-      data: {
-        userId: customerId,
-        title: "Spice for jollof rice",
-        messages: {
-          create: [
-            { role: "USER", content: "Which spice is best for jollof rice?" },
-            {
-              role: "ASSISTANT",
-              content:
-                "Our Jollof Rice Spice is blended for exactly that: smoked paprika, cumin, coriander, ginger, bay and chilli. For extra depth, add a pinch of Tellicherry black pepper at the end. You can see both in the Spice Blends category.",
-            },
-          ],
-        },
-      },
+    await db.orm.public.ChatbotConversation.create({
+      userId: customerId,
+      title: "Spice for jollof rice",
+      messages: (r) =>
+        r.create([
+          { role: "USER", content: "Which spice is best for jollof rice?" },
+          {
+            role: "ASSISTANT",
+            content:
+              "Our Jollof Rice Spice is blended for exactly that: smoked paprika, cumin, coriander, ginger, bay and chilli. For extra depth, add a pinch of Tellicherry black pepper at the end. You can see both in the Spice Blends category.",
+          },
+        ]),
     });
   }
 
-  await db.auditLog.create({
-    data: {
-      action: "seed.demo_data",
-      entityType: "System",
-      metadata: { note: "Development seed executed" },
-    },
+  await db.orm.public.AuditLog.create({
+    action: "seed.demo_data",
+    entityType: "System",
+    metadata: { note: "Development seed executed" },
   }).catch(() => undefined);
 }
 
 async function seedNewsletter() {
   if (isProduction) return;
-  await db.newsletterSubscriber.upsert({
-    where: { email: "newsletter@example.com" },
-    update: { isActive: true },
-    create: { email: "newsletter@example.com" },
-  });
+  const existing = await db.orm.public.NewsletterSubscriber.where({
+    email: "newsletter@example.com",
+  }).first();
+  if (existing) {
+    await db.orm.public.NewsletterSubscriber.where({ id: existing.id }).update({
+      isActive: true,
+    });
+  } else {
+    await db.orm.public.NewsletterSubscriber.create({
+      email: "newsletter@example.com",
+    });
+  }
 }
 
 async function main() {
@@ -1298,5 +1325,5 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await db.$disconnect();
+    await db.close();
   });

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import type { ProductCategory } from "@prisma/client";
 import { SORT_OPTIONS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +21,7 @@ export function ShopFilters({
   params,
   priceBounds,
 }: {
-  categories: Array<ProductCategory & { _count: { products: number } }>;
+  categories: Array<{ id: string; name: string; slug: string; _count: { products: number } }>;
   tags: Array<{ name: string; slug: string; count: number }>;
   params: Record<string, string | undefined>;
   priceBounds: { min: number; max: number };

@@ -23,8 +23,12 @@ export default async function AdminShippingPage({
   const query = await searchParams;
 
   const [zones, methods] = await Promise.all([
-    db.shippingZone.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { methods: true } } } }),
-    db.shippingMethod.findMany({ orderBy: [{ isActive: "desc" }, { price: "asc" }], include: { zone: { select: { name: true } } } }),
+    db.orm.public.ShippingZone.orderBy((z) => z.name.asc())
+      .include("methods", (m) => m.count())
+      .all(),
+    db.orm.public.ShippingMethod.orderBy([(m) => m.isActive.desc(), (m) => m.price.asc()])
+      .include("zone", (z) => z.select("name"))
+      .all(),
   ]);
   const editing = query.edit ? methods.find((method) => method.id === query.edit) : null;
 
@@ -97,7 +101,7 @@ export default async function AdminShippingPage({
                     <p className="font-medium text-ink">{zone.name}</p>
                     <p className="text-[10px] text-stone">{zone.regions.join(", ") || zone.countries.join(", ")}</p>
                   </div>
-                  <span className="text-[11px] text-stone">{zone._count.methods} methods</span>
+                  <span className="text-[11px] text-stone">{zone.methods} methods</span>
                 </li>
               ))}
             </ul>

@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     await assertSameOrigin();
     enforceRateLimit(request, "forgot-password", 5, 60 * 60 * 1000);
     const { email } = await readJson(request, forgotPasswordSchema);
-    const user = await db.user.findUnique({ where: { email } });
+    const user = await db.orm.public.User.where({ email }).first();
 
     let devUrl: string | undefined;
     if (user && !user.deletedAt) {

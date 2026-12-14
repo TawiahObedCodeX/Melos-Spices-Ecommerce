@@ -22,22 +22,28 @@ export default async function AdminChatbotPage({
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   const pageSize = 20;
 
-  const [conversations, total, messages, escalated] = await Promise.all([
-    db.chatbotConversation.findMany({
-      orderBy: { updatedAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: {
-        user: { select: { name: true, email: true } },
-        supportTicket: { select: { id: true } },
-        messages: { orderBy: { createdAt: "desc" }, take: 1, select: { role: true, content: true, createdAt: true } },
-        _count: { select: { messages: true } },
-      },
-    }),
-    db.chatbotConversation.count(),
-    db.chatbotMessage.count(),
-    db.chatbotConversation.count({ where: { supportTicketId: { not: null } } }),
-  ]);
+  const [conversations, totalAggregate, messagesAggregate, escalatedAggregate, messageCounts] =
+    await Promise.all([
+      db.orm.public.ChatbotConversation.orderBy((c) => c.updatedAt.desc())
+        .offset((page - 1) * pageSize)
+        .limit(pageSize)
+        .include("user", (u) => u.select("name", "email"))
+        .include("supportTicket", (t) => t.select("id"))
+        .include("messages", (m) =>
+          m.orderBy((x) => x.createdAt.desc()).limit(1).select("role", "content", "createdAt"),
+        )
+        .all(),
+      db.orm.public.ChatbotConversation.aggregate((a) => ({ count: a.count() })),
+      db.orm.public.ChatbotMessage.aggregate((a) => ({ count: a.count() })),
+      db.orm.public.ChatbotConversation.where((c) => c.supportTicketId.isNotNull()).aggregate((a) => ({
+        count: a.count(),
+      })),
+      db.orm.public.ChatbotMessage.groupBy("conversationId").aggregate((a) => ({ count: a.count() })),
+    ]);
+  const total = totalAggregate.count;
+  const messages = messagesAggregate.count;
+  const escalated = escalatedAggregate.count;
+  const messageCountMap = new Map(messageCounts.map((row) => [row.conversationId, row.count]));
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
@@ -76,7 +82,7 @@ export default async function AdminChatbotPage({
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-stone">{conversation._count.messages} messages</span>
+                      <span className="text-[10px] text-stone">{messageCountMap.get(conversation.id) ?? 0} messages</span>
                       {conversation.supportTicket ? <Badge tone="clay">Escalated</Badge> : null}
                     </div>
                   </div>

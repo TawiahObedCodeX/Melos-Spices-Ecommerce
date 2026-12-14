@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireStaffPage } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { AdminPageHeader } from "@/components/admin/admin-page";
 import { Badge } from "@/components/ui/card";
 import { Pagination } from "@/components/storefront/pagination";
@@ -25,31 +26,34 @@ export default async function AdminAuditPage({
   const q = (query.q ?? "").trim();
   const action = (query.action ?? "").trim();
 
-  const where = {
-    ...(action ? { action: { contains: action, mode: "insensitive" as const } } : {}),
-    ...(q
-      ? {
-          OR: [
-            { entityType: { contains: q, mode: "insensitive" as const } },
-            { entityId: { contains: q, mode: "insensitive" as const } },
-            { actor: { name: { contains: q, mode: "insensitive" as const } } },
-            { actor: { email: { contains: q, mode: "insensitive" as const } } },
-          ],
-        }
-      : {}),
-  };
+  const pattern = `%${q}%`;
+  let query = db.orm.public.AuditLog.where({});
+  if (action) {
+    query = query.where((log) => log.action.ilike(`%${action}%`));
+  }
+  if (q) {
+    query = query.where((log) =>
+      or(
+        log.entityType.ilike(pattern),
+        log.entityId.ilike(pattern),
+        log.actor.some((actor) => actor.name.ilike(pattern)),
+        log.actor.some((actor) => actor.email.ilike(pattern)),
+      ),
+    );
+  }
 
-  const [logs, total, actions] = await Promise.all([
-    db.auditLog.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: { actor: { select: { name: true, email: true } } },
-    }),
-    db.auditLog.count({ where }),
-    db.auditLog.groupBy({ by: ["action"], _count: { _all: true }, orderBy: { _count: { action: "desc" } }, take: 12 }),
+  const [logs, totalAggregate, actionsRaw] = await Promise.all([
+    query
+      .orderBy((log) => log.createdAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("actor", (actor) => actor.select("name", "email"))
+      .all(),
+    query.aggregate((a) => ({ count: a.count() })),
+    db.orm.public.AuditLog.groupBy("action").aggregate((a) => ({ count: a.count() })),
   ]);
+  const total = totalAggregate.count;
+  const actions = [...actionsRaw].sort((a, b) => b.count - a.count).slice(0, 12);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
@@ -64,7 +68,7 @@ export default async function AdminAuditPage({
         <Link href="/admin/audit" className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${!action ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
         {actions.map((entry) => (
           <Link key={entry.action} href={`/admin/audit?action=${encodeURIComponent(entry.action)}`} className={`rounded-full px-3 py-1.5 text-[11px] font-medium ${action === entry.action ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
-            {entry.action} ({entry._count._all})
+            {entry.action} ({entry.count})
           </Link>
         ))}
       </div>

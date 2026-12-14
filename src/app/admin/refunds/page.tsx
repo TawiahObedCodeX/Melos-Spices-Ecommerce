@@ -28,21 +28,23 @@ export default async function AdminRefundsPage({
   const pageSize = 20;
   const status = query.status && STATUSES.includes(query.status as never) ? query.status : undefined;
 
-  const where = status ? { status: status as never } : {};
-  const [refunds, total] = await Promise.all([
-    db.refund.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: {
-        order: { select: { id: true, orderNumber: true, customerName: true, customerEmail: true, grandTotal: true } },
-        requestedBy: { select: { name: true } },
-        processedBy: { select: { name: true } },
-      },
-    }),
-    db.refund.count({ where }),
+  const filtered = status
+    ? db.orm.public.Refund.where({ status: status as never })
+    : db.orm.public.Refund;
+  const [refunds, totalAggregate] = await Promise.all([
+    filtered
+      .orderBy((r) => r.createdAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("order", (o) =>
+        o.select("id", "orderNumber", "customerName", "customerEmail", "grandTotal"),
+      )
+      .include("requestedBy", (u) => u.select("name"))
+      .include("processedBy", (u) => u.select("name"))
+      .all(),
+    filtered.aggregate((a) => ({ count: a.count() })),
   ]);
+  const total = totalAggregate.count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (

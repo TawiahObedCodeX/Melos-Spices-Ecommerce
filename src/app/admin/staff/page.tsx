@@ -23,11 +23,11 @@ export default async function AdminStaffPage({
   const actor = await requireStaffPage(PERMISSIONS.STAFF_MANAGE);
   const query = await searchParams;
 
-  const staff = await db.user.findMany({
-    where: { deletedAt: null, role: { name: { not: "CUSTOMER" } } },
-    orderBy: { createdAt: "asc" },
-    include: { role: true },
-  });
+  const staff = await db.orm.public.User.where({ deletedAt: null })
+    .where((u) => u.role.some((r) => r.name.neq("CUSTOMER")))
+    .orderBy((u) => u.createdAt.asc())
+    .include("role")
+    .all();
 
   return (
     <div>

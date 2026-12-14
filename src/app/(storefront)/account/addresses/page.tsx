@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 export default async function AddressesPage() {
   const user = await requireUser("/account/addresses");
-  const addresses = await db.address.findMany({
-    where: { userId: user.id, deletedAt: null },
-    orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
-  });
+  const addresses = await db.orm.public.Address.where({ userId: user.id, deletedAt: null })
+    .orderBy((a) => a.createdAt.desc())
+    .all();
+  addresses.sort((a, b) => Number(b.isDefault) - Number(a.isDefault));
 
   return (
     <div>

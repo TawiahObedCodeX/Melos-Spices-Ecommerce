@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default async function ProfilePage() {
   const user = await requireUser("/account/profile");
-  const profile = await db.customerProfile.findUnique({ where: { userId: user.id } });
+  const profile = await db.orm.public.CustomerProfile.where({ userId: user.id }).first();
 
   return (
     <div>

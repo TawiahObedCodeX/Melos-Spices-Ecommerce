@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function ContactPage() {
   const [user, settings] = await Promise.all([
     getCurrentUser(),
-    db.storeSettings.findUnique({ where: { id: "default" } }).catch(() => null),
+    db.orm.public.StoreSettings.where({ id: "default" }).first().catch(() => null),
   ]);
 
   const email = settings?.supportEmail ?? "hello@melosspices.com";

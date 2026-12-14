@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       });
     }
     await audit({ actorId: userId, action: "account.email_verified", entityType: "User", entityId: userId });
-    const user = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
+    const user = await db.orm.public.User.where({ id: userId }).select("email").first();
     return NextResponse.json({ ok: true, email: user?.email ?? null });
   } catch (error) {
     return errorResponse(error);

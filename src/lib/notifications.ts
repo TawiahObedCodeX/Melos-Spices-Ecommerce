@@ -14,19 +14,17 @@ export async function createInAppNotification(input: {
   dedupeKey?: string;
 }) {
   if (input.dedupeKey) {
-    const existing = await db.notification.findUnique({ where: { dedupeKey: input.dedupeKey } });
+    const existing = await db.orm.public.Notification.where({ dedupeKey: input.dedupeKey }).first();
     if (existing) return existing;
   }
-  return db.notification.create({
-    data: {
-      userId: input.userId,
-      channel: "IN_APP",
-      template: input.template,
-      title: input.title,
-      body: input.body,
-      status: "PENDING",
-      dedupeKey: input.dedupeKey,
-    },
+  return db.orm.public.Notification.create({
+    userId: input.userId,
+    channel: "IN_APP",
+    template: input.template,
+    title: input.title,
+    body: input.body,
+    status: "PENDING",
+    dedupeKey: input.dedupeKey,
   });
 }
 

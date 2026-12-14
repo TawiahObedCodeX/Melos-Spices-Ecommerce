@@ -68,7 +68,7 @@ npm run build
 npm run start
 ```
 
-`npm run build` runs `prisma generate` first. The app is stateless; sessions, carts and
+`npm run build` runs `prisma contract emit` first. The app is stateless; sessions, carts and
 orders live in PostgreSQL.
 
 On Vercel:

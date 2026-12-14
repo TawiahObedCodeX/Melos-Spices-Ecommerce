@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     const order = await createOrder({ user, input, cart: cart.items, quote });
 
     if (order.paymentProvider === "CASH_ON_DELIVERY") {
-      await db.cartItem.deleteMany({ where: { cart: { userId: user.id } } });
+      await db.orm.public.CartItem.where((ci) => ci.cart.some({ userId: user.id })).deleteAndCount();
       return NextResponse.json({
         ok: true,
         orderNumber: order.orderNumber,
@@ -59,13 +59,10 @@ export async function POST(request: Request) {
         callbackUrl: callback,
         metadata: { orderNumber: order.orderNumber, orderId: order.orderId },
       });
-      await db.payment.update({
-        where: { reference: order.paymentReference },
-        data: {
-          authorizationUrl: initialized.authorization_url,
-          accessCode: initialized.access_code,
-          status: "PROCESSING",
-        },
+      await db.orm.public.Payment.where({ reference: order.paymentReference }).update({
+        authorizationUrl: initialized.authorization_url,
+        accessCode: initialized.access_code,
+        status: "PROCESSING",
       });
       await audit({
         actorId: user.id,
@@ -81,13 +78,13 @@ export async function POST(request: Request) {
       });
     } catch (error) {
       // Never leave stock reserved or an order dangling if the provider init fails.
-      await db.payment.updateMany({
-        where: { reference: order.paymentReference },
-        data: { status: "FAILED", failureReason: "Could not initialise Paystack checkout." },
+      await db.orm.public.Payment.where({ reference: order.paymentReference }).updateAndCount({
+        status: "FAILED",
+        failureReason: "Could not initialise Paystack checkout.",
       });
-      await db.order.updateMany({
-        where: { id: order.orderId },
-        data: { status: "FAILED", paymentStatus: "FAILED" },
+      await db.orm.public.Order.where({ id: order.orderId }).updateAndCount({
+        status: "FAILED",
+        paymentStatus: "FAILED",
       });
       await releaseOrderReservation(order.orderId, "Payment could not be initialised");
       throw error;

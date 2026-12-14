@@ -24,24 +24,29 @@ export default async function AdminSupportPage({
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   const pageSize = 20;
   const status = ["OPEN", "PENDING", "RESOLVED", "CLOSED"].includes(query.status ?? "") ? query.status : undefined;
-  const where = status ? { status: status as never } : {};
+  const filtered = status
+    ? db.orm.public.SupportConversation.where({ status: status as never })
+    : db.orm.public.SupportConversation;
 
-  const [conversations, total, openCount] = await Promise.all([
-    db.supportConversation.findMany({
-      where,
-      orderBy: { lastMessageAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: {
-        user: { select: { name: true, email: true } },
-        order: { select: { id: true, orderNumber: true } },
-        assignedTo: { select: { name: true } },
-        messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true, author: true, createdAt: true } },
-      },
-    }),
-    db.supportConversation.count({ where }),
-    db.supportConversation.count({ where: { status: { in: ["OPEN", "PENDING"] } } }),
+  const [conversations, totalAggregate, openAggregate] = await Promise.all([
+    filtered
+      .orderBy((c) => c.lastMessageAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("user", (u) => u.select("name", "email"))
+      .include("order", (o) => o.select("id", "orderNumber"))
+      .include("assignedTo", (a) => a.select("name"))
+      .include("messages", (m) =>
+        m.orderBy((x) => x.createdAt.desc()).limit(1).select("body", "author", "createdAt"),
+      )
+      .all(),
+    filtered.aggregate((a) => ({ count: a.count() })),
+    db.orm.public.SupportConversation.where((c) => c.status.in(["OPEN", "PENDING"])).aggregate((a) => ({
+      count: a.count(),
+    })),
   ]);
+  const total = totalAggregate.count;
+  const openCount = openAggregate.count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (

@@ -20,11 +20,10 @@ export default async function AdminCategoriesPage({
 }) {
   await requireStaffPage(PERMISSIONS.CATEGORIES_MANAGE);
   const query = await searchParams;
-  const categories = await db.productCategory.findMany({
-    where: { deletedAt: null },
-    orderBy: [{ position: "asc" }, { name: "asc" }],
-    include: { _count: { select: { products: true } } },
-  });
+  const categories = await db.orm.public.ProductCategory.where({ deletedAt: null })
+    .orderBy([(c) => c.position.asc(), (c) => c.name.asc()])
+    .include("products", (p) => p.count())
+    .all();
   const editing = query.edit ? categories.find((category) => category.id === query.edit) : null;
 
   return (
@@ -54,7 +53,7 @@ export default async function AdminCategoriesPage({
                 <tr key={category.id} className="hover:bg-cream/40">
                   <td className="px-4 py-3 font-medium text-ink">{category.name}</td>
                   <td className="px-3 py-3 font-mono text-[11px] text-stone">{category.slug}</td>
-                  <td className="px-3 py-3 text-stone">{category._count.products}</td>
+                  <td className="px-3 py-3 text-stone">{category.products}</td>
                   <td className="px-3 py-3 text-stone">{category.position}</td>
                   <td className="px-3 py-3">
                     <Badge tone={category.isActive ? "success" : "warning"}>{category.isActive ? "Active" : "Hidden"}</Badge>

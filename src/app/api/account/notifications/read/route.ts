@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { and } from "@prisma/orm-postgres/orm-client";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { errorResponse } from "@/lib/errors";
@@ -19,15 +20,13 @@ export async function POST(request: Request) {
       ids = undefined;
     }
 
-    await db.notification.updateMany({
-      where: {
-        userId: user.id,
-        channel: "IN_APP",
-        status: { not: "READ" },
-        ...(ids && ids.length > 0 ? { id: { in: ids } } : {}),
-      },
-      data: { status: "READ", readAt: new Date() },
-    });
+    await db.orm.public.Notification.where({ userId: user.id, channel: "IN_APP" })
+      .where((n) => {
+        const conditions = [n.status.neq("READ")];
+        if (ids && ids.length > 0) conditions.push(n.id.in(ids));
+        return and(...conditions);
+      })
+      .updateAndCount({ status: "READ", readAt: new Date() });
 
     return NextResponse.json({ ok: true });
   } catch (error) {

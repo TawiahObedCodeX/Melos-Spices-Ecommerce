@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Flower2, Leaf, ShoppingBag, Sprout } from "lucide-react";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { getCategories, getFeaturedProducts } from "@/lib/catalogue";
 import { ProductCard } from "@/components/storefront/product-card";
@@ -41,34 +42,24 @@ export default async function HomePage() {
   const [featured, categories, promotions, reviews] = await Promise.all([
     getFeaturedProducts(6),
     getCategories(),
-    db.promotion.findMany({
-      where: {
-        isActive: true,
-        startsAt: { lte: new Date() },
-        OR: [{ endsAt: null }, { endsAt: { gte: new Date() } }],
-      },
-      orderBy: { position: "asc" },
-      take: 2,
-    }),
-    db.productReview.findMany({
-      where: { status: "APPROVED", deletedAt: null },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-      include: {
-        user: { select: { name: true } },
-        product: {
-          select: {
-            name: true,
-            slug: true,
-            images: {
-              orderBy: [{ isPrimary: "desc" }, { position: "asc" }],
-              take: 1,
-              select: { url: true },
-            },
-          },
-        },
-      },
-    }),
+    db.orm.public.Promotion.where({ isActive: true })
+      .where((p) => p.startsAt.lte(new Date()))
+      .where((p) => or(p.endsAt.isNull(), p.endsAt.gte(new Date())))
+      .orderBy((p) => p.position.asc())
+      .limit(2)
+      .all(),
+    db.orm.public.ProductReview.where({ status: "APPROVED", deletedAt: null })
+      .orderBy((r) => r.createdAt.desc())
+      .include("user", (u) => u.select("name"))
+      .include("product", (p) =>
+        p
+          .select("name", "slug")
+          .include("images", (img) =>
+            img.orderBy((x) => x.position.asc()).select("url", "isPrimary", "position"),
+          ),
+      )
+      .limit(6)
+      .all(),
   ]);
 
   const categoryBySlug = new Map(categories.map((category) => [category.slug, category]));
@@ -87,15 +78,24 @@ export default async function HomePage() {
   const rightImage = stageProducts[2]?.imageUrl || "/images/products/cinnamon.jpg";
   const mainProduct = stageProducts[0] ?? null;
 
-  const testimonials: TestimonialItem[] = reviews.map((review) => ({
-    id: review.id,
-    name: review.user.name,
-    rating: review.rating,
-    body: review.body,
-    productName: review.product.name,
-    productSlug: review.product.slug,
-    productImage: review.product.images[0]?.url ?? null,
-  }));
+  const testimonials: TestimonialItem[] = reviews.flatMap((review) => {
+    if (!review.product) return [];
+    const image = [...review.product.images].sort((a, b) => {
+      if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+      return a.position - b.position;
+    })[0];
+    return [
+      {
+        id: review.id,
+        name: review.user?.name ?? "Customer",
+        rating: review.rating,
+        body: review.body,
+        productName: review.product.name,
+        productSlug: review.product.slug,
+        productImage: image?.url ?? null,
+      },
+    ];
+  });
 
   return (
     <>

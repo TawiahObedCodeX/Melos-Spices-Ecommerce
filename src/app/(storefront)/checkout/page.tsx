@@ -21,12 +21,14 @@ export default async function CheckoutPage() {
   if (cart.items.length === 0) redirect("/cart");
 
   const [settings, addresses] = await Promise.all([
-    db.storeSettings.findUnique({ where: { id: "default" } }),
-    db.address.findMany({
-      where: { userId: user.id, deletedAt: null },
-      orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
-      take: 10,
-    }),
+    db.orm.public.StoreSettings.where({ id: "default" }).first(),
+    db.orm.public.Address.where({ userId: user.id, deletedAt: null })
+      .orderBy((a) => a.createdAt.desc())
+      .limit(10)
+      .all()
+      .then((rows) =>
+        rows.sort((a, b) => Number(b.isDefault) - Number(a.isDefault)),
+      ),
   ]);
 
   if (!user.emailVerifiedAt) {

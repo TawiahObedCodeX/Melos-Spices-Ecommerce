@@ -17,33 +17,31 @@ export async function POST(request: Request) {
     enforceRateLimit(request, "register", 6, 60 * 60 * 1000);
 
     const input = await readJson(request, registerSchema);
-    const existing = await db.user.findUnique({ where: { email: input.email } });
+    const existing = await db.orm.public.User.where({ email: input.email }).first();
     if (existing) {
       throw conflict("An account with that email already exists.", "EMAIL_IN_USE");
     }
 
-    const role = await db.role.findUnique({ where: { name: "CUSTOMER" } });
+    const role = await db.orm.public.Role.where({ name: "CUSTOMER" }).first();
     if (!role) throw new Error("Customer role is not seeded.");
 
     const passwordHash = await hashPassword(input.password);
-    const user = await db.user.create({
-      data: {
-        email: input.email,
-        name: input.name,
-        phone: input.phone || null,
-        passwordHash,
-        roleId: role.id,
-        status: "PENDING_VERIFICATION",
-        profile: { create: { marketingOptIn: input.marketingOptIn ?? false } },
-        wishlist: { create: {} },
-      },
+    const user = await db.orm.public.User.create({
+      email: input.email,
+      name: input.name,
+      phone: input.phone || null,
+      passwordHash,
+      roleId: role.id,
+      status: "PENDING_VERIFICATION",
+      profile: (r) => r.create({ marketingOptIn: input.marketingOptIn ?? false }),
+      wishlist: (r) => r.create({}),
     });
 
     if (input.marketingOptIn) {
-      await db.newsletterSubscriber.upsert({
-        where: { email: input.email },
+      await db.orm.public.NewsletterSubscriber.upsert({
         update: { isActive: true, unsubscribedAt: null, userId: user.id },
         create: { email: input.email, userId: user.id },
+        conflictOn: { email: input.email } as never,
       });
     }
 

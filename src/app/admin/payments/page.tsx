@@ -25,19 +25,25 @@ export default async function AdminPaymentsPage({
   const pageSize = 20;
   const status = query.status && PAYMENT_STATUS_LABELS[query.status] ? query.status : undefined;
 
-  const where = status ? { status: status as never } : {};
-  const [payments, total, succeeded, failed] = await Promise.all([
-    db.payment.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: { order: { select: { id: true, orderNumber: true, customerName: true } } },
-    }),
-    db.payment.count({ where }),
-    db.payment.aggregate({ where: { status: "SUCCEEDED" }, _sum: { amount: true }, _count: { _all: true } }),
-    db.payment.count({ where: { status: "FAILED" } }),
+  const collection = status
+    ? db.orm.public.Payment.where({ status: status as never })
+    : db.orm.public.Payment;
+  const [payments, totalAggregate, succeeded, failedAggregate] = await Promise.all([
+    collection
+      .orderBy((p) => p.createdAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("order", (o) => o.select("id", "orderNumber", "customerName"))
+      .all(),
+    collection.aggregate((a) => ({ count: a.count() })),
+    db.orm.public.Payment.where({ status: "SUCCEEDED" }).aggregate((a) => ({
+      amount: a.sum("amount"),
+      count: a.count(),
+    })),
+    db.orm.public.Payment.where({ status: "FAILED" }).aggregate((a) => ({ count: a.count() })),
   ]);
+  const total = totalAggregate.count;
+  const failed = failedAggregate.count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
@@ -49,7 +55,7 @@ export default async function AdminPaymentsPage({
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Stat label="Collected" value={formatMoney(Number(succeeded._sum.amount ?? 0))} hint={`${succeeded._count._all} successful payments`} />
+        <Stat label="Collected" value={formatMoney(Number(succeeded.amount ?? 0))} hint={`${succeeded.count} successful payments`} />
         <Stat label="Failed attempts" value={failed} hint="Declined or abandoned" tone="clay" />
         <Stat label="All attempts" value={total} hint="Filtered view" tone="gold" />
       </div>

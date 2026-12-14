@@ -11,7 +11,7 @@ export default async function NotFound() {
   const [user, cart, settings] = await Promise.all([
     getCurrentUser().catch(() => null),
     getCartSummary().catch(() => ({ count: 0 })),
-    db.storeSettings.findUnique({ where: { id: "default" } }).catch(() => null),
+    db.orm.public.StoreSettings.where({ id: "default" }).first().catch(() => null),
   ]);
 
   return (

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     enforceRateLimit(request, "chatbot-ip", env.AI_MAX_REQUESTS_PER_HOUR * 4, 60 * 60 * 1000);
 
     const user = await getCurrentUser();
-    const settings = await db.storeSettings.findUnique({ where: { id: "default" } });
+    const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
     if (settings && settings.aiEnabled === false) {
       throw new AppError("The assistant is temporarily unavailable.", { status: 503, code: "AI_DISABLED" });
     }

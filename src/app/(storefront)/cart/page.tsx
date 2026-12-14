@@ -17,7 +17,7 @@ export default async function CartPage() {
   const user = await getCurrentUser();
   const [cart, settings] = await Promise.all([
     getCart(user),
-    db.storeSettings.findUnique({ where: { id: "default" } }),
+    db.orm.public.StoreSettings.where({ id: "default" }).first(),
   ]);
 
   return (

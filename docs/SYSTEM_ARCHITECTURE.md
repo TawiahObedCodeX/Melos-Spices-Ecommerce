@@ -11,7 +11,7 @@
 | Language | TypeScript 5.9 strict | Compile-time safety |
 | UI | Tailwind CSS 4.3 (CSS-first `@import "tailwindcss";` + `@theme`) + shadcn-style primitives | Design tokens, accessible components |
 | Database | PostgreSQL 16+ (local development runs 18) | Relational integrity, decimals, transactions |
-| ORM | Prisma 6 | Typed data access, migrations |
+| ORM | Prisma ORM 8 | Typed data access, contract + migrations |
 | Auth | First-party DB sessions + bcrypt | No third-party lock-in; full RBAC control |
 | Payments | Paystack (server-side init/verify/webhook) | Ghana-first cards + mobile money |
 | AI | OpenAI Chat Completions with tool calling | Grounded, permission-scoped support assistant |

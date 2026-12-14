@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireStaffPage } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { AdminPageHeader, AdminNotice } from "@/components/admin/admin-page";
 import { Badge } from "@/components/ui/card";
 import { Pagination } from "@/components/storefront/pagination";
@@ -27,30 +28,29 @@ export default async function AdminOrdersPage({
   const status = query.status && ORDER_STATUSES.includes(query.status as never) ? query.status : undefined;
   const q = (query.q ?? "").trim();
 
-  const where = {
-    ...(status ? { status: status as never } : {}),
-    ...(q
-      ? {
-          OR: [
-            { orderNumber: { contains: q, mode: "insensitive" as const } },
-            { customerEmail: { contains: q, mode: "insensitive" as const } },
-            { customerName: { contains: q, mode: "insensitive" as const } },
-          ],
-        }
-      : {}),
-  };
+  const pattern = `%${q}%`;
+  let collection = db.orm.public.Order.where({});
+  if (status) {
+    collection = collection.where({ status: status as never });
+  }
+  if (q) {
+    collection = collection.where((o) =>
+      or(o.orderNumber.ilike(pattern), o.customerEmail.ilike(pattern), o.customerName.ilike(pattern)),
+    );
+  }
 
-  const [orders, total] = await Promise.all([
-    db.order.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: { items: { take: 1 }, user: { select: { name: true, email: true } } },
-    }),
-    db.order.count({ where }),
+  const [orders, totalAggregate] = await Promise.all([
+    collection
+      .orderBy((o) => o.createdAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("items", (i) => i.limit(1))
+      .include("user", (u) => u.select("name", "email"))
+      .all(),
+    collection.aggregate((a) => ({ count: a.count() })),
   ]);
 
+  const total = totalAggregate.count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (

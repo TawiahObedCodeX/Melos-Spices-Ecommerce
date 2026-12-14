@@ -4,7 +4,7 @@ import { cache } from "react";
 import { db } from "@/lib/db";
 import { env, isProduction } from "@/lib/env";
 import { conflict, notFound } from "@/lib/errors";
-import { roundMoney } from "@/lib/money";
+import { decimal, roundMoney } from "@/lib/money";
 import {
   decodeGuestCart,
   encodeGuestCart,
@@ -70,9 +70,9 @@ async function writeGuestItems(items: GuestCartItem[]): Promise<void> {
 }
 
 async function ensureDbCart(userId: string): Promise<string> {
-  const existing = await db.cart.findUnique({ where: { userId }, select: { id: true } });
+  const existing = await db.orm.public.Cart.where({ userId }).select("id").first();
   if (existing) return existing.id;
-  const created = await db.cart.create({ data: { userId }, select: { id: true } });
+  const created = await db.orm.public.Cart.create({ userId });
   return created.id;
 }
 
@@ -82,33 +82,36 @@ async function loadGuestQuantities(): Promise<Map<string, number>> {
 }
 
 async function loadDbQuantities(userId: string): Promise<Map<string, number>> {
-  const cart = await db.cart.findUnique({
-    where: { userId },
-    select: { items: { select: { variantId: true, quantity: true } } },
-  });
+  const cart = await db.orm.public.Cart.where({ userId })
+    .include("items", (i) => i.select("variantId", "quantity"))
+    .first();
   return new Map((cart?.items ?? []).map((item) => [item.variantId, item.quantity]));
+}
+
+function primaryImageUrl(
+  images: { url: string; isPrimary: boolean; position: number }[],
+): string | null {
+  return (
+    images
+      .slice()
+      .sort((a, b) => {
+        if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+        return a.position - b.position;
+      })[0]?.url ?? null
+  );
 }
 
 async function resolveQuantities(quantities: Map<string, number>): Promise<ResolvedCart> {
   if (quantities.size === 0) return EMPTY_CART;
 
-  const variants = await db.productVariant.findMany({
-    where: { id: { in: [...quantities.keys()] } },
-    include: {
-      inventory: true,
-      product: {
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          categoryId: true,
-          status: true,
-          deletedAt: true,
-          images: { orderBy: [{ isPrimary: "desc" }, { position: "asc" }], take: 1 },
-        },
-      },
-    },
-  });
+  const variants = await db.orm.public.ProductVariant.where((v) => v.id.in([...quantities.keys()]))
+    .include("inventory")
+    .include("product", (p) =>
+      p
+        .select("id", "slug", "name", "categoryId", "status", "deletedAt")
+        .include("images", (img) => img.orderBy((x) => x.position.asc())),
+    )
+    .all();
 
   const lines: CartLine[] = [];
   let subtotal = roundMoney(0);
@@ -118,11 +121,13 @@ async function resolveQuantities(quantities: Map<string, number>): Promise<Resol
   for (const variant of variants) {
     const requested = quantities.get(variant.id) ?? 0;
     if (requested <= 0) continue;
+    const product = variant.product;
+    if (!product) continue;
 
     const blocked =
       !variant.isActive ||
-      variant.product.status !== "ACTIVE" ||
-      Boolean(variant.product.deletedAt);
+      product.status !== "ACTIVE" ||
+      Boolean(product.deletedAt);
     const available = blocked
       ? 0
       : Math.max(0, (variant.inventory?.quantity ?? 0) - (variant.inventory?.reserved ?? 0));
@@ -137,22 +142,22 @@ async function resolveQuantities(quantities: Map<string, number>): Promise<Resol
 
     lines.push({
       variantId: variant.id,
-      productId: variant.product.id,
-      categoryId: variant.product.categoryId,
-      slug: variant.product.slug,
-      name: variant.product.name,
+      productId: product.id,
+      categoryId: product.categoryId,
+      slug: product.slug,
+      name: product.name,
       variantName: variant.name,
-      imageUrl: variant.product.images[0]?.url ?? null,
+      imageUrl: primaryImageUrl(product.images),
       unitPrice: variant.price.toString(),
       compareAtPrice: variant.compareAtPrice?.toString() ?? null,
       quantity,
       available,
-      lineTotal: roundMoney(variant.price.times(quantity)).toString(),
+      lineTotal: roundMoney(decimal(variant.price).times(quantity)).toString(),
       isShort,
     });
 
     if (!blocked) {
-      subtotal = subtotal.plus(roundMoney(variant.price.times(quantity)));
+      subtotal = subtotal.plus(roundMoney(decimal(variant.price).times(quantity)));
       count += quantity;
     }
   }
@@ -186,11 +191,12 @@ export async function addToCart(
   quantity: number,
   mode: "add" | "set" | "remove" = "add",
 ): Promise<ResolvedCart> {
-  const variant = await db.productVariant.findUnique({
-    where: { id: variantId },
-    include: { inventory: true, product: { select: { status: true, deletedAt: true } } },
-  });
-  if (!variant || !variant.isActive || variant.product.status !== "ACTIVE" || variant.product.deletedAt) {
+  const variant = await db.orm.public.ProductVariant.where({ id: variantId })
+    .include("inventory")
+    .include("product", (p) => p.select("status", "deletedAt"))
+    .first();
+  const product = variant?.product;
+  if (!variant || !product || !variant.isActive || product.status !== "ACTIVE" || product.deletedAt) {
     throw notFound("That product is no longer available.");
   }
 
@@ -198,9 +204,7 @@ export async function addToCart(
 
   if (user) {
     const cartId = await ensureDbCart(user.id);
-    const existing = await db.cartItem.findUnique({
-      where: { cartId_variantId: { cartId, variantId } },
-    });
+    const existing = await db.orm.public.CartItem.where({ cartId, variantId }).first();
     const next =
       mode === "remove" ? 0 : mode === "set" ? quantity : (existing?.quantity ?? 0) + quantity;
 
@@ -208,11 +212,11 @@ export async function addToCart(
       throw conflict(`Only ${available} unit${available === 1 ? "" : "s"} available right now.`);
     }
     if (next <= 0) {
-      if (existing) await db.cartItem.delete({ where: { id: existing.id } });
+      if (existing) await db.orm.public.CartItem.where({ id: existing.id }).delete();
     } else if (existing) {
-      await db.cartItem.update({ where: { id: existing.id }, data: { quantity: next } });
+      await db.orm.public.CartItem.where({ id: existing.id }).update({ quantity: next });
     } else {
-      await db.cartItem.create({ data: { cartId, variantId, quantity: next } });
+      await db.orm.public.CartItem.create({ cartId, variantId, quantity: next });
     }
     return resolveQuantities(await loadDbQuantities(user.id));
   }
@@ -233,7 +237,7 @@ export async function addToCart(
 
 export async function clearCart(user: SessionUser | null): Promise<void> {
   if (user) {
-    await db.cartItem.deleteMany({ where: { cart: { userId: user.id } } });
+    await db.orm.public.CartItem.where((ci) => ci.cart.some({ userId: user.id })).deleteAndCount();
     return;
   }
   await writeGuestItems([]);
@@ -245,10 +249,11 @@ export async function mergeGuestCart(userId: string): Promise<void> {
   if (guest.length === 0) return;
 
   const cartId = await ensureDbCart(userId);
-  const variants = await db.productVariant.findMany({
-    where: { id: { in: guest.map((item) => item.variantId) } },
-    include: { inventory: true },
-  });
+  const variants = await db.orm.public.ProductVariant.where((v) =>
+    v.id.in(guest.map((item) => item.variantId)),
+  )
+    .include("inventory")
+    .all();
   const byId = new Map(variants.map((variant) => [variant.id, variant]));
 
   for (const item of guest) {
@@ -257,14 +262,12 @@ export async function mergeGuestCart(userId: string): Promise<void> {
     const available = Math.max(0, (variant.inventory?.quantity ?? 0) - (variant.inventory?.reserved ?? 0));
     if (available <= 0) continue;
 
-    const existing = await db.cartItem.findUnique({
-      where: { cartId_variantId: { cartId, variantId: variant.id } },
-    });
+    const existing = await db.orm.public.CartItem.where({ cartId, variantId: variant.id }).first();
     const next = Math.min((existing?.quantity ?? 0) + item.quantity, available, 99);
     if (existing) {
-      await db.cartItem.update({ where: { id: existing.id }, data: { quantity: next } });
+      await db.orm.public.CartItem.where({ id: existing.id }).update({ quantity: next });
     } else {
-      await db.cartItem.create({ data: { cartId, variantId: variant.id, quantity: next } });
+      await db.orm.public.CartItem.create({ cartId, variantId: variant.id, quantity: next });
     }
   }
   await writeGuestItems([]);

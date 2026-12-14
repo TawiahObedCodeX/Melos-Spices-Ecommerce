@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     enforceRateLimit(request, "login", 10, 15 * 60 * 1000);
 
     const input = await readJson(request, loginSchema);
-    const user = await db.user.findUnique({ where: { email: input.email } });
+    const user = await db.orm.public.User.where({ email: input.email }).first();
 
     // Constant-ish response: always say the same thing for unknown email and bad password.
     if (!user || !(await verifyPassword(input.password, user.passwordHash))) {
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
     const meta = await getRequestMeta();
     await createSession(user.id, meta);
-    await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    await db.orm.public.User.where({ id: user.id }).update({ lastLoginAt: new Date() });
     await mergeGuestCart(user.id);
 
     await audit({
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       entityId: user.id,
     });
 
-    const role = await db.role.findUnique({ where: { id: user.roleId }, select: { name: true } });
+    const role = await db.orm.public.Role.where({ id: user.roleId }).select("name").first();
     return NextResponse.json({
       ok: true,
       redirect: role?.name === "CUSTOMER" ? "/account" : "/admin",

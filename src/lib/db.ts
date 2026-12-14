@@ -1,29 +1,27 @@
 import "server-only";
-import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type { Contract } from "@/prisma/contract";
+import contractJson from "@/prisma/contract.json" with { type: "json" };
 import { env } from "@/lib/env";
 
-const globalForPrisma = globalThis as unknown as {
-  prisma?: PrismaClient;
-  pgPool?: Pool;
-};
+export const contract = contractFromJson<Contract>(contractJson);
 
-const pool =
-  globalForPrisma.pgPool ??
-  new Pool({
-    connectionString: env.DATABASE_URL,
+function createDb() {
+  return postgres({
+    contract,
+    url: env.DATABASE_URL,
   });
-
-export const db =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    adapter: new PrismaPg(pool),
-    log: env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
-  });
-
-if (env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = db;
-  globalForPrisma.pgPool = pool;
 }
 
+type Prisma8Client = ReturnType<typeof createDb>;
+
+const globalForPrisma = globalThis as unknown as {
+  prisma8?: Prisma8Client;
+};
+
+export const db = globalForPrisma.prisma8 ?? createDb();
+
+if (env.NODE_ENV !== "production") {
+  globalForPrisma.prisma8 = db;
+}

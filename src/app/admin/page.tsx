@@ -35,63 +35,69 @@ export default async function AdminDashboardPage({
   const [
     paidAggregate,
     paidMonthAggregate,
-    ordersToday,
-    pendingFulfilment,
-    customerCount,
+    ordersTodayAggregate,
+    pendingFulfilmentAggregate,
+    customerCountAggregate,
     lowStockRows,
     recentOrders,
     topProducts,
-    refundsRequested,
-    openSupport,
+    refundsRequestedAggregate,
+    openSupportAggregate,
     recentPaidOrders,
-    orderCount,
+    orderCountAggregate,
   ] = await Promise.all([
-    db.order.aggregate({
-      where: { paymentStatus: "SUCCEEDED" },
-      _sum: { grandTotal: true },
-      _count: { _all: true },
-    }),
-    db.order.aggregate({
-      where: { paymentStatus: "SUCCEEDED", paidAt: { gte: monthAgo } },
-      _sum: { grandTotal: true },
-      _count: { _all: true },
-    }),
-    db.order.count({ where: { createdAt: { gte: today } } }),
-    db.order.count({
-      where: { status: { in: ["PAID", "CONFIRMED", "PROCESSING", "PACKED"] } },
-    }),
-    db.user.count({ where: { role: { name: "CUSTOMER" }, deletedAt: null } }),
-    db.inventory.findMany({
-      where: { quantity: { lte: db.inventory.fields.lowStockThreshold } },
-      include: { variant: { include: { product: { select: { name: true, slug: true } } } } },
-      orderBy: { quantity: "asc" },
-      take: 6,
-    }),
-    db.order.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 8,
-      include: { items: { take: 1 }, user: { select: { name: true } } },
-    }),
-    db.product.findMany({
-      where: { deletedAt: null },
-      orderBy: { soldCount: "desc" },
-      take: 5,
-      select: { id: true, name: true, slug: true, soldCount: true, basePrice: true },
-    }),
-    db.refund.count({ where: { status: "REQUESTED" } }),
-    db.supportConversation.count({ where: { status: { in: ["OPEN", "PENDING"] } } }),
-    db.order.findMany({
-      where: { paymentStatus: "SUCCEEDED", paidAt: { gte: weekAgo } },
-      select: { paidAt: true, grandTotal: true },
-    }),
-    db.order.count(),
+    db.orm.public.Order.where({ paymentStatus: "SUCCEEDED" }).aggregate((a) => ({
+      sum: a.sum("grandTotal"),
+      count: a.count(),
+    })),
+    db.orm.public.Order.where({ paymentStatus: "SUCCEEDED" })
+      .where((o) => o.paidAt.gte(monthAgo))
+      .aggregate((a) => ({ sum: a.sum("grandTotal"), count: a.count() })),
+    db.orm.public.Order.where((o) => o.createdAt.gte(today)).aggregate((a) => ({ count: a.count() })),
+    db.orm.public.Order.where((o) => o.status.in(["PAID", "CONFIRMED", "PROCESSING", "PACKED"])).aggregate(
+      (a) => ({ count: a.count() }),
+    ),
+    db.orm.public.User.where({ deletedAt: null })
+      .where((u) => u.role.some((r) => r.name.eq("CUSTOMER")))
+      .aggregate((a) => ({ count: a.count() })),
+    db.orm.public.Inventory.where((i) => i.quantity.lte(i.lowStockThreshold))
+      .include("variant", (v) => v.include("product", (p) => p.select("name", "slug")))
+      .orderBy((i) => i.quantity.asc())
+      .limit(6)
+      .all(),
+    db.orm.public.Order.orderBy((o) => o.createdAt.desc())
+      .limit(8)
+      .include("items", (i) => i.limit(1))
+      .include("user", (u) => u.select("name"))
+      .all(),
+    db.orm.public.Product.where({ deletedAt: null })
+      .orderBy((p) => p.soldCount.desc())
+      .limit(5)
+      .select("id", "name", "slug", "soldCount", "basePrice")
+      .all(),
+    db.orm.public.Refund.where({ status: "REQUESTED" }).aggregate((a) => ({ count: a.count() })),
+    db.orm.public.SupportConversation.where((s) => s.status.in(["OPEN", "PENDING"])).aggregate((a) => ({
+      count: a.count(),
+    })),
+    db.orm.public.Order.where({ paymentStatus: "SUCCEEDED" })
+      .where((o) => o.paidAt.gte(weekAgo))
+      .select("paidAt", "grandTotal")
+      .all(),
+    db.orm.public.Order.aggregate((a) => ({ count: a.count() })),
   ]);
 
-  const revenue = Number(paidAggregate._sum.grandTotal ?? 0);
-  const paidOrders = paidAggregate._count._all;
+  const ordersToday = ordersTodayAggregate.count;
+  const pendingFulfilment = pendingFulfilmentAggregate.count;
+  const customerCount = customerCountAggregate.count;
+  const refundsRequested = refundsRequestedAggregate.count;
+  const openSupport = openSupportAggregate.count;
+  const orderCount = orderCountAggregate.count;
+
+  const revenue = Number(paidAggregate.sum ?? 0);
+  const paidOrders = paidAggregate.count;
   const aov = paidOrders > 0 ? revenue / paidOrders : 0;
-  const monthRevenue = Number(paidMonthAggregate._sum.grandTotal ?? 0);
-  const monthOrders = paidMonthAggregate._count._all;
+  const monthRevenue = Number(paidMonthAggregate.sum ?? 0);
+  const monthOrders = paidMonthAggregate.count;
 
   const days = Array.from({ length: 7 }).map((_, index) => {
     const day = startOfDay(new Date(now.getTime() - (6 - index) * 24 * 60 * 60 * 1000));

@@ -26,16 +26,13 @@ export default async function CheckoutSuccessPage({
 
   const order =
     orderNumber && user
-      ? await db.order.findFirst({
-          where: { orderNumber, userId: user.id },
-          include: {
-            items: true,
-            deliveryAddress: true,
-            shippingMethod: true,
-            payments: { orderBy: { createdAt: "desc" }, take: 1 },
-            statusHistory: { orderBy: { createdAt: "asc" } },
-          },
-        })
+      ? await db.orm.public.Order.where({ orderNumber, userId: user.id })
+          .include("items")
+          .include("deliveryAddress")
+          .include("shippingMethod")
+          .include("payments", (p) => p.orderBy((x) => x.createdAt.desc()).limit(1))
+          .include("statusHistory", (s) => s.orderBy((x) => x.createdAt.asc()))
+          .first()
       : null;
 
   if (!order) {

@@ -23,13 +23,13 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await hashPassword(input.password);
-    await db.$transaction([
-      db.user.update({ where: { id: record.userId }, data: { passwordHash } }),
-      db.passwordResetToken.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
-      db.passwordResetToken.deleteMany({
-        where: { userId: record.userId, id: { not: record.id }, usedAt: null },
-      }),
-    ]);
+    await db.transaction(async (tx) => {
+      await tx.orm.public.User.where({ id: record.userId }).update({ passwordHash });
+      await tx.orm.public.PasswordResetToken.where({ id: record.id }).update({ usedAt: new Date() });
+      await tx.orm.public.PasswordResetToken.where({ userId: record.userId, usedAt: null })
+        .where((t) => t.id.neq(record.id))
+        .deleteAndCount();
+    });
     await revokeAllSessions(record.userId);
     await audit({
       actorId: record.userId,

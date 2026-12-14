@@ -26,15 +26,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const [products, categories] = await Promise.all([
-    db.product.findMany({
-      where: { status: "ACTIVE", deletedAt: null },
-      select: { slug: true, updatedAt: true },
-      orderBy: { updatedAt: "desc" },
-    }),
-    db.productCategory.findMany({
-      where: { isActive: true, deletedAt: null },
-      select: { slug: true, updatedAt: true },
-    }),
+    db.orm.public.Product.where({ status: "ACTIVE", deletedAt: null })
+      .select("slug", "updatedAt")
+      .orderBy((p) => p.updatedAt.desc())
+      .all(),
+    db.orm.public.ProductCategory.where({ isActive: true, deletedAt: null })
+      .select("slug", "updatedAt")
+      .all(),
   ]);
 
   return [

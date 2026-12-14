@@ -11,44 +11,45 @@ export const metadata: Metadata = {
 export default async function WishlistPage() {
   const user = await requireUser("/account/wishlist");
 
-  const wishlist = await db.wishlist.findUnique({
-    where: { userId: user.id },
-    include: {
-      items: {
-        orderBy: { createdAt: "desc" },
-        include: {
-          product: {
-            include: {
-              images: { orderBy: [{ isPrimary: "desc" }, { position: "asc" }], take: 1 },
-              category: { select: { name: true } },
-              variants: {
-                where: { isActive: true },
-                orderBy: { price: "asc" },
-                take: 1,
-                include: { inventory: true },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
+  const wishlist = await db.orm.public.Wishlist.where({ userId: user.id })
+    .include("items", (i) =>
+      i
+        .orderBy((x) => x.createdAt.desc())
+        .include("product", (p) =>
+          p
+            .include("images", (img) => img.orderBy((x) => x.position.asc()))
+            .include("category", (c) => c.select("name"))
+            .include("variants", (v) =>
+              v
+                .where({ isActive: true })
+                .orderBy((x) => x.price.asc())
+                .limit(1)
+                .include("inventory"),
+            ),
+        ),
+    )
+    .first();
 
   const entries = (wishlist?.items ?? [])
-    .filter((item) => !item.product.deletedAt && item.product.status === "ACTIVE")
+    .filter((item) => item.product && !item.product.deletedAt && item.product.status === "ACTIVE")
     .map((item) => {
-      const variant = item.product.variants[0] ?? null;
+      const product = item.product!;
+      const variant = product.variants[0] ?? null;
       const available = variant
         ? Math.max(0, (variant.inventory?.quantity ?? 0) - (variant.inventory?.reserved ?? 0))
         : 0;
+      const image = [...product.images].sort((a, b) => {
+        if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+        return a.position - b.position;
+      })[0];
       return {
         id: item.id,
         productId: item.productId,
-        slug: item.product.slug,
-        name: item.product.name,
-        imageUrl: item.product.images[0]?.url ?? null,
-        price: (variant?.price ?? item.product.basePrice).toString(),
-        category: item.product.category.name,
+        slug: product.slug,
+        name: product.name,
+        imageUrl: image?.url ?? null,
+        price: (variant?.price ?? product.basePrice).toString(),
+        category: product.category?.name ?? "",
         inStock: available > 0,
         variantId: variant?.id ?? null,
       };

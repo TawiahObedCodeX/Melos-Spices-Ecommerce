@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const { reference } = await readJson(request, schema);
 
     const payment = await findPaymentByReference(reference);
-    if (!payment) return NextResponse.json({ error: "Payment not found." }, { status: 404 });
+    if (!payment || !payment.order) return NextResponse.json({ error: "Payment not found." }, { status: 404 });
     if (payment.order.userId !== user.id && !user.isStaff) {
       throw forbidden("This payment belongs to another account.");
     }

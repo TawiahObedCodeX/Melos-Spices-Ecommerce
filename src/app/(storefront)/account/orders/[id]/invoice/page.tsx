@@ -19,7 +19,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const order = await getOrderForUser(id, user).catch(() => null);
   if (!order) notFound();
 
-  const settings = await db.storeSettings.findUnique({ where: { id: "default" } }).catch(() => null);
+  const settings = await db.orm.public.StoreSettings.where({ id: "default" })
+    .first()
+    .catch(() => null);
 
   return (
     <div className="mx-auto max-w-3xl">

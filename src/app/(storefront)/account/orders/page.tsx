@@ -50,24 +50,24 @@ export default async function OrdersPage({
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   const pageSize = 10;
 
-  const where =
-    filter === "active"
-      ? { userId: user.id, status: { in: ACTIVE_STATUSES as never[] } }
-      : filter === "delivered"
-        ? { userId: user.id, status: "DELIVERED" as const }
-        : filter === "cancelled"
-          ? { userId: user.id, status: { in: ["CANCELLED", "FAILED", "REFUNDED"] as never[] } }
-          : { userId: user.id };
+  let ordersQuery = db.orm.public.Order.where({ userId: user.id });
+  if (filter === "active") {
+    ordersQuery = ordersQuery.where((o) => o.status.in(ACTIVE_STATUSES as never[]));
+  } else if (filter === "delivered") {
+    ordersQuery = ordersQuery.where({ status: "DELIVERED" });
+  } else if (filter === "cancelled") {
+    ordersQuery = ordersQuery.where((o) => o.status.in(["CANCELLED", "FAILED", "REFUNDED"] as never[]));
+  }
 
   const [orders, total] = await Promise.all([
-    db.order.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: { items: true, shipment: true },
-    }),
-    db.order.count({ where }),
+    ordersQuery
+      .orderBy((o) => o.createdAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("items")
+      .include("shipment")
+      .all(),
+    ordersQuery.aggregate((a) => ({ count: a.count() })).then((result) => result.count),
   ]);
 
   const pageCount = Math.max(1, Math.ceil(total / pageSize));

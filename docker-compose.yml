@@ -1,7 +1,7 @@
 services:
-  server_api:
+  api:
     image: postgres:16-alpine
-    container_name: Server_API
+    container_name: API
     restart: unless-stopped
     environment:
       POSTGRES_USER: melos
@@ -17,19 +17,19 @@ services:
       timeout: 5s
       retries: 10
 
-  frontend_web:
-    image: node:20-alpine
-    container_name: Frontend_Web
+  web:
+    image: node:24-alpine
+    container_name: WEB
     working_dir: /app
     restart: unless-stopped
     depends_on:
-      server_api:
+      api:
         condition: service_healthy
     environment:
       NODE_ENV: development
       NEXT_PUBLIC_APP_URL: http://localhost:3000
-      DATABASE_URL: postgresql://melos:melos_dev_password@server_api:5432/melos_spices?schema=public
-      DIRECT_URL: postgresql://melos:melos_dev_password@server_api:5432/melos_spices?schema=public
+      DATABASE_URL: postgresql://melos:melos_dev_password@api:5432/melos_spices?schema=public
+      DIRECT_URL: postgresql://melos:melos_dev_password@api:5432/melos_spices?schema=public
       AUTH_SECRET: local-dev-secret-change-me-32-chars-minimum-0000
       SESSION_COOKIE_NAME: melos_session
       SESSION_TTL_HOURS: "720"
@@ -53,7 +53,7 @@ services:
       - .:/app
       - web_node_modules:/app/node_modules
       - web_next:/app/.next
-    command: sh -c "npm install --no-audit --no-fund && npx prisma migrate deploy && npx next dev -p 3000 -H 0.0.0.0"
+    command: sh -c "npm install --no-audit --no-fund && npx prisma contract emit && npx prisma db migrate && npx next dev -p 3000 -H 0.0.0.0"
 
 volumes:
   melos_pgdata:

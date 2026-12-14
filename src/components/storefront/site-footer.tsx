@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Instagram, Facebook, Mail, Phone, MapPin } from "lucide-react";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
 import { BackToTop } from "@/components/storefront/back-to-top";
-import type { StoreSettings } from "@prisma/client";
+import type { Models } from "@/prisma/contract";
 
 const columns = [
   {
@@ -29,7 +29,7 @@ const columns = [
   },
 ];
 
-export function SiteFooter({ settings }: { settings: StoreSettings | null }) {
+export function SiteFooter({ settings }: { settings: Models.public_StoreSettings | null }) {
   const social = (settings?.socialLinks ?? {}) as { instagram?: string; facebook?: string };
   const email = settings?.supportEmail ?? "hello@melosspices.com";
   const phone = settings?.supportPhone ?? "+233 20 000 0000";

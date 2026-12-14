@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireStaffPage } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { AdminPageHeader } from "@/components/admin/admin-page";
 import { Badge, Stat } from "@/components/ui/card";
 import { Pagination } from "@/components/storefront/pagination";
@@ -23,39 +24,32 @@ export default async function AdminCustomersPage({
   const pageSize = 20;
   const q = (query.q ?? "").trim();
 
-  const where = {
-    deletedAt: null,
-    role: { name: "CUSTOMER" as const },
-    ...(q
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" as const } },
-            { email: { contains: q, mode: "insensitive" as const } },
-            { phone: { contains: q, mode: "insensitive" as const } },
-          ],
-        }
-      : {}),
-  };
+  const pattern = `%${q}%`;
+  let collection = db.orm.public.User.where({ deletedAt: null }).where((u) =>
+    u.role.some((r) => r.name.eq("CUSTOMER")),
+  );
+  if (q) {
+    collection = collection.where((u) =>
+      or(u.name.ilike(pattern), u.email.ilike(pattern), u.phone.ilike(pattern)),
+    );
+  }
 
-  const [customers, total, spend] = await Promise.all([
-    db.user.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: {
-        _count: { select: { orders: true, reviews: true } },
-        profile: { select: { marketingOptIn: true } },
-      },
-    }),
-    db.user.count({ where }),
-    db.order.groupBy({
-      by: ["userId"],
-      where: { paymentStatus: "SUCCEEDED" },
-      _sum: { grandTotal: true },
-    }),
+  const [customers, totalAggregate, spend] = await Promise.all([
+    collection
+      .orderBy((u) => u.createdAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("orders", (o) => o.count())
+      .include("reviews", (r) => r.count())
+      .include("profile", (p) => p.select("marketingOptIn"))
+      .all(),
+    collection.aggregate((a) => ({ count: a.count() })),
+    db.orm.public.Order.where({ paymentStatus: "SUCCEEDED" })
+      .groupBy("userId")
+      .aggregate((a) => ({ grandTotal: a.sum("grandTotal") })),
   ]);
-  const spendMap = new Map(spend.map((row) => [row.userId, Number(row._sum.grandTotal ?? 0)]));
+  const total = totalAggregate.count;
+  const spendMap = new Map(spend.map((row) => [row.userId, Number(row.grandTotal ?? 0)]));
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
@@ -103,7 +97,7 @@ export default async function AdminCustomersPage({
                       <p className="text-[10px] text-stone">{customer.email}</p>
                     </td>
                     <td className="px-3 py-3 text-stone">{formatDate(customer.createdAt)}</td>
-                    <td className="px-3 py-3 text-stone">{customer._count.orders}</td>
+                    <td className="px-3 py-3 text-stone">{customer.orders}</td>
                     <td className="px-3 py-3 font-semibold text-forest">{formatMoney(spendMap.get(customer.id) ?? 0)}</td>
                     <td className="px-3 py-3">
                       <Badge tone={customer.emailVerifiedAt ? "success" : "warning"}>

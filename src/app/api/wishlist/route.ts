@@ -12,43 +12,46 @@ const schema = z.object({
 });
 
 async function getWishlistId(userId: string): Promise<string> {
-  const existing = await db.wishlist.findUnique({ where: { userId }, select: { id: true } });
+  const existing = await db.orm.public.Wishlist.where({ userId }).select("id").first();
   if (existing) return existing.id;
-  const created = await db.wishlist.create({ data: { userId }, select: { id: true } });
+  const created = await db.orm.public.Wishlist.select("id").create({ userId });
   return created.id;
 }
 
 export async function GET() {
   try {
     const user = await requireApiUser();
-    const wishlist = await db.wishlist.findUnique({
-      where: { userId: user.id },
-      include: {
-        items: {
-          orderBy: { createdAt: "desc" },
-          include: {
-            product: {
-              include: {
-                images: { orderBy: [{ isPrimary: "desc" }, { position: "asc" }], take: 1 },
-                variants: { where: { isActive: true }, orderBy: { price: "asc" }, take: 1, include: { inventory: true } },
-                category: { select: { name: true, slug: true } },
-              },
-            },
-          },
-        },
-      },
-    });
+    const wishlist = await db.orm.public.Wishlist.where({ userId: user.id })
+      .include("items", (i) =>
+        i.orderBy((x) => x.createdAt.desc()).include("product", (p) =>
+          p
+            .include("images", (img) => img.orderBy((x) => x.position.asc()))
+            .include("variants", (v) =>
+              v.where({ isActive: true }).orderBy((x) => x.price.asc()).limit(1).include("inventory"),
+            )
+            .include("category", (c) => c.select("name", "slug")),
+        ),
+      )
+      .first();
     return NextResponse.json({
-      items: (wishlist?.items ?? []).map((item) => ({
-        id: item.id,
-        productId: item.productId,
-        slug: item.product.slug,
-        name: item.product.name,
-        imageUrl: item.product.images[0]?.url ?? null,
-        price: (item.product.variants[0]?.price ?? item.product.basePrice).toString(),
-        category: item.product.category.name,
-        inStock: (item.product.variants[0]?.inventory?.quantity ?? 0) > (item.product.variants[0]?.inventory?.reserved ?? 0),
-      })),
+      items: (wishlist?.items ?? []).flatMap((item) => {
+        const product = item.product;
+        if (!product) return [];
+        const image = product.images.find((img) => img.isPrimary) ?? product.images[0];
+        const variant = product.variants[0];
+        return [
+          {
+            id: item.id,
+            productId: item.productId,
+            slug: product.slug,
+            name: product.name,
+            imageUrl: image?.url ?? null,
+            price: (variant?.price ?? product.basePrice).toString(),
+            category: product.category?.name ?? "",
+            inStock: (variant?.inventory?.quantity ?? 0) > (variant?.inventory?.reserved ?? 0),
+          },
+        ];
+      }),
     });
   } catch (error) {
     return errorResponse(error);
@@ -63,25 +66,24 @@ export async function POST(request: Request) {
     const user = await requireApiUser();
     const input = await readJson(request, schema);
 
-    const product = await db.product.findUnique({ where: { id: input.productId }, select: { id: true } });
+    const product = await db.orm.public.Product.where({ id: input.productId }).select("id").first();
     if (!product) return NextResponse.json({ error: "Product not found." }, { status: 404 });
 
     const wishlistId = await getWishlistId(user.id);
-    const existing = await db.wishlistItem.findUnique({
-      where: { wishlistId_productId: { wishlistId, productId: input.productId } },
-    });
+    const existing = await db.orm.public.WishlistItem.where({
+      wishlistId,
+      productId: input.productId,
+    }).first();
 
     if (existing) {
-      await db.wishlistItem.delete({ where: { id: existing.id } });
+      await db.orm.public.WishlistItem.where({ id: existing.id }).delete();
       return NextResponse.json({ wishlisted: false });
     }
 
-    await db.wishlistItem.create({
-      data: {
-        wishlistId,
-        productId: input.productId,
-        variantId: input.variantId || null,
-      },
+    await db.orm.public.WishlistItem.create({
+      wishlistId,
+      productId: input.productId,
+      variantId: input.variantId || null,
     });
     return NextResponse.json({ wishlisted: true });
   } catch (error) {

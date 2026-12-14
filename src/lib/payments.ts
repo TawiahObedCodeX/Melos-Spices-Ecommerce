@@ -31,19 +31,9 @@ export async function verifyAndSettlePayment(reference: string) {
 }
 
 export async function findPaymentByReference(reference: string) {
-  return db.payment.findUnique({
-    where: { reference },
-    include: {
-      order: {
-        select: {
-          id: true,
-          orderNumber: true,
-          userId: true,
-          grandTotal: true,
-          status: true,
-          customerEmail: true,
-        },
-      },
-    },
-  });
+  return db.orm.public.Payment.where({ reference })
+    .include("order", (o) =>
+      o.select("id", "orderNumber", "userId", "grandTotal", "status", "customerEmail"),
+    )
+    .first();
 }

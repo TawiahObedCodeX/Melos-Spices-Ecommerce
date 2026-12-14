@@ -36,25 +36,37 @@ export default async function AccountOverviewPage() {
 
   const [orders, orderCount, activeCount, wishlistCount, unreadCount, address, openTickets] =
     await Promise.all([
-      db.order.findMany({
-        where: { userId: user.id },
-        orderBy: { createdAt: "desc" },
-        take: 4,
-        include: { items: { take: 1 }, shippingMethod: true },
-      }),
-      db.order.count({ where: { userId: user.id } }),
-      db.order.count({ where: { userId: user.id, status: { in: [...ACTIVE_STATUSES] } } }),
-      db.wishlistItem.count({ where: { wishlist: { userId: user.id } } }),
-      db.notification.count({
-        where: { userId: user.id, channel: "IN_APP", status: { not: "READ" } },
-      }),
-      db.address.findFirst({
-        where: { userId: user.id, deletedAt: null },
-        orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
-      }),
-      db.supportConversation.count({
-        where: { userId: user.id, status: { in: ["OPEN", "PENDING"] } },
-      }),
+      db.orm.public.Order.where({ userId: user.id })
+        .orderBy((o) => o.createdAt.desc())
+        .include("items", (i) => i.limit(1))
+        .include("shippingMethod")
+        .limit(4)
+        .all(),
+      db.orm.public.Order.where({ userId: user.id })
+        .aggregate((a) => ({ count: a.count() }))
+        .then((result) => result.count),
+      db.orm.public.Order.where({ userId: user.id })
+        .where((o) => o.status.in([...ACTIVE_STATUSES]))
+        .aggregate((a) => ({ count: a.count() }))
+        .then((result) => result.count),
+      db.orm.public.WishlistItem.where((wi) => wi.wishlist.some({ userId: user.id }))
+        .aggregate((a) => ({ count: a.count() }))
+        .then((result) => result.count),
+      db.orm.public.Notification.where({ userId: user.id, channel: "IN_APP" })
+        .where((n) => n.status.neq("READ"))
+        .aggregate((a) => ({ count: a.count() }))
+        .then((result) => result.count),
+      db.orm.public.Address.where({ userId: user.id, deletedAt: null })
+        .orderBy((a) => a.createdAt.desc())
+        .all()
+        .then(
+          (rows) =>
+            rows.sort((a, b) => Number(b.isDefault) - Number(a.isDefault))[0] ?? null,
+        ),
+      db.orm.public.SupportConversation.where({ userId: user.id })
+        .where((c) => c.status.in(["OPEN", "PENDING"]))
+        .aggregate((a) => ({ count: a.count() }))
+        .then((result) => result.count),
     ]);
 
   return (

@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 
   const started = Date.now();
   try {
-    await db.$queryRaw`SELECT 1`;
+    await db.query(db.raw.sql`SELECT 1 AS ok`.returnsRow({ ok: "pg/int4@1" }).build());
     return NextResponse.json(
       {
         status: "ok",

@@ -28,20 +28,19 @@ export default async function AdminOrderDetailPage({
   const user = await requireStaffPage(PERMISSIONS.ORDERS_VIEW);
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  const order = await db.order.findUnique({
-    where: { id },
-    include: {
-      items: true,
-      user: true,
-      deliveryAddress: true,
-      shippingMethod: true,
-      payments: { orderBy: { createdAt: "desc" } },
-      refunds: { orderBy: { createdAt: "desc" } },
-      shipment: true,
-      statusHistory: { orderBy: { createdAt: "asc" }, include: { changedBy: { select: { name: true } } } },
-      coupon: true,
-    },
-  });
+  const order = await db.orm.public.Order.whereUnique({ id })
+    .include("items")
+    .include("user")
+    .include("deliveryAddress")
+    .include("shippingMethod")
+    .include("payments", (p) => p.orderBy((x) => x.createdAt.desc()))
+    .include("refunds", (r) => r.orderBy((x) => x.createdAt.desc()))
+    .include("shipment")
+    .include("statusHistory", (s) =>
+      s.orderBy((x) => x.createdAt.asc()).include("changedBy", (u) => u.select("name")),
+    )
+    .include("coupon")
+    .first();
   if (!order) notFound();
 
   const canManage = userHasPermission(user, PERMISSIONS.ORDERS_MANAGE);

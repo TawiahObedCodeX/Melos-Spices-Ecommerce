@@ -97,7 +97,7 @@ Run on every pull request:
 ```bash
 npm ci
 npm run verify
-npx prisma migrate deploy   # against an ephemeral PostgreSQL service
+npx prisma db migrate   # against an ephemeral PostgreSQL service
 npm run db:seed
 npx playwright install --with-deps chromium
 npm run test:e2e

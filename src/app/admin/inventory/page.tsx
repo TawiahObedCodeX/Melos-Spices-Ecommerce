@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireStaffPage, userHasPermission } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { AdminPageHeader, AdminNotice } from "@/components/admin/admin-page";
 import { Badge, Stat } from "@/components/ui/card";
 import { Pagination } from "@/components/storefront/pagination";
@@ -29,27 +30,42 @@ export default async function AdminInventoryPage({
   const q = (query.q ?? "").trim();
   const lowOnly = query.low === "1";
 
-  const where = {
-    ...(q ? { variant: { OR: [{ sku: { contains: q, mode: "insensitive" as const } }, { product: { name: { contains: q, mode: "insensitive" as const } } }] } } : {}),
-    ...(lowOnly ? { quantity: { lte: db.inventory.fields.lowStockThreshold } } : {}),
-  };
+  const pattern = `%${q}%`;
+  let collection = db.orm.public.Inventory.where({});
+  if (q) {
+    collection = collection.where((i) =>
+      i.variant.some((v) => or(v.sku.ilike(pattern), v.product.some((p) => p.name.ilike(pattern)))),
+    );
+  }
+  if (lowOnly) {
+    collection = collection.where((i) => i.quantity.lte(i.lowStockThreshold));
+  }
 
-  const [rows, total, totals, recentTxns] = await Promise.all([
-    db.inventory.findMany({
-      where,
-      orderBy: { quantity: "asc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: { variant: { include: { product: { select: { name: true, slug: true } } } } },
-    }),
-    db.inventory.count({ where }),
-    db.inventory.aggregate({ _sum: { quantity: true, reserved: true }, _count: { _all: true } }),
-    db.inventoryTransaction.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 12,
-      include: { inventory: { include: { variant: { include: { product: { select: { name: true } } } } } }, createdBy: { select: { name: true } } },
-    }),
+  const [rows, totalAggregate, totals, recentTxns, lowStockAggregate] = await Promise.all([
+    collection
+      .orderBy((i) => i.quantity.asc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("variant", (v) => v.include("product", (p) => p.select("name", "slug")))
+      .all(),
+    collection.aggregate((a) => ({ count: a.count() })),
+    db.orm.public.Inventory.aggregate((a) => ({
+      quantity: a.sum("quantity"),
+      reserved: a.sum("reserved"),
+      count: a.count(),
+    })),
+    db.orm.public.InventoryTransaction.orderBy((t) => t.createdAt.desc())
+      .limit(12)
+      .include("inventory", (inv) =>
+        inv.include("variant", (v) => v.include("product", (p) => p.select("name"))),
+      )
+      .include("createdBy", (u) => u.select("name"))
+      .all(),
+    db.orm.public.Inventory.where((i) => i.quantity.lte(i.lowStockThreshold)).aggregate((a) => ({
+      count: a.count(),
+    })),
   ]);
+  const total = totalAggregate.count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
@@ -62,10 +78,10 @@ export default async function AdminInventoryPage({
       <AdminNotice saved={query.saved} error={query.error} />
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Units on hand" value={totals._sum.quantity ?? 0} hint={`${totals._count._all} tracked variants`} />
-        <Stat label="Reserved" value={totals._sum.reserved ?? 0} hint="Held against open orders" tone="gold" />
-        <Stat label="Available" value={(totals._sum.quantity ?? 0) - (totals._sum.reserved ?? 0)} hint="On hand minus reserved" />
-        <Stat label="Low stock" value={await db.inventory.count({ where: { quantity: { lte: db.inventory.fields.lowStockThreshold } } })} hint="At or below threshold" tone="clay" />
+        <Stat label="Units on hand" value={totals.quantity ?? 0} hint={`${totals.count} tracked variants`} />
+        <Stat label="Reserved" value={totals.reserved ?? 0} hint="Held against open orders" tone="gold" />
+        <Stat label="Available" value={(totals.quantity ?? 0) - (totals.reserved ?? 0)} hint="On hand minus reserved" />
+        <Stat label="Low stock" value={lowStockAggregate.count} hint="At or below threshold" tone="clay" />
       </div>
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/inventory">

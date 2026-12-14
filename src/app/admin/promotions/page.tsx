@@ -23,13 +23,18 @@ export default async function AdminPromotionsPage({
   const query = await searchParams;
 
   const [coupons, products, categories] = await Promise.all([
-    db.coupon.findMany({
-      where: { deletedAt: null },
-      orderBy: { createdAt: "desc" },
-      include: { _count: { select: { usages: true } } },
-    }),
-    db.product.findMany({ where: { deletedAt: null, status: "ACTIVE" }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    db.productCategory.findMany({ where: { deletedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.orm.public.Coupon.where({ deletedAt: null })
+      .orderBy((c) => c.createdAt.desc())
+      .include("usages", (u) => u.count())
+      .all(),
+    db.orm.public.Product.where({ deletedAt: null, status: "ACTIVE" })
+      .orderBy((p) => p.name.asc())
+      .select("id", "name")
+      .all(),
+    db.orm.public.ProductCategory.where({ deletedAt: null })
+      .orderBy((c) => c.name.asc())
+      .select("id", "name")
+      .all(),
   ]);
 
   const editing = query.edit ? coupons.find((coupon) => coupon.id === query.edit) : null;
@@ -78,7 +83,7 @@ export default async function AdminPromotionsPage({
                           <p className="text-[10px] text-stone">{coupon.scope.toLowerCase()}</p>
                         </td>
                         <td className="px-3 py-3 text-stone">
-                          {coupon._count.usages}
+                          {coupon.usages}
                           {coupon.usageLimit ? ` / ${coupon.usageLimit}` : ""}
                         </td>
                         <td className="px-3 py-3 text-[11px] text-stone">

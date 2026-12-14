@@ -17,24 +17,19 @@ export default async function SupportPage({
   const { order } = await searchParams;
 
   const [conversations, orders] = await Promise.all([
-    db.supportConversation.findMany({
-      where: { userId: user.id },
-      orderBy: { lastMessageAt: "desc" },
-      take: 30,
-      include: {
-        order: { select: { orderNumber: true } },
-        messages: {
-          where: { isInternal: false },
-          orderBy: { createdAt: "asc" },
-        },
-      },
-    }),
-    db.order.findMany({
-      where: { userId: user.id },
-      orderBy: { createdAt: "desc" },
-      take: 20,
-      select: { id: true, orderNumber: true },
-    }),
+    db.orm.public.SupportConversation.where({ userId: user.id })
+      .orderBy((c) => c.lastMessageAt.desc())
+      .limit(30)
+      .include("order", (o) => o.select("orderNumber"))
+      .include("messages", (m) =>
+        m.where({ isInternal: false }).orderBy((x) => x.createdAt.asc()),
+      )
+      .all(),
+    db.orm.public.Order.where({ userId: user.id })
+      .orderBy((o) => o.createdAt.desc())
+      .limit(20)
+      .select("id", "orderNumber")
+      .all(),
   ]);
 
   const preselected = order && orders.some((entry) => entry.id === order) ? order : undefined;

@@ -1,8 +1,9 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
+import Decimal from "decimal.js";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { AppError, conflict, notFound } from "@/lib/errors";
-import { calculateDiscount, calculateTax, roundMoney } from "@/lib/money";
+import { calculateDiscount, calculateTax, decimal, roundMoney } from "@/lib/money";
 import type { CartLine } from "@/lib/cart";
 import type { SessionUser } from "@/lib/auth/session";
 
@@ -42,21 +43,25 @@ export interface QuoteInput {
 }
 
 function zoneCoversRegion(
-  zone: { regions: string[]; countries: string[] } | null,
+  zone: {
+    regions: readonly (string | null)[] | null;
+    countries: readonly (string | null)[] | null;
+  } | null,
   region: string,
 ): boolean {
   if (!zone) return false;
-  const countryOk = zone.countries.length === 0 || zone.countries.includes("Ghana");
+  const countries = zone.countries ?? [];
+  const regions = zone.regions ?? [];
+  const countryOk = countries.length === 0 || countries.includes("Ghana");
   if (!countryOk) return false;
-  return zone.regions.includes(region) || zone.regions.includes("*");
+  return regions.includes(region) || regions.includes("*");
 }
 
 export async function getShippingOptions(region: string) {
-  const methods = await db.shippingMethod.findMany({
-    where: { isActive: true },
-    include: { zone: true },
-    orderBy: [{ price: "asc" }, { name: "asc" }],
-  });
+  const methods = await db.orm.public.ShippingMethod.where({ isActive: true })
+    .include("zone")
+    .orderBy([(m) => m.price.asc(), (m) => m.name.asc()])
+    .all();
   return methods
     .filter((method) => zoneCoversRegion(method.zone, region))
     .map((method) => ({
@@ -71,10 +76,8 @@ export async function getShippingOptions(region: string) {
     }));
 }
 
-async function resolveCoupon(code: string, user: SessionUser | null, items: CartLine[], subtotal: Prisma.Decimal) {
-  const coupon = await db.coupon.findUnique({
-    where: { code: code.trim().toUpperCase() },
-  });
+async function resolveCoupon(code: string, user: SessionUser | null, items: CartLine[], subtotal: Decimal) {
+  const coupon = await db.orm.public.Coupon.where({ code: code.trim().toUpperCase() }).first();
   const now = new Date();
 
   if (!coupon || coupon.deletedAt || !coupon.isActive) {
@@ -91,14 +94,16 @@ async function resolveCoupon(code: string, user: SessionUser | null, items: Cart
   }
   if (coupon.minOrderAmount && subtotal.lessThan(coupon.minOrderAmount)) {
     throw new AppError(
-      `This coupon needs a minimum order of GHS ${coupon.minOrderAmount.toFixed(2)}.`,
+      `This coupon needs a minimum order of GHS ${decimal(coupon.minOrderAmount).toFixed(2)}.`,
       { status: 422, code: "COUPON_MINIMUM" },
     );
   }
 
   if (user) {
-    const used = await db.couponUsage.count({ where: { couponId: coupon.id, userId: user.id } });
-    if (used >= coupon.perUserLimit) {
+    const used = await db.orm.public.CouponUsage.where({ couponId: coupon.id, userId: user.id }).aggregate(
+      (a) => ({ count: a.count() }),
+    );
+    if (used.count >= coupon.perUserLimit) {
       throw new AppError("You have already used that coupon.", { status: 422, code: "COUPON_USED" });
     }
   }
@@ -159,10 +164,9 @@ export async function quoteCart(input: QuoteInput): Promise<Quote> {
     throw conflict("Some items in your cart are no longer available in the requested quantity.");
   }
 
-  const method = await db.shippingMethod.findUnique({
-    where: { id: shippingMethodId },
-    include: { zone: true },
-  });
+  const method = await db.orm.public.ShippingMethod.where({ id: shippingMethodId })
+    .include("zone")
+    .first();
   if (!method || !method.isActive) throw notFound("That delivery method is unavailable.");
   if (!zoneCoversRegion(method.zone, region)) {
     throw new AppError("That delivery method does not serve your region.", {
@@ -181,27 +185,26 @@ export async function quoteCart(input: QuoteInput): Promise<Quote> {
     couponPublic = resolved.public;
   }
 
-  const settings = await db.storeSettings.findUnique({ where: { id: "default" } });
+  const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
   const threshold = settings?.freeShippingThreshold ?? null;
-  const domestic = !method.isPickup && method.price.lessThanOrEqualTo(150);
+  const domestic = !method.isPickup && decimal(method.price).lessThanOrEqualTo(150);
   const freeShippingApplied = Boolean(
     domestic && threshold && subtotal.minus(discount).greaterThanOrEqualTo(threshold),
   );
   const shipping = method.isPickup ? roundMoney(0) : freeShippingApplied ? roundMoney(0) : roundMoney(method.price);
   const freeShippingRemaining =
     domestic && threshold && !freeShippingApplied
-      ? roundMoney(Prisma.Decimal.max(threshold.minus(subtotal.minus(discount)), 0)).toString()
+      ? roundMoney(Decimal.max(decimal(threshold).minus(subtotal.minus(discount)), 0)).toString()
       : null;
 
-  const taxConfig = await db.taxConfiguration.findFirst({
-    where: {
-      isActive: true,
-      country: "Ghana",
-      OR: [{ region }, { region: null }],
-    },
-    orderBy: { region: "desc" },
-  });
-  const taxRate = taxConfig?.rate ?? new Prisma.Decimal(0);
+  const taxConfig = await db.orm.public.TaxConfiguration.where({
+    isActive: true,
+    country: "Ghana",
+  })
+    .where((t) => or(t.region.eq(region), t.region.isNull()))
+    .orderBy((t) => t.region.desc())
+    .first();
+  const taxRate = taxConfig?.rate ? decimal(taxConfig.rate) : new Decimal(0);
   const taxable = subtotal.minus(discount).plus(shipping);
   const tax = taxConfig ? calculateTax(taxable, taxRate, taxConfig.isInclusive) : roundMoney(0);
   const total = roundMoney(taxable.plus(tax));

@@ -36,14 +36,12 @@ function cookieOptions(expires: Date) {
 export async function createSession(userId: string, meta?: { ip?: string; userAgent?: string }) {
   const raw = randomToken(32);
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-  await db.session.create({
-    data: {
-      userId,
-      tokenHash: hashToken(raw),
-      expiresAt,
-      ip: meta?.ip,
-      userAgent: meta?.userAgent?.slice(0, 400),
-    },
+  await db.orm.public.Session.create({
+    userId,
+    tokenHash: hashToken(raw),
+    expiresAt,
+    ip: meta?.ip,
+    userAgent: meta?.userAgent?.slice(0, 400),
   });
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, raw, cookieOptions(expiresAt));
@@ -54,17 +52,16 @@ export async function destroyCurrentSession() {
   const cookieStore = await cookies();
   const raw = cookieStore.get(SESSION_COOKIE)?.value;
   if (raw) {
-    await db.session
-      .updateMany({ where: { tokenHash: hashToken(raw) }, data: { revokedAt: new Date() } })
+    await db.orm.public.Session.where({ tokenHash: hashToken(raw) })
+      .updateAndCount({ revokedAt: new Date() })
       .catch(() => undefined);
   }
   cookieStore.set(SESSION_COOKIE, "", { ...cookieOptions(new Date(0)), maxAge: 0 });
 }
 
 export async function revokeAllSessions(userId: string) {
-  await db.session.updateMany({
-    where: { userId, revokedAt: null },
-    data: { revokedAt: new Date() },
+  await db.orm.public.Session.where({ userId, revokedAt: null }).updateAndCount({
+    revokedAt: new Date(),
   });
 }
 
@@ -73,36 +70,34 @@ async function loadUserFromCookie(): Promise<SessionUser | null> {
   const raw = cookieStore.get(SESSION_COOKIE)?.value;
   if (!raw) return null;
 
-  const session = await db.session.findUnique({
-    where: { tokenHash: hashToken(raw) },
-    include: {
-      user: {
-        include: {
-          role: { include: { permissions: { include: { permission: true } } } },
-        },
-      },
-    },
-  });
+  const session = await db.orm.public.Session.where({ tokenHash: hashToken(raw) })
+    .include("user", (u) =>
+      u.include("role", (r) => r.include("permissions", (p) => p.include("permission"))),
+    )
+    .first();
 
   if (!session || session.revokedAt || session.expiresAt.getTime() < Date.now()) return null;
-  if (session.user.deletedAt || session.user.status === "DELETED" || session.user.status === "SUSPENDED") {
+  const user = session.user;
+  if (!user || user.deletedAt || user.status === "DELETED" || user.status === "SUSPENDED") {
     return null;
   }
+  const role = user.role;
+  if (!role) return null;
 
   const permissions = new Set(
-    session.user.role.permissions.map((entry) => entry.permission.key),
+    role.permissions.map((entry) => entry.permission?.key).filter((key): key is string => Boolean(key)),
   );
 
   return {
-    id: session.user.id,
-    email: session.user.email,
-    name: session.user.name,
-    phone: session.user.phone,
-    status: session.user.status,
-    emailVerifiedAt: session.user.emailVerifiedAt,
-    role: session.user.role.name,
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    phone: user.phone,
+    status: user.status,
+    emailVerifiedAt: user.emailVerifiedAt,
+    role: role.name,
     permissions,
-    isStaff: isStaffRole(session.user.role.name),
+    isStaff: isStaffRole(role.name),
   };
 }
 

@@ -30,55 +30,58 @@ export default async function AdminReportsPage({
   const now = new Date();
   const from = startOfDay(new Date(now.getTime() - (days - 1) * 24 * 60 * 60 * 1000));
 
-  const [paid, paidInRange, ordersByStatus, topProducts, newCustomers, repeatCustomers, topCategories, refundTotals] =
+  const [paid, paidInRange, ordersByStatus, topProductsRaw, newCustomersAggregate, repeatCustomers, topCategoriesRaw, refundTotals] =
     await Promise.all([
-      db.order.aggregate({
-        where: { paymentStatus: "SUCCEEDED" },
-        _sum: { grandTotal: true, discountTotal: true, shippingTotal: true },
-        _count: { _all: true },
-      }),
-      db.order.findMany({
-        where: { paymentStatus: "SUCCEEDED", paidAt: { gte: from } },
-        select: { grandTotal: true, paidAt: true, userId: true, shippingTotal: true },
-      }),
-      db.order.groupBy({ by: ["status"], _count: { _all: true } }),
-      db.orderItem.groupBy({
-        by: ["productName"],
-        where: { order: { paymentStatus: "SUCCEEDED", paidAt: { gte: from } } },
-        _sum: { quantity: true, lineTotal: true },
-        orderBy: { _sum: { lineTotal: "desc" } },
-        take: 8,
-      }),
-      db.user.count({ where: { role: { name: "CUSTOMER" }, createdAt: { gte: from } } }),
-      db.order.groupBy({
-        by: ["userId"],
-        where: { paymentStatus: "SUCCEEDED", paidAt: { gte: from } },
-        _count: { _all: true },
-        having: { userId: { _count: { gt: 1 } } },
-      }),
-      db.orderItem.groupBy({
-        by: ["productId"],
-        where: { order: { paymentStatus: "SUCCEEDED", paidAt: { gte: from } }, productId: { not: null } },
-        _sum: { lineTotal: true },
-        orderBy: { _sum: { lineTotal: "desc" } },
-        take: 6,
-      }),
-      db.refund.aggregate({
-        where: { status: "COMPLETED", createdAt: { gte: from } },
-        _sum: { amount: true },
-        _count: { _all: true },
-      }),
+      db.orm.public.Order.where({ paymentStatus: "SUCCEEDED" }).aggregate((a) => ({
+        sumGrand: a.sum("grandTotal"),
+        sumDiscount: a.sum("discountTotal"),
+        sumShipping: a.sum("shippingTotal"),
+        count: a.count(),
+      })),
+      db.orm.public.Order.where({ paymentStatus: "SUCCEEDED" })
+        .where((o) => o.paidAt.gte(from))
+        .select("grandTotal", "paidAt", "userId", "shippingTotal")
+        .all(),
+      db.orm.public.Order.groupBy("status").aggregate((a) => ({ count: a.count() })),
+      db.orm.public.OrderItem.where((oi) => oi.order.some((o) => o.paymentStatus.eq("SUCCEEDED")))
+        .where((oi) => oi.order.some((o) => o.paidAt.gte(from)))
+        .groupBy("productName")
+        .aggregate((a) => ({ quantity: a.sum("quantity"), lineTotal: a.sum("lineTotal") })),
+      db.orm.public.User.where((u) => u.createdAt.gte(from))
+        .where((u) => u.role.some((r) => r.name.eq("CUSTOMER")))
+        .aggregate((a) => ({ count: a.count() })),
+      db.orm.public.Order.where({ paymentStatus: "SUCCEEDED" })
+        .where((o) => o.paidAt.gte(from))
+        .groupBy("userId")
+        .having((h) => h.count().gt(1))
+        .aggregate((a) => ({ count: a.count() })),
+      db.orm.public.OrderItem.where((oi) => oi.order.some((o) => o.paymentStatus.eq("SUCCEEDED")))
+        .where((oi) => oi.order.some((o) => o.paidAt.gte(from)))
+        .where((oi) => oi.productId.isNotNull())
+        .groupBy("productId")
+        .aggregate((a) => ({ lineTotal: a.sum("lineTotal") })),
+      db.orm.public.Refund.where({ status: "COMPLETED" })
+        .where((r) => r.createdAt.gte(from))
+        .aggregate((a) => ({ sum: a.sum("amount"), count: a.count() })),
     ]);
+
+  const topProducts = [...topProductsRaw]
+    .sort((a, b) => Number(b.lineTotal ?? 0) - Number(a.lineTotal ?? 0))
+    .slice(0, 8);
+  const topCategories = [...topCategoriesRaw]
+    .sort((a, b) => Number(b.lineTotal ?? 0) - Number(a.lineTotal ?? 0))
+    .slice(0, 6);
 
   const rangeRevenue = paidInRange.reduce((sum, order) => sum + Number(order.grandTotal), 0);
   const rangeOrders = paidInRange.length;
   const rangeAov = rangeOrders > 0 ? rangeRevenue / rangeOrders : 0;
   const uniqueCustomers = new Set(paidInRange.map((order) => order.userId)).size;
   const repeatRate = uniqueCustomers > 0 ? Math.round((repeatCustomers.length / uniqueCustomers) * 100) : 0;
-  const totalRevenue = Number(paid._sum.grandTotal ?? 0);
-  const allOrders = paid._count._all;
+  const totalRevenue = Number(paid.sumGrand ?? 0);
+  const allOrders = paid.count;
+  const newCustomers = newCustomersAggregate.count;
 
-  const statusTotal = ordersByStatus.reduce((sum, row) => sum + row._count._all, 0);
+  const statusTotal = ordersByStatus.reduce((sum, row) => sum + row.count, 0);
 
   return (
     <div>
@@ -110,9 +113,9 @@ export default async function AdminReportsPage({
 
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="All-time revenue" value={formatMoney(totalRevenue)} hint={`${allOrders} paid orders`} />
-        <Stat label="Discounts given" value={formatMoney(Number(paid._sum.discountTotal ?? 0))} hint="All time, paid orders" />
-        <Stat label="Refunded in range" value={formatMoney(Number(refundTotals._sum.amount ?? 0))} hint={`${refundTotals._count._all} completed refunds`} />
-        <Stat label="Shipping collected" value={formatMoney(Number(paid._sum.shippingTotal ?? 0))} hint="All time, paid orders" tone="gold" />
+        <Stat label="Discounts given" value={formatMoney(Number(paid.sumDiscount ?? 0))} hint="All time, paid orders" />
+        <Stat label="Refunded in range" value={formatMoney(Number(refundTotals.sum ?? 0))} hint={`${refundTotals.count} completed refunds`} />
+        <Stat label="Shipping collected" value={formatMoney(Number(paid.sumShipping ?? 0))} hint="All time, paid orders" tone="gold" />
       </div>
 
       <p className="mt-3 text-[11px] text-stone">Range: {formatDate(from)} to {formatDate(now)}.</p>
@@ -130,9 +133,9 @@ export default async function AdminReportsPage({
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest/8 text-[11px] font-bold text-forest">{index + 1}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-medium text-ink">{product.productName}</p>
-                    <p className="text-[11px] text-stone">{product._sum.quantity ?? 0} units</p>
+                    <p className="text-[11px] text-stone">{product.quantity ?? 0} units</p>
                   </div>
-                  <span className="text-[12px] font-semibold text-forest">{formatMoney(Number(product._sum.lineTotal ?? 0))}</span>
+                  <span className="text-[12px] font-semibold text-forest">{formatMoney(Number(product.lineTotal ?? 0))}</span>
                 </li>
               ))
             )}
@@ -144,14 +147,14 @@ export default async function AdminReportsPage({
           <p className="mt-0.5 text-[11px] text-stone">All orders, regardless of payment.</p>
           <ul className="mt-4 space-y-2">
             {ordersByStatus
-              .sort((a, b) => b._count._all - a._count._all)
+              .sort((a, b) => b.count - a.count)
               .map((row) => {
-                const share = statusTotal > 0 ? Math.round((row._count._all / statusTotal) * 100) : 0;
+                const share = statusTotal > 0 ? Math.round((row.count / statusTotal) * 100) : 0;
                 return (
                   <li key={row.status}>
                     <div className="flex items-center justify-between text-[12px]">
                       <span className="text-ink">{ORDER_STATUS_LABELS[row.status] ?? row.status}</span>
-                      <span className="text-stone">{row._count._all} · {share}%</span>
+                      <span className="text-stone">{row.count} · {share}%</span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-cream">
                       <div className="h-full rounded-full bg-forest/70" style={{ width: `${Math.max(2, share)}%` }} />

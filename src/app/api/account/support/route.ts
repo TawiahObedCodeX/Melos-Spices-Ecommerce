@@ -21,9 +21,9 @@ export async function POST(request: Request) {
     const input = await readJson(request, schema);
 
     if (input.conversationId) {
-      const conversation = await db.supportConversation.findUnique({
-        where: { id: input.conversationId },
-      });
+      const conversation = await db.orm.public.SupportConversation.where({
+        id: input.conversationId,
+      }).first();
       if (!conversation || conversation.userId !== user.id) throw notFound("Conversation not found.");
       if (conversation.status === "CLOSED") {
         return NextResponse.json(
@@ -31,20 +31,18 @@ export async function POST(request: Request) {
           { status: 409 },
         );
       }
-      await db.$transaction([
-        db.supportMessage.create({
-          data: {
-            conversationId: conversation.id,
-            senderId: user.id,
-            author: "CUSTOMER",
-            body: input.message,
-          },
-        }),
-        db.supportConversation.update({
-          where: { id: conversation.id },
-          data: { lastMessageAt: new Date(), status: "OPEN" },
-        }),
-      ]);
+      await db.transaction(async (tx) => {
+        await tx.orm.public.SupportMessage.create({
+          conversationId: conversation.id,
+          senderId: user.id,
+          author: "CUSTOMER",
+          body: input.message,
+        });
+        await tx.orm.public.SupportConversation.where({ id: conversation.id }).update({
+          lastMessageAt: new Date(),
+          status: "OPEN",
+        });
+      });
       return NextResponse.json({ ok: true, conversationId: conversation.id, message: "Message sent to our support team." });
     }
 
@@ -54,21 +52,17 @@ export async function POST(request: Request) {
 
     let orderId: string | null = null;
     if (input.orderId) {
-      const order = await db.order.findUnique({ where: { id: input.orderId }, select: { id: true, userId: true } });
+      const order = await db.orm.public.Order.where({ id: input.orderId }).select("id", "userId").first();
       if (order && order.userId === user.id) orderId = order.id;
     }
 
-    const conversation = await db.supportConversation.create({
-      data: {
-        userId: user.id,
-        customerEmail: user.email,
-        subject: input.subject,
-        orderId,
-        lastMessageAt: new Date(),
-        messages: {
-          create: { senderId: user.id, author: "CUSTOMER", body: input.message },
-        },
-      },
+    const conversation = await db.orm.public.SupportConversation.create({
+      userId: user.id,
+      customerEmail: user.email,
+      subject: input.subject,
+      orderId,
+      lastMessageAt: new Date(),
+      messages: (r) => r.create({ senderId: user.id, author: "CUSTOMER", body: input.message }),
     });
 
     return NextResponse.json({

@@ -1,5 +1,4 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError, conflict, forbidden, notFound } from "@/lib/errors";
 import { roundMoney } from "@/lib/money";
@@ -31,6 +30,8 @@ const TRANSITIONS: Record<string, string[]> = {
 
 const CUSTOMER_CANCELLABLE = new Set(["PENDING_PAYMENT", "PAID", "CONFIRMED", "PROCESSING"]);
 
+type Mutator = { create: (row: unknown) => unknown };
+
 export function canTransition(from: string, to: string): boolean {
   return (TRANSITIONS[from] ?? []).includes(to);
 }
@@ -52,7 +53,7 @@ export async function generateOrderNumber(): Promise<string> {
   const date = new Date().toISOString().slice(2, 10).replace(/-/g, "");
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const candidate = `MLS-${date}-${randomSuffix()}`;
-    const exists = await db.order.findUnique({ where: { orderNumber: candidate }, select: { id: true } });
+    const exists = await db.orm.public.Order.where({ orderNumber: candidate }).select("id").first();
     if (!exists) return candidate;
   }
   return `MLS-${date}-${randomSuffix(8)}`;
@@ -60,10 +61,6 @@ export async function generateOrderNumber(): Promise<string> {
 
 function paymentReference(orderNumber: string) {
   return `melos_${orderNumber.toLowerCase().replace(/[^a-z0-9]/g, "_")}_${randomSuffix(6).toLowerCase()}`;
-}
-
-function dec(value: Prisma.Decimal | string | number) {
-  return new Prisma.Decimal(value);
 }
 
 export interface CreateOrderResult {
@@ -85,10 +82,9 @@ export async function createOrder(params: {
   if (cart.length === 0) throw conflict("Your cart is empty.");
   if (quote.items.length !== cart.length) throw conflict("Your cart changed. Please review it again.");
 
-  const shipping = await db.shippingMethod.findUnique({
-    where: { id: input.shippingMethodId },
-    select: { id: true, isPickup: true },
-  });
+  const shipping = await db.orm.public.ShippingMethod.where({ id: input.shippingMethodId })
+    .select("id", "isPickup")
+    .first();
   if (!shipping) throw notFound("That delivery method is unavailable.");
 
   const orderNumber = await generateOrderNumber();
@@ -97,7 +93,7 @@ export async function createOrder(params: {
   const isCod = provider === "CASH_ON_DELIVERY";
 
   if (isCod) {
-    const settings = await db.storeSettings.findUnique({ where: { id: "default" } });
+    const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
     if (!settings?.codEnabled) {
       throw new AppError("Cash on delivery is not available right now.", {
         status: 422,
@@ -111,140 +107,147 @@ export async function createOrder(params: {
     );
   }
 
-  const subtotal = dec(quote.subtotal);
-  const discount = dec(quote.discount);
-  const shippingTotal = dec(quote.shipping);
-  const taxTotal = dec(quote.tax);
-  const grandTotal = dec(quote.total);
+  const subtotal = quote.subtotal;
+  const discount = quote.discount;
+  const shippingTotal = quote.shipping;
+  const taxTotal = quote.tax;
+  const grandTotal = quote.total;
 
-  const result = await db.$transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     // Reserve stock with a conditional update so concurrent checkouts cannot oversell.
     for (const item of quote.items) {
-      const updated = await tx.$executeRaw`
-        UPDATE "Inventory"
-        SET "reserved" = "reserved" + ${item.quantity}
-        WHERE "variantId" = ${item.variantId}
-          AND ("quantity" - "reserved") >= ${item.quantity}
-      `;
-      if (updated === 0) {
+      const updated = await tx.execute(
+        tx.raw.sql`
+          UPDATE "Inventory"
+          SET "reserved" = "reserved" + ${item.quantity}
+          WHERE "variantId" = ${item.variantId}
+            AND ("quantity" - "reserved") >= ${item.quantity}
+        `
+          .affectedCount()
+          .build(),
+      );
+      if (updated.affectedRows === 0) {
         throw conflict(`${item.name} (${item.variantName}) just sold out. Please adjust your cart.`);
       }
-      const inventory = await tx.inventory.findUnique({ where: { variantId: item.variantId } });
+      const inventory = await tx.orm.public.Inventory.where({ variantId: item.variantId }).first();
       if (inventory) {
-        await tx.inventoryTransaction.create({
-          data: {
-            inventoryId: inventory.id,
-            type: "RESERVATION",
-            quantity: item.quantity,
-            note: `Reserved for order ${orderNumber}`,
-          },
+        await tx.orm.public.InventoryTransaction.create({
+          inventoryId: inventory.id,
+          type: "RESERVATION",
+          quantity: item.quantity,
+          note: `Reserved for order ${orderNumber}`,
         });
       }
     }
 
     if (quote.coupon) {
-      const updated = await tx.$executeRaw`
-        UPDATE "Coupon"
-        SET "usedCount" = "usedCount" + 1
-        WHERE "id" = ${quote.coupon.id}
-          AND ("usageLimit" IS NULL OR "usedCount" < "usageLimit")
-      `;
-      if (updated === 0) throw conflict("That coupon has just reached its usage limit.");
+      const updated = await tx.execute(
+        tx.raw.sql`
+          UPDATE "Coupon"
+          SET "usedCount" = "usedCount" + 1
+          WHERE "id" = ${quote.coupon.id}
+            AND ("usageLimit" IS NULL OR "usedCount" < "usageLimit")
+        `
+          .affectedCount()
+          .build(),
+      );
+      if (updated.affectedRows === 0) throw conflict("That coupon has just reached its usage limit.");
     }
 
-    const order = await tx.order.create({
-      data: {
-        orderNumber,
-        userId: user.id,
-        status: isCod ? "CONFIRMED" : "PENDING_PAYMENT",
-        paymentStatus: "PENDING",
-        subtotal,
-        discountTotal: discount,
-        shippingTotal,
-        taxTotal,
-        grandTotal,
-        currency: "GHS",
-        couponId: quote.coupon?.id ?? null,
-        couponCode: quote.coupon?.code ?? null,
-        shippingMethodId: shipping.id,
-        customerEmail: input.email,
-        customerName: input.fullName,
-        customerPhone: input.phone,
-        notes: input.notes || null,
-        items: {
-          create: quote.items.map((item) => ({
+    const order = await tx.orm.public.Order.create({
+      orderNumber,
+      userId: user.id,
+      status: isCod ? "CONFIRMED" : "PENDING_PAYMENT",
+      paymentStatus: "PENDING",
+      subtotal,
+      discountTotal: discount,
+      shippingTotal,
+      taxTotal,
+      grandTotal,
+      currency: "GHS",
+      couponId: quote.coupon?.id ?? null,
+      couponCode: quote.coupon?.code ?? null,
+      shippingMethodId: shipping.id,
+      customerEmail: input.email,
+      customerName: input.fullName,
+      customerPhone: input.phone,
+      notes: input.notes || null,
+      items: (r) =>
+        r.create(
+          quote.items.map((item) => ({
             productId: item.productId,
             variantId: item.variantId,
             productName: item.name,
             variantName: item.variantName,
             sku: `${item.slug}-${item.variantId.slice(-6)}`,
-            unitPrice: dec(item.unitPrice),
+            unitPrice: item.unitPrice,
             quantity: item.quantity,
-            lineTotal: dec(item.lineTotal),
+            lineTotal: item.lineTotal,
             imageUrl: item.imageUrl,
           })),
-        },
-        deliveryAddress: {
-          create: {
+        ),
+      deliveryAddress: (r) =>
+        r.create({
+          fullName: input.fullName,
+          phone: input.phone,
+          line1: input.line1,
+          line2: input.line2 || null,
+          city: input.city,
+          region: input.region,
+          country: "Ghana",
+          digitalAddress: input.digitalAddress || null,
+          landmark: input.landmark || null,
+          deliveryInstructions: input.deliveryInstructions || null,
+        }),
+      statusHistory: (r) =>
+        r.create({
+          toStatus: isCod ? "CONFIRMED" : "PENDING_PAYMENT",
+          note: isCod ? "Order placed with cash on delivery" : "Order created, awaiting payment",
+        }),
+      payments: (r) =>
+        r.create({
+          provider,
+          status: "PENDING",
+          reference,
+          amount: grandTotal,
+          currency: "GHS",
+          channel: isCod ? "cash" : null,
+        }),
+    });
+
+    if (quote.coupon) {
+      await tx.orm.public.CouponUsage.create({
+        couponId: quote.coupon.id,
+        userId: user.id,
+        orderId: order.id,
+      });
+    }
+
+    if (input.saveAddress) {
+      const existing = await tx.orm.public.Address.where({
+        userId: user.id,
+        line1: input.line1,
+        city: input.city,
+        deletedAt: null,
+      }).first();
+      if (!existing) {
+        const count = await tx.orm.public.Address.where({ userId: user.id, deletedAt: null }).aggregate(
+          (a) => ({ count: a.count() }),
+        );
+        if (count.count < 10) {
+          await tx.orm.public.Address.create({
+            userId: user.id,
+            label: "Checkout address",
             fullName: input.fullName,
             phone: input.phone,
             line1: input.line1,
             line2: input.line2 || null,
             city: input.city,
             region: input.region,
-            country: "Ghana",
             digitalAddress: input.digitalAddress || null,
             landmark: input.landmark || null,
             deliveryInstructions: input.deliveryInstructions || null,
-          },
-        },
-        statusHistory: {
-          create: {
-            toStatus: isCod ? "CONFIRMED" : "PENDING_PAYMENT",
-            note: isCod ? "Order placed with cash on delivery" : "Order created, awaiting payment",
-          },
-        },
-        payments: {
-          create: {
-            provider,
-            status: "PENDING",
-            reference,
-            amount: grandTotal,
-            currency: "GHS",
-            channel: isCod ? "cash" : null,
-          },
-        },
-      },
-    });
-
-    if (quote.coupon) {
-      await tx.couponUsage.create({
-        data: { couponId: quote.coupon.id, userId: user.id, orderId: order.id },
-      });
-    }
-
-    if (input.saveAddress) {
-      const existing = await tx.address.findFirst({
-        where: { userId: user.id, line1: input.line1, city: input.city, deletedAt: null },
-      });
-      if (!existing) {
-        const count = await tx.address.count({ where: { userId: user.id, deletedAt: null } });
-        if (count < 10) {
-          await tx.address.create({
-            data: {
-              userId: user.id,
-              label: "Checkout address",
-              fullName: input.fullName,
-              phone: input.phone,
-              line1: input.line1,
-              line2: input.line2 || null,
-              city: input.city,
-              region: input.region,
-              digitalAddress: input.digitalAddress || null,
-              landmark: input.landmark || null,
-              deliveryInstructions: input.deliveryInstructions || null,
-              isDefault: count === 0,
-            },
+            isDefault: count.count === 0,
           });
         }
       }
@@ -258,7 +261,7 @@ export async function createOrder(params: {
     action: "order.created",
     entityType: "Order",
     entityId: result.id,
-    metadata: { orderNumber, total: grandTotal.toString(), provider },
+    metadata: { orderNumber, total: grandTotal, provider },
   });
 
   if (isCod) {
@@ -278,91 +281,87 @@ export async function createOrder(params: {
     orderNumber,
     paymentReference: reference,
     paymentProvider: provider,
-    total: grandTotal.toString(),
+    total: grandTotal,
     status: result.status,
   };
 }
 
 /** Release reserved stock exactly once. Safe to call for unpaid cancelled/failed orders. */
 export async function releaseOrderReservation(orderId: string, note: string): Promise<void> {
-  await db.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({
-      where: { id: orderId },
-      include: { items: true },
-    });
+  await db.transaction(async (tx) => {
+    const order = await tx.orm.public.Order.where({ id: orderId }).include("items").first();
     if (!order || order.reservationReleased) return;
 
-    const claimed = await tx.order.updateMany({
-      where: { id: orderId, reservationReleased: false },
-      data: { reservationReleased: true },
+    const claimed = await tx.orm.public.Order.where({ id: orderId, reservationReleased: false }).updateAndCount({
+      reservationReleased: true,
     });
-    if (claimed.count === 0) return;
+    if (claimed === 0) return;
 
     for (const item of order.items) {
       if (!item.variantId) continue;
-      await tx.$executeRaw`
-        UPDATE "Inventory"
-        SET "reserved" = GREATEST("reserved" - ${item.quantity}, 0)
-        WHERE "variantId" = ${item.variantId}
-      `;
-      const inventory = await tx.inventory.findUnique({ where: { variantId: item.variantId } });
+      await tx.execute(
+        tx.raw.sql`
+          UPDATE "Inventory"
+          SET "reserved" = GREATEST("reserved" - ${item.quantity}, 0)
+          WHERE "variantId" = ${item.variantId}
+        `.affectedCount().build(),
+      );
+      const inventory = await tx.orm.public.Inventory.where({ variantId: item.variantId }).first();
       if (inventory) {
-        await tx.inventoryTransaction.create({
-          data: {
-            inventoryId: inventory.id,
-            type: "RESERVATION_RELEASE",
-            quantity: -item.quantity,
-            note,
-            orderId,
-          },
+        await tx.orm.public.InventoryTransaction.create({
+          inventoryId: inventory.id,
+          type: "RESERVATION_RELEASE",
+          quantity: -item.quantity,
+          note,
+          orderId,
         });
       }
     }
 
     if (order.couponId) {
-      await tx.couponUsage.deleteMany({ where: { orderId } });
-      await tx.coupon.updateMany({
-        where: { id: order.couponId, usedCount: { gt: 0 } },
-        data: { usedCount: { decrement: 1 } },
-      });
+      await tx.orm.public.CouponUsage.where({ orderId }).deleteAndCount();
+      await tx.orm.public.Coupon.where({ id: order.couponId })
+        .where((c) => c.usedCount.gt(0))
+        .updateAll((c, { fns }) => ({
+          usedCount: fns.raw`${c.usedCount} - ${1}`.returns("pg/int4@1"),
+        }));
     }
   });
 }
 
 async function deductInventoryForOrder(orderId: string, orderNumber: string) {
-  await db.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  await db.transaction(async (tx) => {
+    const order = await tx.orm.public.Order.where({ id: orderId }).include("items").first();
     if (!order) return;
 
     for (const item of order.items) {
       if (!item.variantId) continue;
-      await tx.$executeRaw`
-        UPDATE "Inventory"
-        SET "quantity" = GREATEST("quantity" - ${item.quantity}, 0),
-            "reserved" = GREATEST("reserved" - ${item.quantity}, 0)
-        WHERE "variantId" = ${item.variantId}
-      `;
-      const inventory = await tx.inventory.findUnique({ where: { variantId: item.variantId } });
+      await tx.execute(
+        tx.raw.sql`
+          UPDATE "Inventory"
+          SET "quantity" = GREATEST("quantity" - ${item.quantity}, 0),
+              "reserved" = GREATEST("reserved" - ${item.quantity}, 0)
+          WHERE "variantId" = ${item.variantId}
+        `.affectedCount().build(),
+      );
+      const inventory = await tx.orm.public.Inventory.where({ variantId: item.variantId }).first();
       if (inventory) {
-        await tx.inventoryTransaction.create({
-          data: {
-            inventoryId: inventory.id,
-            type: "DEDUCTION",
-            quantity: -item.quantity,
-            note: `Fulfilled order ${orderNumber}`,
-            orderId,
-          },
+        await tx.orm.public.InventoryTransaction.create({
+          inventoryId: inventory.id,
+          type: "DEDUCTION",
+          quantity: -item.quantity,
+          note: `Fulfilled order ${orderNumber}`,
+          orderId,
         });
       }
       if (item.productId) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: { soldCount: { increment: item.quantity } },
-        });
+        await tx.orm.public.Product.where({ id: item.productId }).updateAll((p, { fns }) => ({
+          soldCount: fns.raw`${p.soldCount} + ${item.quantity}`.returns("pg/int4@1"),
+        }));
       }
     }
 
-    await tx.order.update({ where: { id: orderId }, data: { reservationReleased: true } });
+    await tx.orm.public.Order.where({ id: orderId }).update({ reservationReleased: true });
   });
 }
 
@@ -380,58 +379,49 @@ export interface PaymentVerification {
  * provider confirms the exact amount and currency.
  */
 export async function settlePayment(reference: string, verification: PaymentVerification) {
-  const payment = await db.payment.findUnique({
-    where: { reference },
-    include: {
-      order: {
-        include: {
-          items: true,
-          user: { select: { id: true, email: true, name: true } },
-        },
-      },
-    },
-  });
+  const payment = await db.orm.public.Payment.where({ reference })
+    .include("order", (o) =>
+      o.include("items").include("user", (u) => u.select("id", "email", "name")),
+    )
+    .first();
   if (!payment) throw notFound("Payment reference not found.");
+  const order = payment.order;
+  if (!order) throw notFound("Order not found.");
+  const orderUser = order.user;
+  if (!orderUser) throw notFound("Order user not found.");
 
   if (payment.status === "SUCCEEDED") {
-    return { alreadyProcessed: true, orderId: payment.orderId, orderNumber: payment.order.orderNumber };
+    return { alreadyProcessed: true, orderId: payment.orderId, orderNumber: order.orderNumber };
   }
 
   if (verification.status === "pending") {
-    await db.payment.update({
-      where: { id: payment.id },
-      data: { status: "PROCESSING", rawPayload: (verification.raw as Prisma.InputJsonValue) ?? undefined },
+    await db.orm.public.Payment.where({ id: payment.id }).update({
+      status: "PROCESSING",
+      rawPayload: (verification.raw as never) ?? undefined,
     });
-    return { alreadyProcessed: false, orderId: payment.orderId, orderNumber: payment.order.orderNumber };
+    return { alreadyProcessed: false, orderId: payment.orderId, orderNumber: order.orderNumber };
   }
 
   if (verification.status === "failed") {
-    await db.$transaction([
-      db.payment.update({
-        where: { id: payment.id },
-        data: {
-          status: "FAILED",
-          failureReason: "Provider reported a failed transaction.",
-          rawPayload: (verification.raw as Prisma.InputJsonValue) ?? undefined,
-        },
-      }),
-      db.order.update({
-        where: { id: payment.orderId },
-        data: {
-          paymentStatus: "FAILED",
-          status: payment.order.status === "PENDING_PAYMENT" ? "FAILED" : payment.order.status,
-          statusHistory: {
-            create: {
-              fromStatus: payment.order.status,
-              toStatus: payment.order.status === "PENDING_PAYMENT" ? "FAILED" : payment.order.status,
-              note: "Payment failed at the provider.",
-            },
-          },
-        },
-      }),
-    ]);
+    await db.transaction(async (tx) => {
+      await tx.orm.public.Payment.where({ id: payment.id }).update({
+        status: "FAILED",
+        failureReason: "Provider reported a failed transaction.",
+        rawPayload: (verification.raw as never) ?? undefined,
+      });
+      await tx.orm.public.Order.where({ id: payment.orderId }).update({
+        paymentStatus: "FAILED",
+        status: order.status === "PENDING_PAYMENT" ? "FAILED" : order.status,
+        statusHistory: (r) =>
+          r.create({
+            fromStatus: order.status,
+            toStatus: order.status === "PENDING_PAYMENT" ? "FAILED" : order.status,
+            note: "Payment failed at the provider.",
+          }),
+      });
+    });
     await releaseOrderReservation(payment.orderId, "Payment failed — reservation released");
-    return { alreadyProcessed: false, orderId: payment.orderId, orderNumber: payment.order.orderNumber };
+    return { alreadyProcessed: false, orderId: payment.orderId, orderNumber: order.orderNumber };
   }
 
   const paidAmount = typeof verification.amount === "number" ? verification.amount : null;
@@ -443,13 +433,10 @@ export async function settlePayment(reference: string, verification: PaymentVeri
       received: paidAmount,
       orderId: payment.orderId,
     });
-    await db.payment.update({
-      where: { id: payment.id },
-      data: {
-        status: "FAILED",
-        failureReason: `Amount mismatch: expected ${expected}, received ${paidAmount}.`,
-        rawPayload: (verification.raw as Prisma.InputJsonValue) ?? undefined,
-      },
+    await db.orm.public.Payment.where({ id: payment.id }).update({
+      status: "FAILED",
+      failureReason: `Amount mismatch: expected ${expected}, received ${paidAmount}.`,
+      rawPayload: (verification.raw as never) ?? undefined,
     });
     throw new AppError("The payment amount did not match the order total.", {
       status: 422,
@@ -464,47 +451,41 @@ export async function settlePayment(reference: string, verification: PaymentVeri
   }
 
   const now = new Date();
-  await db.$transaction(async (tx) => {
-    const claimed = await tx.payment.updateMany({
-      where: { id: payment.id, status: { not: "SUCCEEDED" } },
-      data: {
+  await db.transaction(async (tx) => {
+    const claimed = await tx.orm.public.Payment.where({ id: payment.id })
+      .where((p) => p.status.neq("SUCCEEDED"))
+      .updateAndCount({
         status: "SUCCEEDED",
         paidAt: now,
         channel: verification.channel ?? payment.channel,
         providerTransactionId: verification.transactionId ?? payment.providerTransactionId,
-        rawPayload: (verification.raw as Prisma.InputJsonValue) ?? undefined,
+        rawPayload: (verification.raw as never) ?? undefined,
         failureReason: null,
-      },
-    });
-    if (claimed.count === 0) return;
+      });
+    if (claimed === 0) return;
 
-    const order = payment.order;
-    await tx.order.update({
-      where: { id: order.id },
-      data: {
-        status: "PAID",
-        paymentStatus: "SUCCEEDED",
-        paidAt: now,
-        statusHistory: {
-          create: {
-            fromStatus: order.status,
-            toStatus: "PAID",
-            note: "Payment verified with Paystack",
-          },
-        },
-      },
+    await tx.orm.public.Order.where({ id: order.id }).update({
+      status: "PAID",
+      paymentStatus: "SUCCEEDED",
+      paidAt: now,
+      statusHistory: (r) =>
+        r.create({
+          fromStatus: order.status,
+          toStatus: "PAID",
+          note: "Payment verified with Paystack",
+        }),
     });
-    await tx.cartItem.deleteMany({ where: { cart: { userId: order.userId } } });
+    await tx.orm.public.CartItem.where((ci) => ci.cart.some({ userId: order.userId })).deleteAndCount();
   });
 
-  await deductInventoryForOrder(payment.orderId, payment.order.orderNumber);
+  await deductInventoryForOrder(payment.orderId, order.orderNumber);
 
   await notifyOrderStatus({
     orderId: payment.orderId,
-    orderNumber: payment.order.orderNumber,
-    userId: payment.order.user.id,
-    email: payment.order.customerEmail,
-    name: payment.order.customerName,
+    orderNumber: order.orderNumber,
+    userId: orderUser.id,
+    email: order.customerEmail,
+    name: order.customerName,
     status: "PAID",
   }).catch(() => undefined);
 
@@ -512,10 +493,10 @@ export async function settlePayment(reference: string, verification: PaymentVeri
     action: "payment.succeeded",
     entityType: "Payment",
     entityId: payment.id,
-    metadata: { reference, orderNumber: payment.order.orderNumber, amount: expected },
+    metadata: { reference, orderNumber: order.orderNumber, amount: expected },
   });
 
-  return { alreadyProcessed: false, orderId: payment.orderId, orderNumber: payment.order.orderNumber };
+  return { alreadyProcessed: false, orderId: payment.orderId, orderNumber: order.orderNumber };
 }
 
 export async function transitionOrder(params: {
@@ -526,11 +507,12 @@ export async function transitionOrder(params: {
   cancellationReason?: string | null;
 }) {
   const { orderId, toStatus, actor, note, cancellationReason } = params;
-  const order = await db.order.findUnique({
-    where: { id: orderId },
-    include: { items: true, user: { select: { id: true } } },
-  });
+  const order = await db.orm.public.Order.where({ id: orderId })
+    .include("items")
+    .include("user", (u) => u.select("id"))
+    .first();
   if (!order) throw notFound("Order not found.");
+  if (!order.user) throw notFound("Order user not found.");
   if (order.status === toStatus) return order;
   if (!canTransition(order.status, toStatus)) {
     throw conflict(
@@ -545,16 +527,22 @@ export async function transitionOrder(params: {
   }
 
   const now = new Date();
-  const data: Prisma.OrderUpdateInput = {
-    status: toStatus as never,
-    statusHistory: {
-      create: {
+  const data: {
+    status: string;
+    statusHistory: (r: Mutator) => unknown;
+    deliveredAt?: Date;
+    paymentStatus?: string;
+    cancelledAt?: Date;
+    cancellationReason?: string | null;
+  } = {
+    status: toStatus,
+    statusHistory: (r) =>
+      r.create({
         fromStatus: order.status,
-        toStatus: toStatus as never,
+        toStatus,
         note: note || null,
         changedById: actor.id,
-      },
-    },
+      }),
   };
   if (toStatus === "DELIVERED") {
     data.deliveredAt = now;
@@ -562,48 +550,44 @@ export async function transitionOrder(params: {
   }
   if (toStatus === "CANCELLED") {
     data.cancelledAt = now;
-    data.cancellationReason = cancellationReason;
+    data.cancellationReason = cancellationReason ?? null;
     data.paymentStatus =
       order.paymentStatus === "SUCCEEDED" ? "REFUNDED" : order.paymentStatus === "PENDING" ? "ABANDONED" : order.paymentStatus;
   }
 
-  await db.$transaction(async (tx) => {
-    await tx.order.update({ where: { id: orderId }, data });
+  await db.transaction(async (tx) => {
+    await tx.orm.public.Order.where({ id: orderId }).update(data as never);
     if (toStatus === "SHIPPED" || toStatus === "OUT_FOR_DELIVERY" || toStatus === "DELIVERED") {
-      await tx.shipment.upsert({
-        where: { orderId },
-        update: {
-          status:
-            toStatus === "DELIVERED"
-              ? "DELIVERED"
-              : toStatus === "OUT_FOR_DELIVERY"
-                ? "OUT_FOR_DELIVERY"
-                : "IN_TRANSIT",
+      const shipmentStatus =
+        toStatus === "DELIVERED"
+          ? "DELIVERED"
+          : toStatus === "OUT_FOR_DELIVERY"
+            ? "OUT_FOR_DELIVERY"
+            : "IN_TRANSIT";
+      const existingShipment = await tx.orm.public.Shipment.where({ orderId }).first();
+      if (existingShipment) {
+        await tx.orm.public.Shipment.where({ id: existingShipment.id }).update({
+          status: shipmentStatus,
           shippedAt: toStatus === "SHIPPED" ? now : undefined,
           deliveredAt: toStatus === "DELIVERED" ? now : undefined,
-        },
-        create: {
+        });
+      } else {
+        await tx.orm.public.Shipment.create({
           orderId,
-          status:
-            toStatus === "DELIVERED"
-              ? "DELIVERED"
-              : toStatus === "OUT_FOR_DELIVERY"
-                ? "OUT_FOR_DELIVERY"
-                : "IN_TRANSIT",
+          status: shipmentStatus,
           shippedAt: now,
           deliveredAt: toStatus === "DELIVERED" ? now : undefined,
           trackingNumber: `MLS-TRK-${randomSuffix(8)}`,
-        },
-      });
+        });
+      }
     }
   });
 
   if (toStatus === "CANCELLED" || toStatus === "FAILED") {
     await releaseOrderReservation(orderId, `Order ${toStatus.toLowerCase()}`);
-    await db.payment.updateMany({
-      where: { orderId, status: { in: ["PENDING", "PROCESSING"] } },
-      data: { status: "ABANDONED" },
-    });
+    await db.orm.public.Payment.where({ orderId })
+      .where((p) => p.status.in(["PENDING", "PROCESSING"]))
+      .updateAndCount({ status: "ABANDONED" });
   }
 
   await notifyOrderStatus({
@@ -632,38 +616,33 @@ export async function cancelOrderByCustomer(params: {
   user: SessionUser;
   reason: string;
 }) {
-  const order = await db.order.findUnique({ where: { id: params.orderId } });
+  const order = await db.orm.public.Order.where({ id: params.orderId }).first();
   if (!order) throw notFound("Order not found.");
   if (order.userId !== params.user.id) throw forbidden("This is not your order.");
   if (!customerCanCancel(order.status)) {
     throw conflict("This order can no longer be cancelled online. Please contact support.");
   }
 
-  await db.$transaction(async (tx) => {
-    await tx.order.update({
-      where: { id: order.id },
-      data: {
-        status: "CANCELLED",
-        cancelledAt: new Date(),
-        cancellationReason: params.reason,
-        statusHistory: {
-          create: {
-            fromStatus: order.status,
-            toStatus: "CANCELLED",
-            note: params.reason,
-            changedById: params.user.id,
-          },
-        },
-      },
+  await db.transaction(async (tx) => {
+    await tx.orm.public.Order.where({ id: order.id }).update({
+      status: "CANCELLED",
+      cancelledAt: new Date(),
+      cancellationReason: params.reason,
+      statusHistory: (r) =>
+        r.create({
+          fromStatus: order.status,
+          toStatus: "CANCELLED",
+          note: params.reason,
+          changedById: params.user.id,
+        }),
     });
   });
   await releaseOrderReservation(order.id, "Customer cancelled order");
-  await db.payment.updateMany({
-    where: { orderId: order.id, status: { in: ["PENDING", "PROCESSING"] } },
-    data: { status: "ABANDONED" },
-  });
+  await db.orm.public.Payment.where({ orderId: order.id })
+    .where((p) => p.status.in(["PENDING", "PROCESSING"]))
+    .updateAndCount({ status: "ABANDONED" });
   if (order.paymentStatus === "SUCCEEDED") {
-    await db.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUNDED" } });
+    await db.orm.public.Order.where({ id: order.id }).update({ paymentStatus: "REFUNDED" });
   }
   await notifyOrderStatus({
     orderId: order.id,
@@ -684,35 +663,29 @@ export async function cancelOrderByCustomer(params: {
 }
 
 export async function getOrderForUser(orderId: string, user: SessionUser) {
-  const order = await db.order.findUnique({
-    where: { id: orderId },
-    include: {
-      items: true,
-      deliveryAddress: true,
-      statusHistory: { orderBy: { createdAt: "asc" } },
-      payments: { orderBy: { createdAt: "desc" } },
-      shipment: true,
-      refunds: { orderBy: { createdAt: "desc" } },
-      shippingMethod: true,
-      coupon: true,
-    },
-  });
+  const order = await db.orm.public.Order.where({ id: orderId })
+    .include("items")
+    .include("deliveryAddress")
+    .include("statusHistory", (r) => r.orderBy((x) => x.createdAt.asc()))
+    .include("payments", (r) => r.orderBy((x) => x.createdAt.desc()))
+    .include("shipment")
+    .include("refunds", (r) => r.orderBy((x) => x.createdAt.desc()))
+    .include("shippingMethod")
+    .include("coupon")
+    .first();
   if (!order) throw notFound("Order not found.");
   if (order.userId !== user.id && !user.isStaff) throw forbidden("This is not your order.");
   return order;
 }
 
 export async function refreshOrderRating(productId: string) {
-  const aggregate = await db.productReview.aggregate({
-    where: { productId, status: "APPROVED", deletedAt: null },
-    _avg: { rating: true },
-    _count: { _all: true },
-  });
-  await db.product.update({
-    where: { id: productId },
-    data: {
-      ratingAverage: roundMoney(aggregate._avg.rating ?? 0),
-      ratingCount: aggregate._count._all,
-    },
+  const aggregate = await db.orm.public.ProductReview.where({
+    productId,
+    status: "APPROVED",
+    deletedAt: null,
+  }).aggregate((a) => ({ avg: a.avg("rating"), count: a.count() }));
+  await db.orm.public.Product.where({ id: productId }).update({
+    ratingAverage: roundMoney(aggregate.avg ?? 0).toString(),
+    ratingCount: aggregate.count,
   });
 }

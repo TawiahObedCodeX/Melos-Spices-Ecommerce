@@ -20,7 +20,7 @@ export default async function AdminSettingsPage({
 }) {
   await requireStaffPage(PERMISSIONS.SETTINGS_MANAGE);
   const query = await searchParams;
-  const settings = await db.storeSettings.findUnique({ where: { id: "default" } });
+  const settings = await db.orm.public.StoreSettings.whereUnique({ id: "default" }).first();
 
   const paystackConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY && process.env.PAYSTACK_PUBLIC_KEY);
   const openaiConfigured = Boolean(process.env.OPENAI_API_KEY);

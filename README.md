@@ -14,7 +14,7 @@ grounded AI assistant, and a permission-gated admin workspace.
 - **Next.js 15.5** (App Router, React 19, Server Components, Server Actions)
 - **TypeScript 5.9** strict
 - **Tailwind CSS 4.3** (CSS-first `@import "tailwindcss";` + `@theme`) with the Melo's design system (cream, forest, clay, gold, ink, stone)
-- **PostgreSQL + Prisma 6** — `Decimal(12,2)` money, transactions, migrations
+- **PostgreSQL + Prisma ORM 8** — `numeric` money, transactions, migrations
 - **Custom DB-backed authentication** — bcrypt, hashed session tokens, RBAC, audit logs
 - **Paystack** — server-side initialisation, verification and signed webhooks
 - **OpenAI tool calling** with a deterministic database-grounded fallback
@@ -43,7 +43,7 @@ At minimum set `DATABASE_URL` and a strong `AUTH_SECRET` (32+ characters). The c
 With Docker:
 
 ```bash
-docker compose up -d db
+docker compose up -d api
 ```
 
 This repository's local development used an isolated PostgreSQL 18 cluster on port **5433**
@@ -58,8 +58,8 @@ Update `DATABASE_URL` to match whichever database you use.
 ### 4. Migrate and seed
 
 ```bash
-npm run db:generate
-npm run db:migrate:deploy   # or npm run db:migrate for development
+npm run db:generate        # emit the Prisma 8 contract into src/prisma
+npm run db:migrate:deploy  # apply on-disk migrations (or db:migrate to plan + apply)
 npm run db:seed
 ```
 
@@ -85,7 +85,7 @@ Never use demo accounts in production. Rotate or remove them before launch.
 | Script | Description |
 |---|---|
 | `npm run dev` | Start the development server |
-| `npm run build` | Generate Prisma client and build for production |
+| `npm run build` | Emit the Prisma contract and build for production |
 | `npm run start` | Start the production server |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run lint` | ESLint 9 flat config |
@@ -93,8 +93,8 @@ Never use demo accounts in production. Rotate or remove them before launch.
 | `npm run test:watch` | Vitest watch mode |
 | `npm run test:e2e` | Playwright E2E suite (production build) |
 | `npm run verify` | Typecheck + lint + unit tests |
-| `npm run db:migrate` | Create/apply development migrations |
-| `npm run db:migrate:deploy` | Apply migrations in production |
+| `npm run db:migrate` | Plan and apply migrations from contract changes |
+| `npm run db:migrate:deploy` | Apply on-disk migrations in production |
 | `npm run db:seed` | Seed roles, products, shipping, demo orders |
 | `npm run db:studio` | Prisma Studio |
 

@@ -19,11 +19,10 @@ export default async function NewProductPage({
 }) {
   await requireStaffPage(PERMISSIONS.PRODUCTS_MANAGE);
   const query = await searchParams;
-  const categories = await db.productCategory.findMany({
-    where: { deletedAt: null },
-    orderBy: { name: "asc" },
-    select: { id: true, name: true },
-  });
+  const categories = await db.orm.public.ProductCategory.where({ deletedAt: null })
+    .orderBy((c) => c.name.asc())
+    .select("id", "name")
+    .all();
 
   return (
     <div>

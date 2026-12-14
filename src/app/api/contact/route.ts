@@ -14,17 +14,15 @@ export async function POST(request: Request) {
     const input = await readJson(request, contactSchema);
     const user = await getCurrentUser();
 
-    await db.contactMessage.create({
-      data: {
-        userId: user?.id ?? null,
-        name: input.name,
-        email: input.email,
-        subject: input.subject,
-        message: input.message,
-      },
+    await db.orm.public.ContactMessage.create({
+      userId: user?.id ?? null,
+      name: input.name,
+      email: input.email,
+      subject: input.subject,
+      message: input.message,
     });
 
-    const settings = await db.storeSettings.findUnique({ where: { id: "default" } });
+    const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
     if (settings?.supportEmail) {
       await sendEmail({
         to: settings.supportEmail,

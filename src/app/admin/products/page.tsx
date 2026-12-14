@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { requireStaffPage } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { AdminPageHeader, AdminNotice } from "@/components/admin/admin-page";
 import { Badge } from "@/components/ui/card";
 import { Pagination } from "@/components/storefront/pagination";
@@ -29,26 +30,27 @@ export default async function AdminProductsPage({
   const status = ["DRAFT", "ACTIVE", "ARCHIVED"].includes(query.status ?? "") ? query.status : undefined;
   const q = (query.q ?? "").trim();
 
-  const where = {
-    deletedAt: null,
-    ...(status ? { status: status as never } : {}),
-    ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { sku: { contains: q, mode: "insensitive" as const } }] } : {}),
-  };
+  const pattern = `%${q}%`;
+  let collection = db.orm.public.Product.where({ deletedAt: null });
+  if (status) {
+    collection = collection.where({ status: status as never });
+  }
+  if (q) {
+    collection = collection.where((p) => or(p.name.ilike(pattern), p.sku.ilike(pattern)));
+  }
 
-  const [products, total] = await Promise.all([
-    db.product.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      include: {
-        category: { select: { name: true } },
-        images: { where: { isPrimary: true }, take: 1 },
-        variants: { select: { inventory: { select: { quantity: true } } } },
-      },
-    }),
-    db.product.count({ where }),
+  const [products, totalAggregate] = await Promise.all([
+    collection
+      .orderBy((p) => p.createdAt.desc())
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .include("category", (c) => c.select("name"))
+      .include("images", (i) => i.where({ isPrimary: true }).limit(1))
+      .include("variants", (v) => v.include("inventory", (i) => i.select("quantity")))
+      .all(),
+    collection.aggregate((a) => ({ count: a.count() })),
   ]);
+  const total = totalAggregate.count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (

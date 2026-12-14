@@ -24,15 +24,17 @@ export default async function EditProductPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
   const [product, categories] = await Promise.all([
-    db.product.findUnique({
-      where: { id },
-      include: {
-        images: { orderBy: { position: "asc" } },
-        tags: true,
-        variants: { orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }], include: { inventory: true } },
-      },
-    }),
-    db.productCategory.findMany({ where: { deletedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.orm.public.Product.whereUnique({ id })
+      .include("images", (i) => i.orderBy((x) => x.position.asc()))
+      .include("tags")
+      .include("variants", (v) =>
+        v.orderBy([(x) => x.isDefault.desc(), (x) => x.createdAt.asc()]).include("inventory"),
+      )
+      .first(),
+    db.orm.public.ProductCategory.where({ deletedAt: null })
+      .orderBy((c) => c.name.asc())
+      .select("id", "name")
+      .all(),
   ]);
   if (!product || product.deletedAt) notFound();
 

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
@@ -116,7 +115,7 @@ export async function createRefundAction(formData: FormData) {
   const actor = await requirePermission(PERMISSIONS.REFUNDS_MANAGE);
   const returnTo = safeReturn(formData, "/admin/orders");
   const orderId = text(formData, "orderId");
-  const amount = roundMoney(numberValue(formData, "amount", 0));
+  const amount = roundMoney(numberValue(formData, "amount", 0)).toString();
   const reason = text(formData, "reason");
 
   try {
@@ -124,44 +123,41 @@ export async function createRefundAction(formData: FormData) {
     if (Number(amount) <= 0) throw new AppError("Refund amount must be greater than zero.", { status: 422 });
     if (reason.length < 3) throw new AppError("Add a reason for the refund.", { status: 422 });
 
-    const order = await db.order.findUnique({
-      where: { id: orderId },
-      include: { payments: { orderBy: { createdAt: "desc" }, take: 1 } },
-    });
+    const order = await db.orm.public.Order.where({ id: orderId })
+      .include("payments", (p) => p.orderBy((x) => x.createdAt.desc()).limit(1))
+      .first();
     if (!order) throw new AppError("Order not found.", { status: 404 });
     if (Number(order.grandTotal) < Number(amount)) {
       throw new AppError("Refund cannot exceed the order total.", { status: 422 });
     }
 
-    const existing = await db.refund.aggregate({
-      where: { orderId, status: { in: ["REQUESTED", "APPROVED", "PROCESSING", "COMPLETED"] } },
-      _sum: { amount: true },
-    });
-    const already = Number(existing._sum.amount ?? 0);
+    const existing = await db.orm.public.Refund.where({ orderId })
+      .where((r) => r.status.in(["REQUESTED", "APPROVED", "PROCESSING", "COMPLETED"]))
+      .aggregate((a) => ({ sum: a.sum("amount") }));
+    const already = Number(existing.sum ?? 0);
     if (already + Number(amount) > Number(order.grandTotal)) {
       throw new AppError("This refund would exceed the remaining refundable balance.", { status: 422 });
     }
 
-    await db.$transaction(async (tx) => {
-      await tx.refund.create({
-        data: {
-          orderId,
-          paymentId: order.payments[0]?.id ?? null,
-          amount,
-          reason,
-          requestedById: actor.id,
-          status: "REQUESTED",
-        },
+    await db.transaction(async (tx) => {
+      await tx.orm.public.Refund.create({
+        orderId,
+        paymentId: order.payments[0]?.id ?? null,
+        amount,
+        reason,
+        requestedById: actor.id,
+        status: "REQUESTED",
       });
       if (order.status !== "REFUND_REQUESTED" && ["PAID", "DELIVERED"].includes(order.status)) {
-        await tx.order.update({
-          where: { id: orderId },
-          data: {
-            status: "REFUND_REQUESTED",
-            statusHistory: {
-              create: { fromStatus: order.status, toStatus: "REFUND_REQUESTED", note: reason, changedById: actor.id },
-            },
-          },
+        await tx.orm.public.Order.where({ id: orderId }).update({
+          status: "REFUND_REQUESTED",
+          statusHistory: (r) =>
+            r.create({
+              fromStatus: order.status,
+              toStatus: "REFUND_REQUESTED",
+              note: reason,
+              changedById: actor.id,
+            }),
         });
       }
     });
@@ -193,18 +189,15 @@ export async function updateRefundStatusAction(formData: FormData) {
     if (!["APPROVED", "REJECTED", "PROCESSING", "COMPLETED", "FAILED"].includes(status)) {
       throw new AppError("Choose a valid refund status.", { status: 422 });
     }
-    const refund = await db.refund.update({
-      where: { id: refundId },
-      data: {
-        status: status as never,
-        adminNote,
-        processedById: actor.id,
-      },
+    const refund = await db.orm.public.Refund.where({ id: refundId }).update({
+      status: status as never,
+      adminNote,
+      processedById: actor.id,
     });
-    if (status === "COMPLETED") {
-      await db.order.update({
-        where: { id: refund.orderId },
-        data: { status: "REFUNDED", paymentStatus: "REFUNDED" },
+    if (status === "COMPLETED" && refund) {
+      await db.orm.public.Order.where({ id: refund.orderId }).update({
+        status: "REFUNDED",
+        paymentStatus: "REFUNDED",
       });
     }
     await audit({
@@ -231,11 +224,23 @@ export async function assignShipmentAction(formData: FormData) {
   const notes = optionalText(formData, "notes");
 
   try {
-    await db.shipment.upsert({
-      where: { orderId },
-      update: { carrier, trackingNumber: trackingNumber ?? null, notes: notes ?? null, status: "ASSIGNED" },
-      create: { orderId, carrier, trackingNumber: trackingNumber ?? null, notes: notes ?? null, status: "ASSIGNED" },
-    });
+    const existingShipment = await db.orm.public.Shipment.where({ orderId }).first();
+    if (existingShipment) {
+      await db.orm.public.Shipment.where({ id: existingShipment.id }).update({
+        carrier,
+        trackingNumber: trackingNumber ?? null,
+        notes: notes ?? null,
+        status: "ASSIGNED",
+      });
+    } else {
+      await db.orm.public.Shipment.create({
+        orderId,
+        carrier,
+        trackingNumber: trackingNumber ?? null,
+        notes: notes ?? null,
+        status: "ASSIGNED",
+      });
+    }
     await audit({
       actorId: actor.id,
       action: "admin.shipment_updated",
@@ -300,7 +305,7 @@ export async function saveProductAction(formData: FormData) {
     const slug = input.slug || slugify(input.name);
     const tags = Array.from(new Set(input.tags));
 
-    const product = await db.$transaction(async (tx) => {
+    const product = await db.transaction(async (tx) => {
       const data = {
         name: input.name,
         slug,
@@ -312,85 +317,93 @@ export async function saveProductAction(formData: FormData) {
         ingredients: input.ingredients || null,
         countryOfOrigin: input.countryOfOrigin,
         netWeight: input.netWeight || null,
-        basePrice: roundMoney(input.basePrice),
-        compareAtPrice: input.compareAtPrice ? roundMoney(input.compareAtPrice) : null,
-        status: input.status,
+        basePrice: roundMoney(input.basePrice).toString(),
+        compareAtPrice: input.compareAtPrice ? roundMoney(input.compareAtPrice).toString() : null,
+        status: input.status as never,
         isFeatured: input.isFeatured ?? false,
         isBestSeller: input.isBestSeller ?? false,
         seoTitle: input.seoTitle || null,
         seoDescription: input.seoDescription || null,
-        tags: {
-          set: [],
-          connectOrCreate: tags.map((name) => ({
-            where: { name },
-            create: { name, slug: slugify(name) },
-          })),
-        },
       };
 
       let record;
       if (id) {
-        record = await tx.product.update({ where: { id }, data });
-        await tx.productImage.deleteMany({ where: { productId: id } });
-        await tx.productVariant.deleteMany({ where: { productId: id, sku: { not: input.variants[0]?.sku ?? "" } } });
+        record = await tx.orm.public.Product.where({ id }).update(data);
+        await tx.orm.public.ProductImage.where({ productId: id }).deleteAndCount();
+        await tx.orm.public.ProductVariant.where({ productId: id })
+          .where((v) => v.sku.neq(input.variants[0]?.sku ?? ""))
+          .deleteAndCount();
+        await tx.execute(tx.raw.sql`DELETE FROM "_ProductTags" WHERE "A" = ${id}`.affectedCount().build());
       } else {
-        record = await tx.product.create({ data });
+        record = await tx.orm.public.Product.create(data);
+      }
+      if (!record) throw new AppError("Could not save the product.", { status: 500 });
+
+      for (const [index, image] of input.images.entries()) {
+        await tx.orm.public.ProductImage.create({
+          productId: record.id,
+          url: image.url,
+          alt: image.alt || record.name,
+          isPrimary: index === 0,
+          position: index,
+        });
       }
 
-      if (input.images.length > 0) {
-        await tx.productImage.createMany({
-          data: input.images.map((image, index) => ({
-            productId: record.id,
-            url: image.url,
-            alt: image.alt || record.name,
-            isPrimary: index === 0,
-            position: index,
-          })),
+      for (const tagName of tags) {
+        let tag = await tx.orm.public.ProductTag.where({ name: tagName }).first();
+        if (!tag) {
+          tag = await tx.orm.public.ProductTag.create({ name: tagName, slug: slugify(tagName) });
+        }
+        await tx.orm.public.Product.whereUnique({ id: record.id }).update({
+          tags: (r) => r.connect({ id: tag.id }),
         });
       }
 
       for (const variant of input.variants) {
-        const existing = await tx.productVariant.findUnique({ where: { sku: variant.sku } });
+        const existing = await tx.orm.public.ProductVariant.where({ sku: variant.sku }).first();
         const saved = existing
-          ? await tx.productVariant.update({
-              where: { id: existing.id },
-              data: {
-                productId: record.id,
-                name: variant.name,
-                price: roundMoney(variant.price),
-                compareAtPrice: variant.compareAtPrice ? roundMoney(variant.compareAtPrice) : null,
-                weightGrams: variant.weightGrams ?? null,
-                isDefault: variant.isDefault ?? true,
-                isActive: variant.isActive ?? true,
-              },
+          ? await tx.orm.public.ProductVariant.where({ id: existing.id }).update({
+              productId: record.id,
+              name: variant.name,
+              price: roundMoney(variant.price).toString(),
+              compareAtPrice: variant.compareAtPrice
+                ? roundMoney(variant.compareAtPrice).toString()
+                : null,
+              weightGrams: variant.weightGrams ?? null,
+              isDefault: variant.isDefault ?? true,
+              isActive: variant.isActive ?? true,
             })
-          : await tx.productVariant.create({
-              data: {
-                productId: record.id,
-                name: variant.name,
-                sku: variant.sku,
-                price: roundMoney(variant.price),
-                compareAtPrice: variant.compareAtPrice ? roundMoney(variant.compareAtPrice) : null,
-                weightGrams: variant.weightGrams ?? null,
-                isDefault: variant.isDefault ?? true,
-                isActive: variant.isActive ?? true,
-              },
+          : await tx.orm.public.ProductVariant.create({
+              productId: record.id,
+              name: variant.name,
+              sku: variant.sku,
+              price: roundMoney(variant.price).toString(),
+              compareAtPrice: variant.compareAtPrice
+                ? roundMoney(variant.compareAtPrice).toString()
+                : null,
+              weightGrams: variant.weightGrams ?? null,
+              isDefault: variant.isDefault ?? true,
+              isActive: variant.isActive ?? true,
             });
+        if (!saved) throw new AppError("Could not save the product variant.", { status: 500 });
 
-        await tx.inventory.upsert({
-          where: { variantId: saved.id },
-          update: {
+        const existingInventory = await tx.orm.public.Inventory.where({
+          variantId: saved.id,
+        }).first();
+        if (existingInventory) {
+          await tx.orm.public.Inventory.where({ id: existingInventory.id }).update({
             quantity: variant.quantity,
             lowStockThreshold: variant.lowStockThreshold,
             batchNumber: variant.batchNumber || null,
-          },
-          create: {
+          });
+        } else {
+          await tx.orm.public.Inventory.create({
             variantId: saved.id,
             quantity: variant.quantity,
             lowStockThreshold: variant.lowStockThreshold,
             batchNumber: variant.batchNumber || null,
-          },
-        });
+          });
+        }
       }
 
       return record;
@@ -422,10 +435,10 @@ export async function toggleProductStatusAction(formData: FormData) {
     if (!["DRAFT", "ACTIVE", "ARCHIVED"].includes(status)) {
       throw new AppError("Invalid product status.", { status: 422 });
     }
-    const product = await db.product.update({
-      where: { id },
-      data: { status: status as never },
+    const product = await db.orm.public.Product.where({ id }).update({
+      status: status as never,
     });
+    if (!product) throw new AppError("Product not found.", { status: 404 });
     await audit({
       actorId: actor.id,
       action: "admin.product_status_changed",
@@ -458,32 +471,30 @@ export async function adjustInventoryAction(formData: FormData) {
     if (Math.abs(quantity) > 100_000) throw new AppError("Quantity is too large.", { status: 422 });
     if (note.length < 2) throw new AppError("Add a note for the stock movement.", { status: 422 });
 
-    await db.$transaction(async (tx) => {
-      const inventory = await tx.inventory.upsert({
-        where: { variantId },
-        update: {
-          quantity: { increment: quantity },
-          ...(batchNumber ? { batchNumber } : {}),
-          ...(expiresAt ? { expiresAt: new Date(expiresAt) } : {}),
-        },
-        create: {
-          variantId,
-          quantity,
-          batchNumber: batchNumber ?? null,
-          expiresAt: expiresAt ? new Date(expiresAt) : null,
-        },
-      });
+    await db.transaction(async (tx) => {
+      const current = await tx.orm.public.Inventory.where({ variantId }).first();
+      const inventory = current
+        ? await tx.orm.public.Inventory.where({ variantId }).update({
+            quantity: current.quantity + quantity,
+            ...(batchNumber ? { batchNumber } : {}),
+            ...(expiresAt ? { expiresAt: new Date(expiresAt) } : {}),
+          })
+        : await tx.orm.public.Inventory.create({
+            variantId,
+            quantity,
+            batchNumber: batchNumber ?? null,
+            expiresAt: expiresAt ? new Date(expiresAt) : null,
+          });
+      if (!inventory) throw new AppError("Could not adjust stock.", { status: 500 });
       if (inventory.quantity < 0) {
         throw new AppError("This adjustment would make stock negative.", { status: 422 });
       }
-      await tx.inventoryTransaction.create({
-        data: {
-          inventoryId: inventory.id,
-          type: mode as never,
-          quantity,
-          note,
-          createdById: actor.id,
-        },
+      await tx.orm.public.InventoryTransaction.create({
+        inventoryId: inventory.id,
+        type: mode as never,
+        quantity,
+        note,
+        createdById: actor.id,
       });
     });
 
@@ -526,8 +537,9 @@ export async function saveCategoryAction(formData: FormData) {
     };
 
     const category = id
-      ? await db.productCategory.update({ where: { id }, data })
-      : await db.productCategory.create({ data });
+      ? await db.orm.public.ProductCategory.where({ id }).update(data)
+      : await db.orm.public.ProductCategory.create(data);
+    if (!category) throw new AppError("Category not found.", { status: 404 });
 
     await audit({
       actorId: actor.id,
@@ -575,11 +587,11 @@ export async function saveCouponAction(formData: FormData) {
     const data = {
       code: input.code,
       description: input.description || null,
-      type: input.type,
-      value: roundMoney(input.value),
-      scope: input.scope,
-      minOrderAmount: input.minOrderAmount ? roundMoney(input.minOrderAmount) : null,
-      maxDiscountAmount: input.maxDiscountAmount ? roundMoney(input.maxDiscountAmount) : null,
+      type: input.type as never,
+      value: roundMoney(input.value).toString(),
+      scope: input.scope as never,
+      minOrderAmount: input.minOrderAmount ? roundMoney(input.minOrderAmount).toString() : null,
+      maxDiscountAmount: input.maxDiscountAmount ? roundMoney(input.maxDiscountAmount).toString() : null,
       startsAt: new Date(input.startsAt),
       endsAt: input.endsAt ? new Date(input.endsAt) : null,
       usageLimit: input.usageLimit ?? null,
@@ -590,8 +602,9 @@ export async function saveCouponAction(formData: FormData) {
     };
 
     const coupon = id
-      ? await db.coupon.update({ where: { id }, data })
-      : await db.coupon.create({ data });
+      ? await db.orm.public.Coupon.where({ id }).update(data)
+      : await db.orm.public.Coupon.create(data);
+    if (!coupon) throw new AppError("Coupon not found.", { status: 404 });
 
     await audit({
       actorId: actor.id,
@@ -614,7 +627,7 @@ export async function toggleCouponAction(formData: FormData) {
   const returnTo = safeReturn(formData, "/admin/promotions");
 
   try {
-    await db.coupon.update({ where: { id }, data: { isActive } });
+    await db.orm.public.Coupon.where({ id }).update({ isActive });
     await audit({
       actorId: actor.id,
       action: "admin.coupon_toggled",
@@ -644,21 +657,19 @@ export async function moderateReviewAction(formData: FormData) {
     if (!["APPROVED", "REJECTED", "PENDING"].includes(status)) {
       throw new AppError("Invalid review status.", { status: 422 });
     }
-    const review = await db.productReview.update({
-      where: { id },
-      data: { status: status as never, moderationNote: note ?? null },
+    const review = await db.orm.public.ProductReview.where({ id }).update({
+      status: status as never,
+      moderationNote: note ?? null,
     });
-    const aggregate = await db.productReview.aggregate({
-      where: { productId: review.productId, status: "APPROVED", deletedAt: null },
-      _avg: { rating: true },
-      _count: { _all: true },
-    });
-    await db.product.update({
-      where: { id: review.productId },
-      data: {
-        ratingAverage: roundMoney(aggregate._avg.rating ?? 0),
-        ratingCount: aggregate._count._all,
-      },
+    if (!review) throw new AppError("Review not found.", { status: 404 });
+    const aggregate = await db.orm.public.ProductReview.where({
+      productId: review.productId,
+      status: "APPROVED",
+      deletedAt: null,
+    }).aggregate((a) => ({ avg: a.avg("rating"), count: a.count() }));
+    await db.orm.public.Product.where({ id: review.productId }).update({
+      ratingAverage: roundMoney(aggregate.avg ?? 0).toString(),
+      ratingCount: aggregate.count,
     });
     await audit({
       actorId: actor.id,
@@ -687,21 +698,20 @@ export async function replySupportAction(formData: FormData) {
     if (!conversationId) throw new AppError("Choose a conversation.", { status: 422 });
     if (!isInternal && body.length < 1) throw new AppError("Write a reply first.", { status: 422 });
 
-    await db.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       if (body.length > 0) {
-        await tx.supportMessage.create({
-          data: {
-            conversationId,
-            senderId: actor.id,
-            author: "STAFF",
-            body,
-            isInternal,
-          },
+        await tx.orm.public.SupportMessage.create({
+          conversationId,
+          senderId: actor.id,
+          author: "STAFF",
+          body,
+          isInternal,
         });
       }
-      await tx.supportConversation.update({
-        where: { id: conversationId },
-        data: { status: status as never, lastMessageAt: new Date(), assignedToId: actor.id },
+      await tx.orm.public.SupportConversation.where({ id: conversationId }).update({
+        status: status as never,
+        lastMessageAt: new Date(),
+        assignedToId: actor.id,
       });
     });
     await audit({
@@ -739,14 +749,14 @@ export async function saveSettingsAction(formData: FormData) {
       address: text(formData, "address"),
     });
 
-    await db.storeSettings.upsert({
-      where: { id: "default" },
+    await db.orm.public.StoreSettings.upsert({
+      conflictOn: { id: "default" },
       update: {
         storeName: input.storeName,
         supportEmail: input.supportEmail,
         supportPhone: input.supportPhone,
         freeShippingThreshold: input.freeShippingThreshold
-          ? roundMoney(input.freeShippingThreshold)
+          ? roundMoney(input.freeShippingThreshold).toString()
           : null,
         codEnabled: input.codEnabled ?? false,
         paystackEnabled: input.paystackEnabled ?? true,
@@ -760,7 +770,7 @@ export async function saveSettingsAction(formData: FormData) {
         supportEmail: input.supportEmail,
         supportPhone: input.supportPhone,
         freeShippingThreshold: input.freeShippingThreshold
-          ? roundMoney(input.freeShippingThreshold)
+          ? roundMoney(input.freeShippingThreshold).toString()
           : null,
         codEnabled: input.codEnabled ?? false,
         paystackEnabled: input.paystackEnabled ?? true,
@@ -806,7 +816,7 @@ export async function saveShippingMethodAction(formData: FormData) {
       code: input.code,
       description: input.description || null,
       zoneId: input.zoneId,
-      price: roundMoney(input.price),
+      price: roundMoney(input.price).toString(),
       minDays: input.minDays,
       maxDays: input.maxDays,
       isActive: input.isActive ?? true,
@@ -814,8 +824,9 @@ export async function saveShippingMethodAction(formData: FormData) {
     };
 
     const method = id
-      ? await db.shippingMethod.update({ where: { id }, data })
-      : await db.shippingMethod.create({ data });
+      ? await db.orm.public.ShippingMethod.where({ id }).update(data)
+      : await db.orm.public.ShippingMethod.create(data);
+    if (!method) throw new AppError("Shipping method not found.", { status: 404 });
 
     await audit({
       actorId: actor.id,
@@ -838,7 +849,7 @@ export async function toggleShippingMethodAction(formData: FormData) {
   const returnTo = safeReturn(formData, "/admin/shipping");
 
   try {
-    await db.shippingMethod.update({ where: { id }, data: { isActive } });
+    await db.orm.public.ShippingMethod.where({ id }).update({ isActive });
     await audit({
       actorId: actor.id,
       action: "admin.shipping_method_toggled",
@@ -865,21 +876,19 @@ export async function createStaffAction(formData: FormData) {
       role: text(formData, "role"),
     });
 
-    const role = await db.role.findUnique({ where: { name: input.role as never } });
+    const role = await db.orm.public.Role.where((r) => r.name.eq(input.role as never)).first();
     if (!role) throw new AppError("That role does not exist.", { status: 422 });
 
-    const existing = await db.user.findUnique({ where: { email: input.email } });
+    const existing = await db.orm.public.User.where({ email: input.email }).first();
     if (existing) throw new AppError("A user with that email already exists.", { status: 409 });
 
-    const user = await db.user.create({
-      data: {
-        name: input.name,
-        email: input.email,
-        passwordHash: await hashPassword(input.password),
-        roleId: role.id,
-        status: "ACTIVE",
-        emailVerifiedAt: new Date(),
-      },
+    const user = await db.orm.public.User.create({
+      name: input.name,
+      email: input.email,
+      passwordHash: await hashPassword(input.password),
+      roleId: role.id,
+      status: "ACTIVE",
+      emailVerifiedAt: new Date(),
     });
 
     await audit({
@@ -892,7 +901,7 @@ export async function createStaffAction(formData: FormData) {
     revalidatePath("/admin/staff");
     ok(returnTo, "Staff account created.");
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if ((error as { sqlState?: string }).sqlState === "23505") {
       fail(returnTo, new AppError("A user or role with that value already exists.", { status: 409 }));
     }
     fail(returnTo, error);
@@ -907,18 +916,15 @@ export async function updateStaffRoleAction(formData: FormData) {
   const returnTo = safeReturn(formData, "/admin/staff");
 
   try {
-    const role = await db.role.findUnique({ where: { name: roleName as never } });
+    const role = await db.orm.public.Role.where((r) => r.name.eq(roleName as never)).first();
     if (!role) throw new AppError("That role does not exist.", { status: 422 });
     if (userId === actor.id && roleName === "CUSTOMER") {
       throw new AppError("You cannot remove your own staff access.", { status: 422 });
     }
 
-    await db.user.update({
-      where: { id: userId },
-      data: {
-        roleId: role.id,
-        ...(status && ["ACTIVE", "SUSPENDED"].includes(status) ? { status: status as never } : {}),
-      },
+    await db.orm.public.User.where({ id: userId }).update({
+      roleId: role.id,
+      ...(status && ["ACTIVE", "SUSPENDED"].includes(status) ? { status: status as never } : {}),
     });
     await audit({
       actorId: actor.id,

@@ -13,10 +13,10 @@ export async function POST(request: Request) {
     const { email } = await readJson(request, newsletterSchema);
     const user = await getCurrentUser();
 
-    await db.newsletterSubscriber.upsert({
-      where: { email },
+    await db.orm.public.NewsletterSubscriber.upsert({
       update: { isActive: true, unsubscribedAt: null, ...(user?.email === email ? { userId: user.id } : {}) },
       create: { email, ...(user?.email === email ? { userId: user.id } : {}) },
+      conflictOn: { email } as never,
     });
 
     return NextResponse.json({ ok: true, message: "You're on the list. Welcome to the pantry." });

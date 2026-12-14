@@ -1,4 +1,5 @@
 import "server-only";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { env, aiConfigured } from "@/lib/env";
 import { formatMoney } from "@/lib/utils";
@@ -113,34 +114,30 @@ function money(value: unknown): string {
 
 async function searchProducts(args: { query?: string; category?: string; maxPrice?: number }) {
   const query = (args.query ?? "").trim();
-  const products = await db.product.findMany({
-    where: {
-      status: "ACTIVE",
-      deletedAt: null,
-      ...(args.category ? { category: { slug: args.category } } : {}),
-      ...(query
-        ? {
-            OR: [
-              { name: { contains: query, mode: "insensitive" } },
-              { shortDescription: { contains: query, mode: "insensitive" } },
-              { description: { contains: query, mode: "insensitive" } },
-              { tags: { some: { name: { contains: query, mode: "insensitive" } } } },
-              { category: { name: { contains: query, mode: "insensitive" } } },
-            ],
-          }
-        : {}),
-    },
-    include: {
-      variants: {
-        where: { isActive: true },
-        orderBy: { price: "asc" },
-        include: { inventory: true },
-      },
-      category: { select: { name: true, slug: true } },
-    },
-    orderBy: [{ soldCount: "desc" }, { ratingAverage: "desc" }],
-    take: 20,
-  });
+  let base = db.orm.public.Product.where({ status: "ACTIVE", deletedAt: null });
+  if (args.category) {
+    base = base.where((p) => p.category.some({ slug: args.category! }));
+  }
+  if (query) {
+    const pattern = `%${query}%`;
+    base = base.where((p) =>
+      or(
+        p.name.ilike(pattern),
+        p.shortDescription.ilike(pattern),
+        p.description.ilike(pattern),
+        p.tags.some((t) => t.name.ilike(pattern)),
+        p.category.some((c) => c.name.ilike(pattern)),
+      ),
+    );
+  }
+  const products = await base
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("category", (c) => c.select("name", "slug"))
+    .orderBy([(p) => p.soldCount.desc(), (p) => p.ratingAverage.desc()])
+    .limit(20)
+    .all();
 
   const filtered = products.filter((product) => {
     if (!args.maxPrice) return true;
@@ -157,7 +154,7 @@ async function searchProducts(args: { query?: string; category?: string; maxPric
       name: product.name,
       slug: product.slug,
       url: `/product/${product.slug}`,
-      category: product.category.name,
+      category: product.category?.name ?? "",
       summary: product.shortDescription,
       fromPrice: cheapest ? money(cheapest.price) : money(product.basePrice),
       options: product.variants.map((variant) => `${variant.name} — ${money(variant.price)}`),
@@ -167,21 +164,20 @@ async function searchProducts(args: { query?: string; category?: string; maxPric
 }
 
 async function getProduct(slug: string) {
-  const product = await db.product.findUnique({
-    where: { slug },
-    include: {
-      variants: { where: { isActive: true }, orderBy: { price: "asc" }, include: { inventory: true } },
-      category: { select: { name: true } },
-      tags: { select: { name: true } },
-    },
-  });
+  const product = await db.orm.public.Product.where({ slug })
+    .include("variants", (v) =>
+      v.where({ isActive: true }).orderBy((x) => x.price.asc()).include("inventory"),
+    )
+    .include("category", (c) => c.select("name"))
+    .include("tags", (t) => t.select("name"))
+    .first();
   if (!product || product.status !== "ACTIVE" || product.deletedAt) return null;
 
   return {
     name: product.name,
     slug: product.slug,
     url: `/product/${product.slug}`,
-    category: product.category.name,
+    category: product.category?.name ?? "",
     description: product.shortDescription ?? product.description.slice(0, 300),
     ingredients: product.ingredients,
     origin: product.countryOfOrigin,
@@ -204,15 +200,13 @@ async function getOrderStatus(orderNumber: string, user: SessionUser | null) {
       message: "Order lookups need a signed-in account. Please sign in and ask again.",
     };
   }
-  const order = await db.order.findFirst({
-    where: { orderNumber: { equals: orderNumber.trim(), mode: "insensitive" }, userId: user.id },
-    include: {
-      items: { select: { productName: true, variantName: true, quantity: true } },
-      shipment: true,
-      shippingMethod: true,
-      statusHistory: { orderBy: { createdAt: "desc" }, take: 1 },
-    },
-  });
+  const order = await db.orm.public.Order.where({ userId: user.id })
+    .where((o) => o.orderNumber.ilike(orderNumber.trim()))
+    .include("items", (i) => i.select("productName", "variantName", "quantity"))
+    .include("shipment")
+    .include("shippingMethod")
+    .include("statusHistory", (h) => h.orderBy((x) => x.createdAt.desc()).limit(1))
+    .first();
   if (!order) {
     return {
       found: false,
@@ -251,21 +245,20 @@ async function getOrderStatus(orderNumber: string, user: SessionUser | null) {
 }
 
 async function getCategories() {
-  const categories = await db.productCategory.findMany({
-    where: { isActive: true, deletedAt: null },
-    orderBy: { position: "asc" },
-    include: { _count: { select: { products: { where: { status: "ACTIVE", deletedAt: null } } } } },
-  });
+  const categories = await db.orm.public.ProductCategory.where({ isActive: true, deletedAt: null })
+    .orderBy((c) => c.position.asc())
+    .include("products", (p) => p.where({ status: "ACTIVE", deletedAt: null }).count())
+    .all();
   return categories.map((category) => ({
     name: category.name,
     slug: category.slug,
     url: `/category/${category.slug}`,
-    products: category._count.products,
+    products: category.products,
   }));
 }
 
 async function getStoreInfo(topic: string) {
-  const settings = await db.storeSettings.findUnique({ where: { id: "default" } });
+  const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
   if (topic === "contact") {
     return {
       email: settings?.supportEmail ?? "hello@melosspices.com",
@@ -523,33 +516,36 @@ export async function runChatbot(params: {
   const { message, ctx } = params;
 
   const conversation = params.conversationId
-    ? await db.chatbotConversation.findFirst({
-        where: {
-          id: params.conversationId,
-          ...(ctx.user ? { userId: ctx.user.id } : { visitorId: ctx.visitorId ?? undefined }),
-        },
-      })
+    ? await (() => {
+        let query = db.orm.public.ChatbotConversation.where({ id: params.conversationId });
+        if (ctx.user) {
+          query = query.where({ userId: ctx.user.id });
+        } else if (ctx.visitorId) {
+          query = query.where({ visitorId: ctx.visitorId });
+        }
+        return query.first();
+      })()
     : null;
 
   const record =
     conversation ??
-    (await db.chatbotConversation.create({
-      data: {
-        userId: ctx.user?.id ?? null,
-        visitorId: ctx.visitorId ?? null,
-        title: message.slice(0, 80),
-      },
+    (await db.orm.public.ChatbotConversation.create({
+      userId: ctx.user?.id ?? null,
+      visitorId: ctx.visitorId ?? null,
+      title: message.slice(0, 80),
     }));
 
-  const history = await db.chatbotMessage.findMany({
-    where: { conversationId: record.id, role: { in: ["USER", "ASSISTANT"] } },
-    orderBy: { createdAt: "desc" },
-    take: 10,
-    select: { role: true, content: true },
-  });
+  const history = await db.orm.public.ChatbotMessage.where({ conversationId: record.id })
+    .where((m) => m.role.in(["USER", "ASSISTANT"]))
+    .orderBy((m) => m.createdAt.desc())
+    .limit(10)
+    .select("role", "content")
+    .all();
 
-  await db.chatbotMessage.create({
-    data: { conversationId: record.id, role: "USER", content: message },
+  await db.orm.public.ChatbotMessage.create({
+    conversationId: record.id,
+    role: "USER",
+    content: message,
   });
 
   let reply: string;
@@ -574,15 +570,17 @@ export async function runChatbot(params: {
     reply = await fallbackReply(message, ctx);
   }
 
-  await db.$transaction([
-    db.chatbotMessage.create({
-      data: { conversationId: record.id, role: "ASSISTANT", content: reply },
-    }),
-    db.chatbotConversation.update({
-      where: { id: record.id },
-      data: { updatedAt: new Date(), title: record.title ?? message.slice(0, 80) },
-    }),
-  ]);
+  await db.transaction(async (tx) => {
+    await tx.orm.public.ChatbotMessage.create({
+      conversationId: record.id,
+      role: "ASSISTANT",
+      content: reply,
+    });
+    await tx.orm.public.ChatbotConversation.where({ id: record.id }).update({
+      updatedAt: new Date(),
+      title: record.title ?? message.slice(0, 80),
+    });
+  });
 
   return { conversationId: record.id, reply, usedAi };
 }

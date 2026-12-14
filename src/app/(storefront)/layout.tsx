@@ -7,7 +7,9 @@ import { ChatWidget } from "@/components/storefront/chat-widget";
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
   const [user, cart] = await Promise.all([getCurrentUser(), getCartSummary()]);
-  const settings = await db.storeSettings.findUnique({ where: { id: "default" } }).catch(() => null);
+  const settings = await db.orm.public.StoreSettings.where({ id: "default" })
+    .first()
+    .catch(() => null);
 
   return (
     <>
