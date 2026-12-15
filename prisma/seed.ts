@@ -44,7 +44,7 @@ const PERMISSIONS: Record<string, string> = {
   "chatbot.manage": "View chatbot usage and escalate conversations",
   "notifications.view": "View the notification outbox",
   "reports.view": "View business reports",
-  "reports.export": "Export reports as CSV",
+  "reports.export": "Export reports as CSV or Excel",
   "staff.manage": "Manage staff accounts and roles",
   "settings.manage": "Manage store settings and configuration",
   "shipping.manage": "Manage shipping zones and methods",
