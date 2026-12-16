@@ -71,8 +71,11 @@ export const addressSchema = z.object({
 
 export const cartItemSchema = z.object({
   variantId: z.string().min(1),
-  quantity: z.coerce.number().int().min(1).max(99),
+  quantity: z.coerce.number().int().min(0).max(99),
   mode: z.enum(["add", "set", "remove"]).default("add"),
+}).refine((v) => v.mode === "remove" || v.quantity >= 1, {
+  message: "Quantity must be at least 1.",
+  path: ["quantity"],
 });
 
 export const checkoutQuoteSchema = z.object({

@@ -58,47 +58,47 @@ export default async function AdminSupportPage({
       />
 
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href="/admin/support" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
+        <Link href="/admin/support" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!status ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}>All</Link>
         {Object.entries(SUPPORT_STATUS_LABELS).map(([key, label]) => (
-          <Link key={key} href={`/admin/support?status=${key}`} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === key ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+          <Link key={key} href={`/admin/support?status=${key}`} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === key ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}>
             {label}
           </Link>
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-        <ul className="divide-y divide-line">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+        <ul className="divide-y divide-border">
           {conversations.length === 0 ? (
-            <li className="px-5 py-10 text-center text-sm text-stone">No conversations match this filter.</li>
+            <li className="px-5 py-10 text-center text-sm text-muted-foreground">No conversations match this filter.</li>
           ) : (
             conversations.map((conversation) => {
               const last = conversation.messages[0];
               return (
-                <li key={conversation.id} className="hover:bg-cream/40">
+                <li key={conversation.id} className="hover:bg-background/80">
                   <Link href={`/admin/support/${conversation.id}`} className="block px-5 py-4">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-forest">{conversation.subject}</p>
-                        <p className="text-[12px] text-stone">
+                        <p className="text-[12px] text-muted-foreground">
                           {conversation.user?.name ?? conversation.customerEmail}
                           {conversation.user?.email ? ` · ${conversation.user.email}` : ""}
                           {conversation.order ? ` · ${conversation.order.orderNumber}` : ""}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        {conversation.assignedTo ? <span className="text-[12px] text-stone">{conversation.assignedTo.name}</span> : null}
+                        {conversation.assignedTo ? <span className="text-[12px] text-muted-foreground">{conversation.assignedTo.name}</span> : null}
                         <Badge tone={conversation.status === "OPEN" ? "clay" : conversation.status === "PENDING" ? "warning" : conversation.status === "RESOLVED" ? "success" : "neutral"}>
                           {SUPPORT_STATUS_LABELS[conversation.status] ?? conversation.status}
                         </Badge>
                       </div>
                     </div>
                     {last ? (
-                      <p className="mt-1.5 line-clamp-1 text-[13px] text-stone">
-                        <span className="font-medium text-ink">{last.author === "CUSTOMER" ? "Customer" : last.author === "STAFF" ? "Staff" : "System"}:</span>{" "}
+                      <p className="mt-1.5 line-clamp-1 text-[13px] text-muted-foreground">
+                        <span className="font-medium text-forest">{last.author === "CUSTOMER" ? "Customer" : last.author === "STAFF" ? "Staff" : "System"}:</span>{" "}
                         {last.body}
                       </p>
                     ) : null}
-                    <p className="mt-1 text-[12px] text-stone">Last activity {formatDateTime(conversation.lastMessageAt)}</p>
+                    <p className="mt-1 text-[12px] text-muted-foreground">Last activity {formatDateTime(conversation.lastMessageAt)}</p>
                   </Link>
                 </li>
               );

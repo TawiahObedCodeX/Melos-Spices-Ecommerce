@@ -39,8 +39,8 @@ export function TestimonialCarousel({ items }: { items: TestimonialItem[] }) {
 
   return (
     <div className="mt-8">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-primary/15 bg-primary/5 text-primary">
-        <Quote className="h-7 w-7 fill-primary/10" aria-hidden="true" />
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-border bg-sand text-primary">
+        <Quote className="h-7 w-7" aria-hidden="true" />
       </div>
 
       <div
@@ -71,18 +71,18 @@ export function TestimonialCarousel({ items }: { items: TestimonialItem[] }) {
               />
             ))}
           </div>
-          <blockquote className="mx-auto mt-6 max-w-3xl font-display text-[24px] leading-[1.45] text-forest sm:text-[32px]">
+          <blockquote className="mx-auto mt-7 max-w-3xl font-display text-[28px] leading-[1.35] text-forest sm:text-[38px]">
             “{active.body}”
           </blockquote>
 
           <div className="mt-7 flex flex-col items-center gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-[12px] font-semibold tracking-wide text-cream">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-[12px] font-semibold tracking-wide text-white">
                 {initials(active.name)}
               </span>
               <span className="text-left">
                 <span className="block text-sm font-semibold text-forest">{active.name}</span>
-                <span className="block text-[11px] text-stone">
+                <span className="block text-[11px] text-muted-foreground">
                   On{" "}
                   <a
                     href={`/product/${active.productSlug}`}

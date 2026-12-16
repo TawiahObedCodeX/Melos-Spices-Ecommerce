@@ -17,12 +17,12 @@ export default async function AddressesPage() {
 
   return (
     <div>
-      <div className="border-b border-line pb-5">
-        <p className="label-caps">Delivery details</p>
+      <div className="border-b border-border pb-5">
+        <p className="eyebrow">Delivery details</p>
         <h1 className="mt-2 font-display text-[30px] leading-tight text-forest sm:text-[36px]">
           Your addresses
         </h1>
-        <p className="mt-1.5 max-w-xl text-sm leading-7 text-stone">
+        <p className="mt-1.5 max-w-xl text-sm leading-7 text-muted-foreground">
           Save up to 10 addresses. The default address is pre-filled at checkout, and you can change it any
           time.
         </p>

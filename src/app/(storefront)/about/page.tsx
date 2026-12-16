@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Leaf, PackageCheck, Sun, Users } from "lucide-react";
-import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
+import { ArrowRight, Clock3, Leaf, MapPin, PackageCheck, Quote, Sparkles, Sun, Users } from "lucide-react";
 import { SectionHeading } from "@/components/storefront/section-heading";
 
 export const metadata: Metadata = {
@@ -35,57 +34,99 @@ const values = [
   },
 ];
 
+const milestones = [
+  {
+    year: "2019",
+    title: "One stubborn frustration",
+    body: "The pepper in the cupboard smelled like dust and the jollof spice tasted of salt. We started milling our own, in small batches, for our own kitchens first.",
+  },
+  {
+    year: "2021",
+    title: "Blends earned their place",
+    body: "Jollof, suya, shito base and berbere were mixed in the proportions we actually cook with, then tested in pots of rice and trays of grilled chicken across Accra.",
+  },
+  {
+    year: "Today",
+    title: "Still packed by hand in Osu",
+    body: "Whole spices from growers and importers we can name, packed in glass with a batch code and a pack date, then shipped across Ghana and beyond.",
+  },
+];
+
+const studioFacts = [
+  { icon: MapPin, label: "Kitchen", value: "Osu, Accra" },
+  { icon: Clock3, label: "Founded", value: "2019" },
+  { icon: Leaf, label: "On the shelf", value: "18 spices" },
+  { icon: Sparkles, label: "Delivering to", value: "Ghana + intl." },
+];
+
 export default function AboutPage() {
   return (
-    <div>
-      <div className="relative min-h-[380px] overflow-hidden bg-forest sm:min-h-[460px]">
-        <Image
-          src="/images/about-spices.jpg"
-          alt="Spices arranged on a table at Melo's Spices"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-55"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-forest via-forest/45 to-forest/20" />
-        <div className="container relative z-10 flex min-h-[380px] flex-col justify-end py-12 sm:min-h-[460px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">Our story</p>
-          <h1 className="mt-2 max-w-2xl font-display text-[38px] leading-[1.08] text-cream sm:text-[54px]">
-            A spice house built around the way Ghana cooks.
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-7 text-cream/75">
-            Melo&apos;s began with a simple frustration: the pepper in the cupboard smelled like dust, and the
-            jollof spice tasted of salt. We started milling our own, in small batches, and never stopped.
-          </p>
-        </div>
-      </div>
-
-      <div className="container py-10 lg:py-14">
-        <Breadcrumbs items={[{ label: "Our story" }]} />
-
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <div className="prose-spice space-y-5 text-[15px] leading-8">
-            <p>
-              We are a small team in Accra with a shared obsession: ingredients that taste like something.
-              Our whole spices are sourced from growers and importers we can name — Tellicherry pepper from
-              the Malabar coast, Ceylon cinnamon from the south of Sri Lanka, nutmeg and cloves from
-              Zanzibar and Indonesia.
+    <div className="overflow-hidden bg-background">
+      {/* 1 — Hero */}
+      <section className="relative border-b border-border bg-background">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
+        <div className="container grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:py-20">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Our story</p>
+            <h1 className="mt-4 font-display text-display-lg text-forest">
+              A spice house built around the way Ghana cooks.
+            </h1>
+            <p className="mt-5 max-w-xl text-[15px] leading-8 text-muted-foreground">
+              Melo&apos;s began with a simple frustration: the pepper in the cupboard smelled like dust, and the
+              jollof spice tasted of salt. We started milling our own, in small batches, and never stopped.
             </p>
-            <p>
-              The blends are ours. Jollof, suya, shito base and berbere are mixed in the proportions we
-              actually use at home, then tested until they hold up in a pot of rice or a tray of grilled
-              chicken. We do not chase trends with a new blend every month; the shelf changes when a harvest
-              or a genuinely better idea arrives.
-            </p>
-            <p>
-              Everything is packed in glass in our Osu studio, labelled with a batch code and a pack date.
-              We ship across Ghana and, through our courier partners, internationally. If you are ever
-              unsure which jar to buy, ask us — the chat in the corner reaches a real person or a grounded
-              catalogue assistant, not a generic script.
-            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-primary-700"
+              >
+                Shop the collection <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/categories"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-6 py-3 text-sm font-semibold text-forest transition hover:border-primary/30 hover:bg-primary/5"
+              >
+                Explore the collection
+              </Link>
+            </div>
+            <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-border pt-6">
+              <div>
+                <dt className="font-display text-2xl text-primary">2019</dt>
+                <dd className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Started in Osu</dd>
+              </div>
+              <div>
+                <dt className="font-display text-2xl text-primary">Small batch</dt>
+                <dd className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Every single jar</dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="relative min-h-[320px] overflow-hidden rounded-3xl bg-sand">
+          <div className="relative min-h-[340px] overflow-hidden rounded-[1.5rem] border border-border sm:min-h-[440px] lg:min-h-[600px]">
+            <Image
+              src="/images/about-spices.jpg"
+              alt="Spices arranged on a table at Melo's Spices"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              className="object-cover"
+            />
+            <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-forest/80 px-4 py-3 text-white backdrop-blur-sm">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.16em]">Freshly milled in Accra</p>
+              <p className="text-[12px] text-white/70">Ground when you cook, not months before</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2 — How it started */}
+      <section className="container py-14 lg:py-20">
+        <SectionHeading
+          eyebrow="How it started"
+          title="Better spices, one jar at a time."
+          description="We are a small team in Accra with a shared obsession: ingredients that taste like something."
+        />
+        <div className="mt-12 grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div className="relative min-h-[360px] overflow-hidden rounded-[1.5rem] border border-border shadow-soft sm:min-h-[440px]">
             <Image
               src="/images/story-cinnamon.jpg"
               alt="Cinnamon quills being handled in the Melo's Spices kitchen"
@@ -93,97 +134,155 @@ export default function AboutPage() {
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-cover"
             />
+            <div className="absolute -bottom-5 -right-5 hidden rounded-2xl bg-accent px-5 py-4 text-forest shadow-lift sm:block">
+              <p className="font-display text-3xl leading-none">100%</p>
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em]">Small-batch packed</p>
+            </div>
+          </div>
+
+          <div>
+            <div className="relative space-y-8">
+              <div className="absolute bottom-3 left-[11px] top-3 w-px bg-border/70" aria-hidden="true" />
+              {milestones.map((milestone) => (
+                <div key={milestone.year} className="relative pl-9">
+                  <span className="absolute -left-9 top-1 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-background shadow-soft">
+                    <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+                  </span>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">{milestone.year}</p>
+                  <h3 className="mt-1 font-display text-xl text-forest">{milestone.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-muted-foreground">{milestone.body}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-9 flex gap-4 rounded-2xl border border-border bg-surface p-5 shadow-soft">
+              <Quote className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+              <p className="font-display text-lg leading-relaxed text-forest">
+                “If it does not smell alive in the jar, it does not go on the shelf.”
+              </p>
+            </div>
           </div>
         </div>
+      </section>
 
-        <section className="mt-16">
-          <p className="label-caps">What we stand for</p>
-          <h2 className="mt-2 font-display text-[30px] leading-tight text-forest sm:text-[38px]">
-            Four rules we do not bend
-          </h2>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2">
-            {values.map((value) => (
-              <div key={value.title} className="rounded-2xl border border-line bg-surface p-5">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-forest/8 text-forest">
-                  <value.icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-3 font-display text-xl text-forest">{value.title}</h3>
-                <p className="mt-1.5 text-sm leading-7 text-stone">{value.body}</p>
+      {/* 3 — What we stand for */}
+      <section className="bg-surface py-14 sm:py-16 lg:py-20">
+        <div className="container">
+          <SectionHeading
+            eyebrow="What we stand for"
+            title="Four rules we do not bend."
+            description="Simple promises that shape what reaches your kitchen."
+          />
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {values.map((value, index) => (
+              <div
+                key={value.title}
+                className="group rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-lift"
+                style={{ animationDelay: `${index * 70}ms` }}
+              >
+                <div className="flex items-start justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                    <value.icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="font-display text-2xl text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+                </div>
+                <h3 className="mt-5 font-display text-xl text-forest">{value.title}</h3>
+                <p className="mt-2 text-sm leading-7 text-muted-foreground">{value.body}</p>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="mt-16 rounded-3xl bg-cream p-6 sm:p-10">
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      {/* 4 — Studio band */}
+      <section className="container pb-14 lg:pb-20">
+        <div className="relative overflow-hidden rounded-[32px] bg-forest px-6 py-10 text-white sm:px-10 lg:px-14 lg:py-14">
+          <div className="pointer-events-none absolute inset-0">
+            <div className="absolute -right-24 -top-28 h-72 w-72 rounded-full bg-secondary/25 blur-3xl" />
+            <div className="absolute -bottom-32 left-[-8%] h-80 w-80 rounded-full bg-primary/30 blur-3xl" />
+          </div>
+          <div className="relative grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14">
             <div>
-              <p className="label-caps">Visit the studio</p>
-              <h2 className="mt-2 font-display text-[28px] leading-tight text-forest sm:text-[34px]">
-                Come smell before you buy.
-              </h2>
-              <p className="mt-2 max-w-lg text-sm leading-7 text-stone">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">Visit the studio</p>
+              <h2 className="mt-3 font-display text-display-sm text-white">Come smell before you buy.</h2>
+              <p className="mt-4 max-w-lg text-sm leading-7 text-white/70">
                 Our Osu studio is open for pickup and tasting on weekdays. Order online and choose pickup at
-                checkout, or come in and ask what is freshest this week.
+                checkout, or come in and ask what is freshest this week. If you are ever unsure which jar to buy,
+                ask us — the chat in the corner reaches a real person.
               </p>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-cream transition-colors hover:bg-primary-700"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-forest transition hover:bg-accent"
                 >
-                  Contact us <ArrowRight className="h-4 w-4" />
+                  Contact us <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/shop"
-                  className="inline-flex h-11 items-center rounded-full border border-forest/25 px-5 text-sm font-semibold text-forest hover:bg-forest/5"
+                  className="inline-flex h-11 items-center rounded-full border border-border px-6 text-sm font-semibold text-white transition hover:border-accent hover:text-accent"
                 >
-                  Browse the pantry
+                  Browse the collection
                 </Link>
               </div>
             </div>
-            <dl className="grid grid-cols-2 gap-4 text-sm">
-              <div className="rounded-xl bg-surface p-4">
-                <dt className="text-stone">Founded</dt>
-                <dd className="mt-1 font-display text-2xl text-forest">2019</dd>
-              </div>
-              <div className="rounded-xl bg-surface p-4">
-                <dt className="text-stone">Kitchen</dt>
-                <dd className="mt-1 font-display text-2xl text-forest">Osu, Accra</dd>
-              </div>
-              <div className="rounded-xl bg-surface p-4">
-                <dt className="text-stone">Spices on shelf</dt>
-                <dd className="mt-1 font-display text-2xl text-forest">18</dd>
-              </div>
-              <div className="rounded-xl bg-surface p-4">
-                <dt className="text-stone">Delivering to</dt>
-                <dd className="mt-1 font-display text-2xl text-forest">Ghana + intl.</dd>
-              </div>
+
+            <dl className="grid grid-cols-2 gap-3">
+              {studioFacts.map((fact) => (
+                <div key={fact.label} className="rounded-2xl border border-border/10 bg-white/5 p-5">
+                  <fact.icon className="h-5 w-5 text-accent" aria-hidden="true" />
+                  <dt className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
+                    {fact.label}
+                  </dt>
+                  <dd className="mt-1 font-display text-2xl text-white">{fact.value}</dd>
+                </div>
+              ))}
             </dl>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="mt-16">
-          <SectionHeading
-            eyebrow="Keep exploring"
-            title="From the same kitchen"
-            href="/best-sellers"
-            linkLabel="Shop best sellers"
-          />
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <Link href="/categories" className="rounded-2xl border border-line bg-surface p-5 hover:border-forest/30">
-              <p className="font-display text-lg text-forest">Browse by category</p>
-              <p className="mt-1 text-sm text-stone">Seven shelves, from whole spices to gift sets.</p>
+      {/* 5 — Keep exploring */}
+      <section className="container pb-14 lg:pb-20">
+        <SectionHeading
+          eyebrow="Keep exploring"
+          title="From the same kitchen"
+          href="/best-sellers"
+          linkLabel="Shop best sellers"
+        />
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {[
+            {
+              href: "/categories",
+              title: "Browse by category",
+              body: "Seven categories, from whole spices to gift sets.",
+            },
+            {
+              href: "/policies/shipping",
+              title: "Delivery & returns",
+              body: "Timelines, charges and how to start a return.",
+            },
+            {
+              href: "/contact",
+              title: "Talk to us",
+              body: "Questions about a blend, an allergen or an order.",
+            },
+          ].map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className="group flex flex-col justify-between rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift"
+            >
+              <div>
+                <p className="font-display text-xl text-forest">{card.title}</p>
+                <p className="mt-2 text-sm leading-7 text-muted-foreground">{card.body}</p>
+              </div>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-primary">
+                Explore <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
             </Link>
-            <Link href="/policies/shipping" className="rounded-2xl border border-line bg-surface p-5 hover:border-forest/30">
-              <p className="font-display text-lg text-forest">Delivery & returns</p>
-              <p className="mt-1 text-sm text-stone">Timelines, charges and how to start a return.</p>
-            </Link>
-            <Link href="/contact" className="rounded-2xl border border-line bg-surface p-5 hover:border-forest/30">
-              <p className="font-display text-lg text-forest">Talk to us</p>
-              <p className="mt-1 text-sm text-stone">Questions about a blend, an allergen or an order.</p>
-            </Link>
-          </div>
-        </section>
-      </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

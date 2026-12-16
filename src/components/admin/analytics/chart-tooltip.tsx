@@ -17,7 +17,7 @@ export function TooltipCard({
   return (
     <div
       className={cn(
-        "w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface px-3 py-2.5 text-left shadow-lift xl:w-64 xl:px-3.5 xl:py-3",
+        "w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-surface px-3 py-2.5 text-left shadow-lift xl:w-64 xl:px-3.5 xl:py-3",
         className,
       )}
     >
@@ -43,7 +43,7 @@ export function TooltipRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-4 text-[13px] leading-5">
-      <span className="flex min-w-0 items-center gap-1.5 text-stone">
+      <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
         <span
           aria-hidden="true"
           className="h-0.5 w-3 shrink-0 rounded-full"
@@ -62,6 +62,6 @@ export function TooltipRow({
 
 export function TooltipFooter({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-1.5 border-t border-line/70 pt-1.5 text-[12px] leading-5 text-stone">{children}</p>
+    <p className="mt-1.5 border-t border-border/70 pt-1.5 text-[12px] leading-5 text-muted-foreground">{children}</p>
   );
 }

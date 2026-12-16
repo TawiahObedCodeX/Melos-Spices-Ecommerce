@@ -4,10 +4,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Flame,
   Leaf,
+  Package,
+  ShieldCheck,
   Sparkles,
-  Sprout,
   Truck,
 } from "lucide-react";
 import { or } from "@prisma/orm-postgres/orm-client";
@@ -24,28 +24,28 @@ export const revalidate = 120;
 
 const WHY = [
   {
-    icon: Sprout,
+    icon: Leaf,
     title: "Quality ingredients",
-    text: "Sourced from growers and importers we can name, then bought in small lots at the height of the season.",
-  },
-  {
-    icon: Flame,
-    title: "Authentic flavours",
-    text: "West African blends mixed the way they are actually cooked — jollof, suya, shito and berbere with real heat.",
+    text: "Carefully sourced spices selected for aroma, purity, and honest flavour.",
   },
   {
     icon: Sparkles,
     title: "Carefully selected",
-    text: "Every whole spice is inspected, smelled and tasted before it earns a place on our shelf.",
+    text: "Small-batch choices that earn their place in real everyday cooking.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Authentic flavours",
+    text: "Blends and whole spices that taste vibrant, warm, and true to their roots.",
   },
   {
     icon: Truck,
     title: "Reliable delivery",
-    text: "Packed the day it is milled, dispatched across Ghana, and tracked from our Osu studio to your kitchen.",
+    text: "Thoughtful packing and dependable delivery from our kitchen to yours.",
   },
 ];
 
-const TRUST_POINTS = ["Small-batch", "Milled in Accra", "Ghana-wide delivery"];
+const TRUST_POINTS = ["Premium quality", "Small-batch selection", "Delivered with care"];
 
 export default async function HomePage() {
   const [featured, bestSellers, categories, promotions, reviews] = await Promise.all([
@@ -72,15 +72,14 @@ export default async function HomePage() {
       .all(),
   ]);
 
-  const heroProduct = featured.find((product) => product.imageUrl) ?? null;
+  const heroProduct = featured.find((product) => product.imageUrl) ?? bestSellers[0] ?? null;
   const heroImage = heroProduct?.imageUrl ?? "/images/hero-spices.jpg";
   const secondaryCategoryImages = new Map(
     categories.map((category) => [category.slug, category.imageUrl]),
   );
-  const shelfCategories = categories.slice(0, 5);
-  const showcase = bestSellers.length > 0 ? bestSellers : featured.slice(0, 4);
+  const shelfCategories = categories.slice(0, 4);
+  const showcase = (bestSellers.length > 0 ? bestSellers : featured).slice(0, 4);
   const primaryPromo = promotions[0] ?? null;
-  const secondaryPromo = promotions[1] ?? null;
 
   const testimonials: TestimonialItem[] = reviews.flatMap((review) => {
     if (!review.product) return [];
@@ -108,44 +107,29 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1 — Editorial hero */}
+      {/* 1 — Hero */}
       <section className="relative overflow-hidden bg-background">
-        <div
-          className="pointer-events-none absolute inset-0 grain opacity-60"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full border border-secondary/15"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -left-24 bottom-0 h-56 w-56 rounded-full bg-sand/70 blur-3xl"
-          aria-hidden="true"
-        />
-
-        <div className="container relative grid items-center gap-12 py-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:py-20 xl:py-24">
-          <div className="animate-fade-up">
-            <p className="eyebrow">A world of flavour · Accra</p>
-            <h1 className="mt-5 font-display text-display-xl uppercase text-forest">
-              Bring your
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[72%] bg-[linear-gradient(180deg,#F3EEE6_0%,#F7F5F0_100%)]" aria-hidden="true" />
+        <div className="container relative grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:py-20 xl:py-24">
+          <Reveal className="max-w-2xl">
+            <p className="eyebrow">Melo&apos;s Spices · Modern spice boutique</p>
+            <h1 className="mt-5 font-display text-display-xl text-forest">
+              A little spice.
               <br />
-              kitchen to <span className="italic text-primary">life.</span>
+              <span className="italic text-primary">A lot of magic.</span>
             </h1>
-            <p className="mt-6 max-w-lg text-[15px] leading-7 text-stone sm:text-base">
-              Discover the richness of authentic African spices — sun-dried chillies, whole Ceylon cinnamon,
-              and blends toasted and milled in small batches. Every meal becomes an occasion.
+            <p className="mt-6 max-w-xl text-[15px] leading-8 text-muted-foreground sm:text-[17px]">
+              Discover beautiful flavours, carefully selected spices and seasonings that make every meal
+              unforgettable.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
               <Link href="/shop" className={cn(buttonVariants({ variant: "primary", size: "lg" }), "gap-2")}>
-                Shop our spices
+                Explore our collection
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link
-                href="/categories"
-                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "bg-background/60")}
-              >
-                Explore our collection
+              <Link href="/about" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+                Discover our story
               </Link>
             </div>
 
@@ -154,157 +138,119 @@ export default async function HomePage() {
                 <span className="flex items-center gap-2">
                   <RatingStars value={reviewAverage} count={testimonials.length} size={13} />
                 </span>
-              ) : null}
-              <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone">
+              ) : (
+                <span className="text-[12px] font-medium tracking-[0.02em] text-muted-foreground">
+                  Loved by home cooks across Ghana
+                </span>
+              )}
+              <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 {TRUST_POINTS.map((point, index) => (
                   <li key={point} className="flex items-center gap-2">
-                    {index > 0 ? (
-                      <span className="h-1 w-1 rounded-full bg-secondary/60" aria-hidden="true" />
-                    ) : null}
+                    {index > 0 ? <span className="h-1 w-1 rounded-full bg-primary/40" aria-hidden="true" /> : null}
                     <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                     {point}
                   </li>
                 ))}
               </ul>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[9rem] rounded-b-2xl border border-border bg-sand shadow-lift sm:aspect-[5/5] lg:aspect-[4/4.7]">
+          <Reveal className="relative mx-auto w-full max-w-[620px] lg:max-w-none" delay={80}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-border bg-sand shadow-lift sm:aspect-[5/6]">
               <Image
                 src={heroImage}
-                alt="A warm arrangement of whole and ground spices at Melo's Spices"
+                alt="A premium arrangement of Melo's spices"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 48vw"
                 className="object-cover"
               />
-              <div
-                className="absolute inset-0 bg-linear-to-t from-forest/45 via-transparent to-transparent"
-                aria-hidden="true"
-              />
-              <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
-                <div className="spice-seal h-24 w-24 border-accent/70 bg-forest/90 backdrop-blur sm:h-28 sm:w-28">
-                  <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
-                  <span className="mt-1 font-display text-[13px] leading-tight text-cream">Milled fresh</span>
-                  <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.22em] text-cream/70">
-                    Accra · weekly
-                  </span>
-                </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-forest/35 via-transparent to-transparent" aria-hidden="true" />
+              <div className="absolute left-4 top-4 rounded-full border border-white/60 bg-surface/92 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-forest shadow-soft backdrop-blur sm:left-6 sm:top-6">
+                Carefully selected
               </div>
             </div>
 
-            {heroProduct ? (
-              <Link
-                href={`/product/${heroProduct.slug}`}
-                className="group absolute -bottom-5 left-3 flex max-w-[290px] items-center gap-3 rounded-2xl border border-border bg-surface/95 p-3 shadow-lift backdrop-blur transition-transform duration-300 hover:-translate-y-1 sm:left-5 sm:p-3.5"
-              >
-                {heroProduct.imageUrl ? (
-                  <span className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-sand">
-                    <Image
-                      src={heroProduct.imageUrl}
-                      alt=""
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                    />
+            <div className="mt-4 grid grid-cols-[1fr_auto] gap-4 sm:absolute sm:-bottom-7 sm:left-6 sm:right-6 sm:mt-0">
+              {heroProduct ? (
+                <Link
+                  href={`/product/${heroProduct.slug}`}
+                  className="group flex items-center gap-4 rounded-2xl border border-border bg-surface/96 p-4 shadow-lift backdrop-blur transition-transform duration-300 hover:-translate-y-1"
+                >
+                  {heroProduct.imageUrl ? (
+                    <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-sand">
+                      <Image src={heroProduct.imageUrl} alt="" fill sizes="80px" className="object-cover" />
+                    </span>
+                  ) : null}
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Featured spice</span>
+                    <span className="mt-1 block truncate font-display text-[22px] leading-tight text-forest">{heroProduct.name}</span>
+                    <span className="mt-2 flex items-center gap-2 text-[13px] font-semibold text-forest">
+                      {formatMoney(Number(heroProduct.price))}
+                      <ArrowUpRight className="h-3.5 w-3.5 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
                   </span>
-                ) : null}
-                <span className="min-w-0">
-                  <span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-secondary">
-                    This week&apos;s jar
-                  </span>
-                  <span className="mt-0.5 block truncate font-display text-[15px] leading-tight text-forest">
-                    {heroProduct.name}
-                  </span>
-                  <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold text-primary">
-                    {formatMoney(Number(heroProduct.price))}
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
-                </span>
-              </Link>
-            ) : null}
-
-            <span
-              className="pointer-events-none absolute -left-5 top-16 hidden h-24 w-24 rounded-full border border-dashed border-secondary/40 lg:block"
-              aria-hidden="true"
-            />
-          </div>
+                </Link>
+              ) : <div />}
+              <div className="hidden items-center justify-center rounded-2xl border border-border bg-surface/96 px-6 py-4 text-center shadow-soft backdrop-blur sm:flex">
+                <div>
+                  <p className="font-display text-2xl text-primary">Pure</p>
+                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Flavour first</p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* 2 — Shop by category */}
       <section className="bg-surface py-16 lg:py-24">
         <div className="container">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-xl">
               <p className="eyebrow">Shop by category</p>
-              <h2 className="mt-2.5 font-display text-display-sm text-forest">
-                Every shelf, a different fire.
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-stone">
-                From whole pods and bark to blends built for the pot — start with the way you cook.
+              <h2 className="mt-3 font-display text-display-md text-forest">Find your flavour.</h2>
+              <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+                Explore the shelves, from everyday essentials to bold blends made for memorable meals.
               </p>
             </div>
-            <Link
-              href="/categories"
-              className="group inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-primary hover:text-primary-700"
-            >
+            <Link href="/categories" className="group inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-primary hover:text-primary-700">
               All categories
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
-          <Reveal className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
-            {shelfCategories.map((category, index) => {
-              const large = index === 0;
-              return (
-                <Link
-                  key={category.id}
-                  href={`/category/${category.slug}`}
-                  className={cn(
-                    "group relative flex min-h-[220px] overflow-hidden rounded-2xl border border-border/50 bg-sand",
-                    large && "sm:col-span-2 lg:col-span-2 lg:row-span-2 lg:min-h-[420px]",
-                  )}
-                >
-                  {category.imageUrl ? (
-                    <Image
-                      src={category.imageUrl}
-                      alt={category.name}
-                      fill
-                      sizes={large ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 100vw, 25vw"}
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      priority={index < 2}
-                    />
-                  ) : null}
-                  <div
-                    className="absolute inset-0 bg-linear-to-t from-forest/90 via-forest/30 to-forest/5"
-                    aria-hidden="true"
+          <Reveal className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {shelfCategories.map((category, index) => (
+              <Link
+                key={category.id}
+                href={`/category/${category.slug}`}
+                className="group relative flex min-h-[340px] overflow-hidden rounded-[1.5rem] border border-border bg-sand"
+              >
+                {category.imageUrl ? (
+                  <Image
+                    src={category.imageUrl}
+                    alt={category.name}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    priority={index < 2}
                   />
-                  <div className="relative z-10 mt-auto flex w-full items-end justify-between gap-3 p-5 text-cream sm:p-6">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
-                        {category._count.products} product{category._count.products === 1 ? "" : "s"}
-                      </p>
-                      <h3 className={cn("mt-1.5 font-display leading-tight", large ? "text-[28px] sm:text-[34px]" : "text-[20px]")}>
-                        {category.name}
-                      </h3>
-                      <p
-                        className={cn(
-                          "mt-1 max-w-sm text-[12px] leading-relaxed text-cream/70",
-                          large ? "line-clamp-2" : "line-clamp-1",
-                        )}
-                      >
-                        {category.description}
-                      </p>
-                    </div>
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream/25 bg-cream/10 text-cream backdrop-blur transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-forest-900">
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+                ) : null}
+                <div className="absolute inset-0 bg-gradient-to-t from-forest/80 via-forest/20 to-transparent" aria-hidden="true" />
+                <div className="relative z-10 mt-auto w-full p-6 text-white">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/75">{category._count.products} products</p>
+                  <h3 className="mt-2 font-display text-[30px] leading-tight">{category.name}</h3>
+                  {category.description ? (
+                    <p className="mt-2 line-clamp-2 max-w-xs text-[13px] leading-6 text-white/75">{category.description}</p>
+                  ) : null}
+                  <span className="mt-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+                    Explore
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+            ))}
           </Reveal>
         </div>
       </section>
@@ -312,27 +258,22 @@ export default async function HomePage() {
       {/* 3 — Best sellers */}
       <section className="bg-background py-16 lg:py-24">
         <div className="container">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-xl">
-              <p className="eyebrow">The house favourites</p>
-              <h2 className="mt-2.5 font-display text-display-sm text-forest">
-                Best sellers, still warm from the mill.
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-stone">
-                The jars our customers reorder — chosen for aroma, honesty and the way they change a dish.
+              <p className="eyebrow">Best sellers</p>
+              <h2 className="mt-3 font-display text-display-md text-forest">The flavours people come back for.</h2>
+              <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+                A considered selection of customer favourites, chosen for aroma, quality, and everyday versatility.
               </p>
             </div>
-            <Link
-              href="/best-sellers"
-              className="group inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-primary hover:text-primary-700"
-            >
+            <Link href="/best-sellers" className="group inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-primary hover:text-primary-700">
               Shop best sellers
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
           {showcase.length > 0 ? (
-            <Reveal className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4 lg:gap-x-6">
+            <Reveal className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-7">
               {showcase.map((product, index) => (
                 <ProductCard key={product.id} product={product} priority={index < 2} />
               ))}
@@ -340,286 +281,208 @@ export default async function HomePage() {
           ) : null}
 
           <div className="mt-10 flex justify-center">
-            <Link
-              href="/shop"
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "bg-background")}
-            >
-              Browse the full pantry
+            <Link href="/shop" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+              Browse the full collection
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 4 — Brand storytelling */}
+      {/* 4 — Brand story */}
       <section className="relative overflow-hidden bg-sand py-16 lg:py-24">
-        <div className="pointer-events-none absolute inset-0 grain opacity-50" aria-hidden="true" />
         <Reveal className="container relative grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-          <div className="relative mx-auto w-full max-w-[520px]">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/70 bg-background shadow-soft">
+          <div className="relative mx-auto w-full max-w-[540px]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-soft">
               <Image
                 src="/images/story-cinnamon.jpg"
-                alt="Cinnamon quills and dried botanicals being handled in the Melo's Spices kitchen"
+                alt="Warm spices and botanicals prepared with care"
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
                 className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-6 -right-2 w-[46%] overflow-hidden rounded-2xl border-4 border-sand bg-background shadow-lift sm:-right-6">
+            <div className="absolute -bottom-6 -right-2 w-[44%] overflow-hidden rounded-[1.25rem] border-[6px] border-sand bg-surface shadow-lift sm:-right-6">
               <div className="relative aspect-square">
                 <Image
                   src={secondaryCategoryImages.get("whole-spices") ?? "/images/about-spices.jpg"}
-                  alt="Whole spices in the Melo's Spices studio"
+                  alt="Whole spices from the Melo's collection"
                   fill
                   sizes="220px"
                   className="object-cover"
                 />
               </div>
             </div>
-            <div className="absolute -left-3 -top-4 hidden h-20 w-20 items-center justify-center rounded-full border border-primary/20 bg-background/90 text-center shadow-soft backdrop-blur sm:flex">
-              <p className="font-display text-[12px] leading-tight text-primary">
-                Est.
-                <br />
-                2019
-              </p>
-            </div>
           </div>
 
           <div>
             <p className="eyebrow">Our story</p>
-            <h2 className="mt-2.5 font-display text-display-md text-forest">
-              Flavour with a <span className="italic text-primary">passport.</span>
+            <h2 className="mt-3 font-display text-display-md text-forest">
+              Made for kitchens that <span className="italic text-primary">love flavour.</span>
             </h2>
-            <div className="mt-5 space-y-4 text-[15px] leading-8 text-stone">
+            <div className="mt-6 space-y-4 text-[15px] leading-8 text-muted-foreground">
               <p>
-                Melo&apos;s began in a small Osu kitchen with a simple frustration: the pepper in the cupboard
-                smelled of dust, and the jollof spice tasted mostly of salt.
+                Melo&apos;s Spices is built around a simple belief: good food deserves ingredients that feel special.
+                We bring together beautiful spices and seasonings chosen for aroma, colour, and character.
               </p>
               <p>
-                So we started buying whole — Tellicherry pepper from the Malabar coast, Ceylon cinnamon from
-                southern Sri Lanka, cloves from Zanzibar — and milling it ourselves, in small batches, the same
-                week it ships. Then we built blends around the way Ghana actually cooks.
+                From everyday staples to distinctive blends, every product is selected to help you cook with confidence
+                and make meals worth gathering around.
               </p>
-              <p className="border-l-2 border-secondary pl-4 font-display text-[19px] italic leading-relaxed text-forest">
-                “If it does not earn a place on the stove, it does not earn a place on our shelf.”
+              <p className="border-l-2 border-primary/40 pl-5 font-display text-[24px] italic leading-snug text-forest">
+                “A little spice. A lot of magic.”
               </p>
             </div>
 
-            <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-border/70 pt-6">
+            <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-border pt-6">
               {[
-                ["18", "spices on shelf"],
-                ["7", "house shelves"],
-                ["GHS 500+", "free delivery"],
+                [String(categories.length || 7), "Curated categories"],
+                ["Premium", "Selection"],
+                ["Ghana", "Delivered with care"],
               ].map(([value, label]) => (
                 <div key={label}>
-                  <dt className="font-display text-[26px] leading-none text-primary">{value}</dt>
-                  <dd className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone">
-                    {label}
-                  </dd>
+                  <dt className="font-display text-[28px] leading-none text-primary">{value}</dt>
+                  <dd className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</dd>
                 </div>
               ))}
             </dl>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/about" className={cn(buttonVariants({ variant: "primary" }), "gap-2")}>
                 Read our story
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link
-                href="/contact"
-                className="inline-flex h-11 items-center rounded-full border border-forest/20 px-6 text-sm font-semibold text-forest transition-colors hover:border-primary hover:text-primary"
-              >
-                Visit the studio
+              <Link href="/contact" className={cn(buttonVariants({ variant: "ghost" }), "px-0 text-forest hover:bg-transparent")}> 
+                Contact us
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
         </Reveal>
       </section>
 
-      {/* 5 — Promotional banner */}
-      {primaryPromo ? (
-        <section className="bg-background py-16 lg:py-24">
-          <div className="container">
-            <div className="overflow-hidden rounded-3xl bg-primary text-cream shadow-lift">
-              <Reveal className="grid items-stretch lg:grid-cols-[1.1fr_0.9fr]">
-                <div className="relative flex flex-col justify-center p-7 sm:p-10 lg:p-14">
-                  <div
-                    className="pointer-events-none absolute inset-0 grain-light opacity-60"
-                    aria-hidden="true"
-                  />
-                  <div className="relative">
-                    <p className="inline-flex items-center gap-2 rounded-full border border-cream/25 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
-                      <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                      {primaryPromo.name}
-                    </p>
-                    <h2 className="mt-5 max-w-xl font-display text-[34px] leading-[1.05] text-cream sm:text-[46px] lg:text-[54px]">
-                      The pot deserves better spice.
-                    </h2>
-                    <p className="mt-4 max-w-md text-sm leading-7 text-cream/75 sm:text-[15px]">
-                      {primaryPromo.description ??
-                        "Build the perfect pot with our house jollof blend and Tellicherry pepper."}
-                    </p>
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
-                      <Link
-                        href={primaryPromo.bannerUrl ?? "/shop"}
-                        className={cn(buttonVariants({ variant: "gold", size: "lg" }), "gap-2")}
-                      >
-                        Shop the edit
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/60">
-                        Limited harvest · while stock lasts
-                      </span>
-                    </div>
-                  </div>
+      {/* 5 — Featured collection / promotion */}
+      <section className="bg-background py-16 lg:py-24">
+        <div className="container">
+          <div className="overflow-hidden rounded-[2rem] border border-border bg-surface shadow-soft">
+            <Reveal className="grid items-stretch lg:grid-cols-[1.05fr_0.95fr]">
+              <div className="relative flex flex-col justify-center p-8 sm:p-10 lg:p-14">
+                <p className="eyebrow">{primaryPromo ? primaryPromo.name : "Featured collection"}</p>
+                <h2 className="mt-4 max-w-xl font-display text-display-md text-forest">
+                  {primaryPromo ? "A special reason to restock." : "Bring something beautiful to the table."}
+                </h2>
+                <p className="mt-4 max-w-lg text-[15px] leading-8 text-muted-foreground">
+                  {primaryPromo?.description ?? "Discover a handpicked collection of spices and blends designed to make everyday cooking feel a little more special."}
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link href={primaryPromo?.bannerUrl ?? "/shop"} className={cn(buttonVariants({ variant: "primary", size: "lg" }), "gap-2")}>
+                    Shop the collection
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    {primaryPromo ? "Limited time offer" : "Curated for your collection"}
+                  </span>
                 </div>
-                <div className="relative min-h-65 overflow-hidden lg:min-h-105">
-                  {primaryPromo.bannerImage ? (
-                    <Image
-                      src={primaryPromo.bannerImage}
-                      alt={primaryPromo.name}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 45vw"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <Image
-                      src="/images/products/jollof-blend.jpg"
-                      alt=""
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 45vw"
-                      className="object-cover"
-                    />
-                  )}
-                  <div
-                    className="absolute inset-0 bg-linear-to-t from-primary/40 via-transparent to-transparent lg:bg-linear-to-r lg:from-primary/30 lg:to-transparent"
-                    aria-hidden="true"
-                  />
-                </div>
-              </Reveal>
-            </div>
-
-            {secondaryPromo ? (
-              <Link
-                href={secondaryPromo.bannerUrl ?? "/gift-sets"}
-                className="group mt-3 flex flex-col gap-4 rounded-2xl border border-border bg-forest p-4 text-cream transition-colors hover:border-accent/50 sm:flex-row sm:items-center sm:p-5"
-              >
-                {secondaryPromo.bannerImage ? (
-                  <span className="relative h-20 w-full shrink-0 overflow-hidden rounded-xl bg-sand sm:h-20 sm:w-24">
-                    <Image
-                      src={secondaryPromo.bannerImage}
-                      alt=""
-                      fill
-                      sizes="96px"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </span>
-                ) : null}
-                <span className="min-w-0 flex-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
-                    Also in season
-                  </span>
-                  <span className="mt-1 block font-display text-[21px] leading-tight">{secondaryPromo.name}</span>
-                  <span className="mt-0.5 block line-clamp-1 text-[13px] text-cream/60">
-                    {secondaryPromo.description}
-                  </span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                  Discover
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </span>
-              </Link>
-            ) : null}
+              </div>
+              <div className="relative min-h-[300px] bg-sand lg:min-h-full">
+                <Image
+                  src={primaryPromo?.bannerImage ?? "/images/products/jollof-blend.jpg"}
+                  alt={primaryPromo?.name ?? "Featured Melo's Spices collection"}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className="object-cover"
+                />
+              </div>
+            </Reveal>
           </div>
-        </section>
-      ) : null}
+        </div>
+      </section>
 
-      {/* 6 — Why Melo's */}
+      {/* 6 — Why choose */}
       <section className="bg-surface py-16 lg:py-24">
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow justify-center">Why Melo&apos;s</p>
-            <h2 className="mt-2.5 font-display text-display-sm text-forest">
-              Four things we refuse to compromise.
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-stone">
-              From the way a spice is grown to the jar it travels in, every choice is made for flavour.
+            <p className="eyebrow justify-center">Why choose Melo&apos;s Spices</p>
+            <h2 className="mt-3 font-display text-display-md text-forest">Thoughtful details in every jar.</h2>
+            <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+              A premium spice experience should feel simple, trustworthy, and full of flavour.
             </p>
           </div>
-
-          <Reveal className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY.map((item, index) => (
-              <div key={item.title} className="group border-t border-border pt-5">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/8 text-primary transition-colors group-hover:bg-primary group-hover:text-cream">
-                    <item.icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="font-display text-2xl text-border">0{index + 1}</span>
-                </div>
-                <h3 className="mt-4 font-display text-[21px] leading-snug text-forest">{item.title}</h3>
-                <p className="mt-1.5 text-[13px] leading-6 text-stone">{item.text}</p>
+          <Reveal className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {WHY.map((item) => (
+              <div key={item.title} className="rounded-[1.5rem] border border-border bg-background p-7 shadow-soft">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary/8 text-primary">
+                  <item.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 font-display text-[26px] leading-tight text-forest">{item.title}</h3>
+                <p className="mt-3 text-[14px] leading-7 text-muted-foreground">{item.text}</p>
               </div>
             ))}
           </Reveal>
         </div>
       </section>
 
-      {/* 7 — Customer testimonials */}
-      {testimonials.length > 0 ? (
-        <section className="relative overflow-hidden bg-sand py-16 lg:py-24">
-          <div className="pointer-events-none absolute inset-0 grain opacity-40" aria-hidden="true" />
-          <Reveal className="container relative max-w-3xl text-center">
-            <p className="eyebrow justify-center">From the kitchen table</p>
-            <h2 className="mt-2.5 font-display text-display-sm text-forest">
-              What cooks tell us.
-            </h2>
-            <TestimonialCarousel items={testimonials} />
-          </Reveal>
-        </section>
-      ) : null}
+      {/* 7 — Reviews */}
+      <section className="bg-background py-16 lg:py-24">
+        <div className="container">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow justify-center">Customer reviews</p>
+            <h2 className="mt-3 font-display text-display-md text-forest">Loved in real kitchens.</h2>
+            <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+              {testimonials.length > 0
+                ? "Real words from customers who cook with Melo's Spices."
+                : "Our reviews will appear here as customers share their experience."}
+            </p>
+          </div>
+          {testimonials.length > 0 ? (
+            <div className="mx-auto mt-4 max-w-4xl">
+              <TestimonialCarousel items={testimonials} />
+            </div>
+          ) : (
+            <div className="mx-auto mt-10 max-w-2xl rounded-[1.5rem] border border-dashed border-border bg-surface px-6 py-12 text-center">
+              <p className="font-display text-2xl text-forest">Be the first to share a review.</p>
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">Once customers leave approved reviews, they will be featured here.</p>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* 8 — Newsletter */}
-      <section id="newsletter" className="bg-background py-16 lg:py-24">
+      <section className="bg-sand py-16 lg:py-20">
         <div className="container">
-          <Reveal className="relative overflow-hidden rounded-3xl bg-forest px-6 py-10 text-cream shadow-lift sm:px-10 lg:px-14 lg:py-14">
-            <div className="pointer-events-none absolute inset-0 grain-light opacity-60" aria-hidden="true" />
-            <div
-              className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border border-accent/20"
-              aria-hidden="true"
-            />
-            <div className="relative grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14">
-              <div>
-                <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
-                  <Leaf className="h-4 w-4" aria-hidden="true" />
-                  Join the spice list
-                </p>
-                <h2 className="mt-3 max-w-md font-display text-[32px] leading-[1.08] text-cream sm:text-[42px]">
-                  Good flavour, delivered.
-                </h2>
-                <p className="mt-3 max-w-md text-sm leading-7 text-cream/70">
-                  Recipes, harvest notes and first access to new blends — written from our kitchen in Accra,
-                  never more than twice a month.
-                </p>
-                <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-cream/60">
-                  {["Early access", "Recipe notes", "No noise"].map((point) => (
-                    <li key={point} className="flex items-center gap-1.5">
-                      <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <NewsletterForm tone="dark" />
-                <p className="mt-3 text-[10px] leading-relaxed text-cream/40">
-                  By subscribing you agree to our{" "}
-                  <Link href="/policies/privacy" className="underline underline-offset-2 hover:text-cream/70">
-                    privacy policy
-                  </Link>
-                  . Unsubscribe at any time.
-                </p>
-              </div>
+          <div className="grid items-center gap-8 rounded-[2rem] border border-border bg-surface p-8 shadow-soft lg:grid-cols-[1fr_auto] lg:p-12">
+            <div className="max-w-xl">
+              <p className="eyebrow">Join the table</p>
+              <h2 className="mt-3 font-display text-display-sm text-forest">A little flavour, in your inbox.</h2>
+              <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+                Get new arrivals, recipes, and occasional offers from Melo&apos;s Spices.
+              </p>
             </div>
-          </Reveal>
+            <div className="w-full lg:w-[440px]">
+              <NewsletterForm />
+              <p className="mt-3 text-[11px] leading-6 text-muted-foreground">
+                By subscribing you agree to our{" "}
+                <Link href="/policies/privacy" className="underline underline-offset-2 hover:text-primary">privacy policy</Link>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9 — Trust strip */}
+      <section className="border-t border-border bg-background py-8">
+        <div className="container grid gap-4 text-sm text-muted-foreground sm:grid-cols-3">
+          {[
+            { icon: Package, text: "Carefully packed for freshness" },
+            { icon: ShieldCheck, text: "Secure checkout with Paystack" },
+            { icon: Truck, text: "Reliable delivery across Ghana" },
+          ].map((item) => (
+            <div key={item.text} className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/8 text-primary">
+                <item.icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="font-medium text-forest">{item.text}</span>
+            </div>
+          ))}
         </div>
       </section>
     </>

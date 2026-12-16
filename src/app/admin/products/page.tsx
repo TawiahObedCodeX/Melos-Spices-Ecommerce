@@ -60,7 +60,7 @@ export default async function AdminProductsPage({
         title="Products"
         description="Create, edit and archive products. Stock changes made here feed the same inventory records used at checkout."
         actions={
-          <Link href="/admin/products/new" className="inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-[13px] font-semibold text-cream">
+          <Link href="/admin/products/new" className="inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-[13px] font-semibold text-white">
             <Plus className="h-4 w-4" /> New product
           </Link>
         }
@@ -68,20 +68,20 @@ export default async function AdminProductsPage({
       <AdminNotice saved={query.saved} error={query.error} />
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/products">
-        <input name="q" defaultValue={q} placeholder="Search name or SKU" className="h-10 min-w-[220px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none" />
-        <select name="status" defaultValue={status ?? ""} className="h-10 rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none">
+        <input name="q" defaultValue={q} placeholder="Search name or SKU" className="h-10 min-w-[220px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm focus:border-primary focus:outline-none" />
+        <select name="status" defaultValue={status ?? ""} className="h-10 rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none">
           <option value="">All statuses</option>
           <option value="ACTIVE">Active</option>
           <option value="DRAFT">Draft</option>
           <option value="ARCHIVED">Archived</option>
         </select>
-        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-cream">Filter</button>
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-white">Filter</button>
       </form>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-[13px]">
-            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
+            <thead className="bg-background text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-semibold">Product</th>
                 <th className="px-3 py-3 font-semibold">Category</th>
@@ -92,16 +92,16 @@ export default async function AdminProductsPage({
                 <th className="px-4 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-border">
               {products.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-stone">No products match this filter.</td>
+                  <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No products match this filter.</td>
                 </tr>
               ) : (
                 products.map((product) => {
                   const stock = product.variants.reduce((sum, variant) => sum + (variant.inventory?.quantity ?? 0), 0);
                   return (
-                    <tr key={product.id} className="hover:bg-cream/40">
+                    <tr key={product.id} className="hover:bg-background/80">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="relative h-11 w-10 shrink-0 overflow-hidden rounded-md bg-sand">
@@ -109,29 +109,29 @@ export default async function AdminProductsPage({
                           </div>
                           <div className="min-w-0">
                             <Link href={`/admin/products/${product.id}`} className="block truncate font-medium text-forest hover:underline">{product.name}</Link>
-                            <p className="text-[12px] text-stone">{product.sku}</p>
+                            <p className="text-[12px] text-muted-foreground">{product.sku}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-stone">{product.category!.name}</td>
+                      <td className="px-3 py-3 text-muted-foreground">{product.category!.name}</td>
                       <td className="px-3 py-3">
                         <Badge tone={product.status === "ACTIVE" ? "success" : product.status === "ARCHIVED" ? "error" : "warning"}>
                           {PRODUCT_STATUS_LABELS[product.status] ?? product.status}
                         </Badge>
                       </td>
                       <td className="px-3 py-3">
-                        <span className={stock <= 0 ? "font-semibold text-error" : stock < 10 ? "font-semibold text-clay" : "text-ink"}>{stock}</span>
+                        <span className={stock <= 0 ? "font-semibold text-error" : stock < 10 ? "font-semibold text-primary" : "text-forest"}>{stock}</span>
                       </td>
-                      <td className="px-3 py-3 text-stone">{product.soldCount}</td>
+                      <td className="px-3 py-3 text-muted-foreground">{product.soldCount}</td>
                       <td className="px-3 py-3 text-right font-semibold text-forest">{formatMoney(Number(product.basePrice))}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1.5">
-                          <Link href={`/admin/products/${product.id}`} className="rounded-full border border-forest/20 px-2.5 py-1 text-[12px] font-semibold text-forest hover:bg-forest/5">Edit</Link>
+                          <Link href={`/admin/products/${product.id}`} className="rounded-full border border-border px-2.5 py-1 text-[12px] font-semibold text-forest hover:bg-primary/5">Edit</Link>
                           <form action={toggleProductStatusAction}>
                             <input type="hidden" name="id" value={product.id} />
                             <input type="hidden" name="returnTo" value="/admin/products" />
                             <input type="hidden" name="status" value={product.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE"} />
-                            <button type="submit" className="rounded-full border border-line px-2.5 py-1 text-[12px] font-medium text-stone hover:text-forest">
+                            <button type="submit" className="rounded-full border border-border px-2.5 py-1 text-[12px] font-medium text-muted-foreground hover:text-forest">
                               {product.status === "ACTIVE" ? "Archive" : "Activate"}
                             </button>
                           </form>

@@ -16,6 +16,8 @@ export interface ClientCart {
   hasIssues: boolean;
 }
 
+export type CartMutationError = Error & { details?: Record<string, string[]> };
+
 export async function mutateCart(input: {
   variantId: string;
   quantity: number;
@@ -27,10 +29,12 @@ export async function mutateCart(input: {
     body: JSON.stringify(input),
   });
   const payload = (await response.json().catch(() => null)) as
-    | { cart?: ClientCart; error?: string }
+    | { cart?: ClientCart; error?: string; details?: Record<string, string[]> }
     | null;
   if (!response.ok || !payload?.cart) {
-    throw new Error(payload?.error ?? "Could not update your cart.");
+    const err = new Error(payload?.error ?? "Could not update your cart.") as CartMutationError;
+    if (payload?.details) err.details = payload.details;
+    throw err;
   }
   window.dispatchEvent(new CustomEvent("melos:cart", { detail: payload.cart }));
   return payload.cart;

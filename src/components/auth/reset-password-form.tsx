@@ -61,7 +61,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <Alert tone="success" title="Password updated">
           Sign in with your new password. All other sessions have been signed out.
         </Alert>
-        <Link href="/login" className="inline-flex text-sm font-semibold text-clay hover:underline">
+        <Link href="/login" className="inline-flex text-sm font-semibold text-primary hover:underline">
           Sign in
         </Link>
       </div>

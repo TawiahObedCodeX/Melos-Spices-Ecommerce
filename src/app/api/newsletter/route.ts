@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       conflictOn: { email } as never,
     });
 
-    return NextResponse.json({ ok: true, message: "You're on the list. Welcome to the pantry." });
+    return NextResponse.json({ ok: true, message: "You're on the list. Welcome to the collection." });
   } catch (error) {
     return errorResponse(error);
   }

@@ -53,7 +53,7 @@ export function ForgotPasswordForm() {
             </Link>
           </div>
         ) : null}
-        <Link href="/login" className="inline-flex text-sm font-semibold text-clay hover:underline">
+        <Link href="/login" className="inline-flex text-sm font-semibold text-primary hover:underline">
           Back to sign in
         </Link>
       </div>

@@ -57,12 +57,12 @@ export default async function WishlistPage() {
 
   return (
     <div>
-      <div className="border-b border-line pb-5">
-        <p className="label-caps">Saved for later</p>
+      <div className="border-b border-border pb-5">
+        <p className="eyebrow">Saved for later</p>
         <h1 className="mt-2 font-display text-[30px] leading-tight text-forest sm:text-[36px]">
           Your wishlist
         </h1>
-        <p className="mt-1.5 text-sm text-stone">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           {entries.length} saved spice{entries.length === 1 ? "" : "s"}. Add them to your cart whenever you
           are ready.
         </p>

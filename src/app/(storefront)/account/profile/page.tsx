@@ -14,12 +14,12 @@ export default async function ProfilePage() {
 
   return (
     <div>
-      <div className="border-b border-line pb-5">
-        <p className="label-caps">Account settings</p>
+      <div className="border-b border-border pb-5">
+        <p className="eyebrow">Account settings</p>
         <h1 className="mt-2 font-display text-[30px] leading-tight text-forest sm:text-[36px]">
           Profile & password
         </h1>
-        <p className="mt-1.5 max-w-xl text-sm leading-7 text-stone">
+        <p className="mt-1.5 max-w-xl text-sm leading-7 text-muted-foreground">
           Keep your contact details current so delivery updates and receipts reach you.
         </p>
       </div>

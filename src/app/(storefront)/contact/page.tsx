@@ -26,76 +26,76 @@ export default async function ContactPage() {
   return (
     <div className="container py-8 lg:py-12">
       <Breadcrumbs items={[{ label: "Contact" }]} />
-      <div className="mt-5 max-w-2xl border-b border-line pb-7">
-        <p className="label-caps">Talk to the team</p>
-        <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[44px]">
-          Questions, orders, or just spice advice
+      <div className="mx-auto mt-5 max-w-2xl border-b border-border pb-8 text-center">
+        <p className="eyebrow">Talk to the team</p>
+        <h1 className="mt-3 font-display text-display-md text-forest">
+          Questions, orders, or spice advice.
         </h1>
-        <p className="mt-3 text-sm leading-7 text-stone">
+        <p className="mt-4 text-[15px] leading-8 text-muted-foreground">
           We answer every message ourselves. For order-specific help, sign in and use the support centre so
           your conversation stays attached to your account.
         </p>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
-        <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          <h2 className="font-display text-xl text-forest">Send a message</h2>
-          <p className="mt-1 text-xs text-stone">We reply within one business day, Monday to Friday.</p>
+      <div className="mx-auto mt-8 w-full max-w-2xl space-y-8">
+        <section className="rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft sm:p-7">
+          <h2 className="font-display text-[30px] text-forest">Send a message</h2>
+          <p className="mt-2 text-sm text-muted-foreground">We reply within one business day, Monday to Friday.</p>
           <div className="mt-5">
             <ContactForm defaultName={user?.name ?? ""} defaultEmail={user?.email ?? ""} />
           </div>
         </section>
 
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-line bg-surface p-5">
-            <h2 className="font-display text-lg text-forest">Reach us directly</h2>
-            <ul className="mt-3 space-y-3 text-sm text-stone">
+          <div className="rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft">
+            <h2 className="font-display text-[28px] text-forest">Reach us directly</h2>
+            <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <a href={`mailto:${email}`} className="break-all hover:text-forest hover:underline">
                   {email}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <a href={`tel:${phone.replace(/\s/g, "")}`} className="hover:text-forest hover:underline">
                   {phone}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <span>{address}</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
+                <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <span>Mon–Fri, 9:00–17:00 GMT. Studio pickup by arrangement.</span>
               </li>
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-line bg-surface p-5">
-            <h2 className="font-display text-lg text-forest">Faster options</h2>
-            <ul className="mt-3 space-y-2 text-[13px]">
+          <div className="rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft">
+            <h2 className="font-display text-[28px] text-forest">Faster options</h2>
+            <ul className="mt-4 space-y-3 text-[13px] leading-6">
               <li>
-                <Link href="/faq" className="text-clay hover:underline">
+                <Link href="/faq" className="text-primary hover:underline">
                   Read the FAQ
                 </Link>{" "}
-                <span className="text-stone">— delivery, returns, allergens and storage.</span>
+                <span className="text-muted-foreground">— delivery, returns, allergens and storage.</span>
               </li>
               <li>
-                <Link href="/account/support" className="text-clay hover:underline">
+                <Link href="/account/support" className="text-primary hover:underline">
                   Support centre
                 </Link>{" "}
-                <span className="text-stone">— message us against a specific order.</span>
+                <span className="text-muted-foreground">— message us against a specific order.</span>
               </li>
               <li>
-                <Link href="/policies/returns" className="text-clay hover:underline">
+                <Link href="/policies/returns" className="text-primary hover:underline">
                   Returns & refunds
                 </Link>{" "}
-                <span className="text-stone">— what qualifies and how it works.</span>
+                <span className="text-muted-foreground">— what qualifies and how it works.</span>
               </li>
             </ul>
-            <p className="mt-4 flex items-start gap-2 rounded-xl bg-cream px-3 py-2.5 text-[12px] leading-relaxed text-stone">
+            <p className="mt-4 flex items-start gap-2 rounded-xl bg-background px-3 py-2.5 text-[12px] leading-relaxed text-muted-foreground">
               <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" />
               The chat widget in the corner can answer catalogue and order questions, and hand you to a human
               when it cannot.

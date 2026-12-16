@@ -95,14 +95,14 @@ export function SupportClient({
             setActiveId(null);
             setError(null);
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-forest px-4 py-2.5 text-[13px] font-semibold text-cream"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-forest px-4 py-2.5 text-[13px] font-semibold text-white"
         >
           <Plus className="h-4 w-4" /> New message
         </button>
 
-        <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
           {threads.length === 0 ? (
-            <li className="px-4 py-5 text-[13px] text-stone">No conversations yet.</li>
+            <li className="px-4 py-5 text-[13px] text-muted-foreground">No conversations yet.</li>
           ) : (
             threads.map((thread) => (
               <li key={thread.id}>
@@ -114,16 +114,16 @@ export function SupportClient({
                     setError(null);
                   }}
                   className={cn(
-                    "w-full px-4 py-3 text-left transition-colors hover:bg-cream/60",
-                    activeId === thread.id && !composing && "bg-cream",
+                    "w-full px-4 py-3 text-left transition-colors hover:bg-background",
+                    activeId === thread.id && !composing && "bg-background",
                   )}
                 >
                   <p className="truncate text-[13px] font-semibold text-forest">{thread.subject}</p>
-                  <p className="mt-0.5 text-[11px] text-stone">
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
                     {SUPPORT_STATUS_LABELS[thread.status] ?? thread.status}
                     {thread.orderNumber ? ` · ${thread.orderNumber}` : ""}
                   </p>
-                  <p className="mt-0.5 text-[10px] text-stone/80">{formatDateTime(thread.lastMessageAt)}</p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground/80">{formatDateTime(thread.lastMessageAt)}</p>
                 </button>
               </li>
             ))
@@ -131,14 +131,14 @@ export function SupportClient({
         </ul>
       </aside>
 
-      <section className="rounded-2xl border border-line bg-surface">
+      <section className="rounded-2xl border border-border bg-surface">
         {composing ? (
           <form onSubmit={submit} className="p-5">
             <div className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 text-clay" />
+              <MessageCircle className="h-4 w-4 text-primary" />
               <h2 className="font-display text-lg text-forest">Start a conversation</h2>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-stone">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Our team replies within one business day. For order issues, include the order number below.
             </p>
             {error ? <div className="mt-3"><Alert tone="error">{error}</Alert></div> : null}
@@ -156,7 +156,7 @@ export function SupportClient({
               {orders.length > 0 ? (
                 <div>
                   <Label htmlFor="orderId">
-                    Related order <span className="font-normal text-stone">(optional)</span>
+                    Related order <span className="font-normal text-muted-foreground">(optional)</span>
                   </Label>
                   <Select id="orderId" value={orderId} onChange={(event) => setOrderId(event.target.value)}>
                     <option value="">No specific order</option>
@@ -202,7 +202,7 @@ export function SupportClient({
           </form>
         ) : active ? (
           <div className="flex min-h-[380px] flex-col">
-            <div className="border-b border-line px-5 py-4">
+            <div className="border-b border-border px-5 py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-lg text-forest">{active.subject}</h2>
                 <span className="rounded-full bg-forest/8 px-2.5 py-1 text-[11px] font-semibold text-forest">
@@ -210,7 +210,7 @@ export function SupportClient({
                 </span>
               </div>
               {active.orderNumber ? (
-                <p className="mt-0.5 text-xs text-stone">Order {active.orderNumber}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Order {active.orderNumber}</p>
               ) : null}
             </div>
 
@@ -222,11 +222,11 @@ export function SupportClient({
                     <div
                       className={cn(
                         "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed",
-                        mine ? "bg-forest text-cream" : "bg-cream text-ink",
+                        mine ? "bg-forest text-white" : "bg-background text-forest",
                       )}
                     >
                       <p className="whitespace-pre-line">{entry.body}</p>
-                      <p className={cn("mt-1 text-[10px]", mine ? "text-cream/55" : "text-stone")}>
+                      <p className={cn("mt-1 text-[10px]", mine ? "text-cream/55" : "text-muted-foreground")}>
                         {mine ? "You" : "Melo's team"} · {formatDateTime(entry.createdAt)}
                       </p>
                     </div>
@@ -235,9 +235,9 @@ export function SupportClient({
               })}
             </div>
 
-            <div className="border-t border-line p-4">
+            <div className="border-t border-border p-4">
               {isClosed ? (
-                <p className="text-[13px] text-stone">
+                <p className="text-[13px] text-muted-foreground">
                   This conversation is closed. Start a new message if you still need help.
                 </p>
               ) : (
@@ -263,9 +263,9 @@ export function SupportClient({
           </div>
         ) : (
           <div className="flex min-h-[300px] flex-col items-center justify-center p-8 text-center">
-            <MessageCircle className="h-8 w-8 text-stone" />
+            <MessageCircle className="h-8 w-8 text-muted-foreground" />
             <p className="mt-3 font-display text-lg text-forest">Choose a conversation</p>
-            <p className="mt-1 text-sm text-stone">Or start a new message to our support team.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Or start a new message to our support team.</p>
           </div>
         )}
       </section>

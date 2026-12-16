@@ -57,7 +57,7 @@ export function OrderCancelForm({ orderId }: { orderId: string }) {
   return (
     <form onSubmit={submit} className="rounded-2xl border border-error/25 bg-error/5 p-4">
       <p className="text-sm font-semibold text-error">Cancel order</p>
-      <p className="mt-1 text-xs leading-relaxed text-stone">
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
         Reserved stock is released immediately. If the order was already paid, a refund is logged for the
         team to process against the original payment.
       </p>
@@ -85,7 +85,7 @@ export function OrderCancelForm({ orderId }: { orderId: string }) {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="inline-flex h-9 items-center rounded-full border border-line px-4 text-[13px] font-medium text-stone"
+          className="inline-flex h-9 items-center rounded-full border border-border px-4 text-[13px] font-medium text-muted-foreground"
         >
           Keep order
         </button>

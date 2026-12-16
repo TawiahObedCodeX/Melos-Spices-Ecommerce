@@ -23,12 +23,13 @@ export default async function CartPage() {
   return (
     <div className="container py-8 lg:py-12">
       <Breadcrumbs items={[{ label: "Cart" }]} />
-      <div className="mt-5 flex items-end justify-between gap-4 border-b border-line pb-6">
-        <div>
-          <p className="label-caps">Your basket</p>
-          <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[42px]">
-            {cart.count > 0 ? `${cart.count} item${cart.count === 1 ? "" : "s"}, ready to go` : "Your cart"}
+      <div className="mt-5 flex items-end justify-between gap-4 border-b border-border pb-7">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Your cart</p>
+          <h1 className="mt-3 font-display text-display-md text-forest">
+            {cart.count > 0 ? `${cart.count} item${cart.count === 1 ? "" : "s"} in your basket` : "Your cart is ready when you are"}
           </h1>
+          <p className="mt-3 text-[15px] leading-7 text-muted-foreground">Review your selections before checkout. Beautiful meals start with the right details.</p>
         </div>
       </div>
 

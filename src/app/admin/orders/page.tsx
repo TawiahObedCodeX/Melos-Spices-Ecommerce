@@ -67,12 +67,12 @@ export default async function AdminOrdersPage({
           name="q"
           defaultValue={q}
           placeholder="Order number, name or email"
-          className="h-10 min-w-[220px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none"
+          className="h-10 min-w-[220px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm focus:border-primary focus:outline-none"
         />
         <select
           name="status"
           defaultValue={status ?? ""}
-          className="h-10 rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none"
+          className="h-10 rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
         >
           <option value="">All statuses</option>
           {ORDER_STATUSES.map((entry) => (
@@ -81,20 +81,20 @@ export default async function AdminOrdersPage({
             </option>
           ))}
         </select>
-        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-cream">
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-white">
           Filter
         </button>
         {q || status ? (
-          <Link href="/admin/orders" className="inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm text-stone">
+          <Link href="/admin/orders" className="inline-flex h-10 items-center rounded-xl border border-border px-4 text-sm text-muted-foreground">
             Clear
           </Link>
         ) : null}
       </form>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-[13px]">
-            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
+            <thead className="bg-background text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-semibold">Order</th>
                 <th className="px-3 py-3 font-semibold">Customer</th>
@@ -105,25 +105,25 @@ export default async function AdminOrdersPage({
                 <th className="px-4 py-3 text-right font-semibold" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-border">
               {orders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-stone">
+                  <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
                     No orders match this filter.
                   </td>
                 </tr>
               ) : (
                 orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-cream/40">
+                  <tr key={order.id} className="hover:bg-background/80">
                     <td className="px-4 py-3">
                       <p className="font-mono text-[12px] font-semibold text-forest">{order.orderNumber}</p>
-                      <p className="text-[12px] text-stone">{order.items[0]?.productName ?? "—"}</p>
+                      <p className="text-[12px] text-muted-foreground">{order.items[0]?.productName ?? "—"}</p>
                     </td>
                     <td className="px-3 py-3">
-                      <p className="text-ink">{order.customerName}</p>
-                      <p className="text-[12px] text-stone">{order.customerEmail}</p>
+                      <p className="text-forest">{order.customerName}</p>
+                      <p className="text-[12px] text-muted-foreground">{order.customerEmail}</p>
                     </td>
-                    <td className="px-3 py-3 text-stone">{formatDateTime(order.createdAt)}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{formatDateTime(order.createdAt)}</td>
                     <td className="px-3 py-3">
                       <Badge
                         tone={
@@ -160,7 +160,7 @@ export default async function AdminOrdersPage({
                     <td className="px-4 py-3 text-right">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="rounded-full border border-forest/20 px-3 py-1.5 text-[12px] font-semibold text-forest hover:bg-forest/5"
+                        className="rounded-full border border-border px-3 py-1.5 text-[12px] font-semibold text-forest hover:bg-primary/5"
                       >
                         Open
                       </Link>

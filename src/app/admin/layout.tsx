@@ -86,16 +86,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-line bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
+          <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-stone">Control room</p>
-              <p className="text-base font-semibold text-forest">Melo&apos;s Spices operations</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Operations</p>
+              <p className="font-display text-[28px] leading-none text-forest">Melo&apos;s Spices</p>
             </div>
             <div className="flex items-center gap-2">
               <Badge tone="forest">{ROLE_LABELS[user.role] ?? user.role}</Badge>
               <Link
                 href="/account"
-                className="hidden rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-forest sm:inline-block"
+                className="hidden rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-forest hover:border-primary/30 hover:text-primary sm:inline-block"
               >
                 My account
               </Link>

@@ -130,17 +130,17 @@ function ReportTakeaways({ bundle }: { bundle: ReportBundle }) {
   ];
 
   return (
-    <section className="min-w-0 rounded-2xl border border-line bg-cream/60 p-4 sm:p-5">
+    <section className="min-w-0 rounded-2xl border border-border bg-background p-4 sm:p-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-stone">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Report highlights
           </p>
           <h2 className="mt-1 font-display text-lg text-forest sm:text-xl">
             Key takeaways for {analytics.range.label}
           </h2>
         </div>
-        <p className="max-w-md text-[12px] leading-5 text-stone">
+        <p className="max-w-md text-[12px] leading-5 text-muted-foreground">
           These figures are printed here so the report can be read without hovering a chart.
         </p>
       </div>
@@ -148,16 +148,16 @@ function ReportTakeaways({ bundle }: { bundle: ReportBundle }) {
         {cards.map((card) => (
           <div
             key={card.label}
-            className="min-w-0 rounded-xl border border-line/70 bg-surface px-3 py-3"
+            className="min-w-0 rounded-xl border border-border/70 bg-surface px-3 py-3"
             style={{ borderLeft: `4px solid ${card.accent}` }}
           >
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-stone">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               {card.label}
             </p>
             <p className="mt-1.5 truncate font-display text-[15px] leading-tight text-forest">
               {card.value}
             </p>
-            <p className="mt-1 text-[12px] leading-5 text-stone">{card.detail}</p>
+            <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{card.detail}</p>
           </div>
         ))}
       </div>
@@ -210,7 +210,7 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
       description={`Settled revenue per UTC day in ${analytics.range.label}. The line is the rolling 7-day average; the dashed line is the daily average.`}
       summary={summary}
       footer={
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-stone xl:text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted-foreground xl:text-sm">
           <span className="font-semibold text-forest">
             {formatCurrency(analytics.kpis.revenue.value)} total
           </span>
@@ -227,18 +227,18 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
         <div className="w-full min-w-0" style={{ height }}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={points} margin={{ top: 24, right: 12, left: 0, bottom: 0 }} accessibilityLayer>
-              <CartesianGrid stroke="#E8D3B4" strokeDasharray="4 4" vertical={false} />
+              <CartesianGrid stroke="#E9E3D8" strokeDasharray="4 4" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: tickSize, fill: "#765D4C" }}
+                tick={{ fontSize: tickSize, fill: "#6B6760" }}
                 tickLine={false}
-                axisLine={{ stroke: "#E8D3B4" }}
+                axisLine={{ stroke: "#E9E3D8" }}
                 minTickGap={wide ? 36 : 22}
                 tickMargin={8}
               />
               <YAxis
                 width={wide ? 88 : desktop ? 78 : 66}
-                tick={{ fontSize: tickSize, fill: "#765D4C" }}
+                tick={{ fontSize: tickSize, fill: "#6B6760" }}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value: number) => formatCompactCurrency(value)}
@@ -256,7 +256,7 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
                   label={{
                     value: "avg/day",
                     position: "insideTopRight",
-                    fill: "#765D4C",
+                    fill: "#6B6760",
                     fontSize: tickSize,
                   }}
                 />
@@ -288,7 +288,7 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
                   y={peak.revenue}
                   r={5}
                   fill={CHART_COLORS.gold}
-                  stroke="#FFFBF3"
+                  stroke="#FFFFFF"
                   strokeWidth={2}
                   label={{
                     value: "peak",
@@ -364,9 +364,9 @@ function ProductContributionChart({
       footer={
         rows.length > 0 ? (
           <div className="min-w-0 overflow-x-auto">
-            <table className="w-full min-w-[320px] text-left text-[12px] leading-5 text-stone xl:text-[13px]">
+            <table className="w-full min-w-[320px] text-left text-[12px] leading-5 text-muted-foreground xl:text-[13px]">
               <thead>
-                <tr className="border-b border-line/70 text-[11px] uppercase tracking-[0.1em] text-stone/80">
+                <tr className="border-b border-border/70 text-[11px] uppercase tracking-[0.1em] text-muted-foreground/80">
                   <th className="py-1.5 pr-2 font-semibold">Product</th>
                   <th className="py-1.5 pr-2 text-right font-semibold">Units</th>
                   <th className="py-1.5 pr-2 text-right font-semibold">Revenue</th>
@@ -375,8 +375,8 @@ function ProductContributionChart({
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.key} className="border-b border-line/50 last:border-b-0">
-                    <td className="max-w-[150px] truncate py-1.5 pr-2 text-ink">{row.name}</td>
+                  <tr key={row.key} className="border-b border-border/50 last:border-b-0">
+                    <td className="max-w-[150px] truncate py-1.5 pr-2 text-forest">{row.name}</td>
                     <td className="py-1.5 pr-2 text-right tabular-nums">{formatNumber(row.units)}</td>
                     <td className="py-1.5 pr-2 text-right tabular-nums">{formatCurrency(row.revenue)}</td>
                     <td className="py-1.5 text-right tabular-nums">
@@ -407,19 +407,19 @@ function ProductContributionChart({
               barCategoryGap="24%"
               accessibilityLayer
             >
-              <CartesianGrid stroke="#E8D3B4" strokeDasharray="3 4" horizontal={false} />
+              <CartesianGrid stroke="#E9E3D8" strokeDasharray="3 4" horizontal={false} />
               <XAxis
                 type="number"
-                tick={{ fontSize: wide ? 13 : desktop ? 12 : 11, fill: "#765D4C" }}
+                tick={{ fontSize: wide ? 13 : desktop ? 12 : 11, fill: "#6B6760" }}
                 tickLine={false}
-                axisLine={{ stroke: "#E8D3B4" }}
+                axisLine={{ stroke: "#E9E3D8" }}
                 tickFormatter={(value: number) => formatCompactCurrency(value)}
               />
               <YAxis
                 type="category"
                 dataKey="key"
                 width={nameWidth}
-                tick={{ fontSize: tickSize, fill: "#302019" }}
+                tick={{ fontSize: tickSize, fill: "#292820" }}
                 tickLine={false}
                 axisLine={false}
                 tickMargin={4}
@@ -443,12 +443,12 @@ function ProductContributionChart({
                   dataKey="revenue"
                   position="right"
                   formatter={(value) => formatCompactCurrency(Number(value ?? 0))}
-                  style={{ fontSize: tickSize, fill: "#302019", fontWeight: 600 }}
+                  style={{ fontSize: tickSize, fill: "#292820", fontWeight: 600 }}
                 />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <p className="mt-1 text-[12px] text-stone">
+          <p className="mt-1 text-[12px] text-muted-foreground">
             {formatNumber(units)} units across {rows.length} products · revenue labels use compact GHS.
           </p>
         </div>
@@ -497,7 +497,7 @@ function StatusBreakdown({
           <div className="grid gap-x-4 gap-y-1.5 min-[400px]:grid-cols-2 xl:gap-x-5">
             {visible.map((row) => (
               <div key={row.status} className="flex min-w-0 items-center justify-between gap-3 text-[13px] xl:text-sm">
-                <span className="flex min-w-0 items-center gap-1.5 text-stone">
+                <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
                   <span
                     aria-hidden="true"
                     className="h-2 w-2 shrink-0 rounded-full xl:h-2.5 xl:w-2.5"
@@ -505,9 +505,9 @@ function StatusBreakdown({
                   />
                   <span className="truncate">{row.label}</span>
                 </span>
-                <span className="shrink-0 tabular-nums text-stone">
+                <span className="shrink-0 tabular-nums text-muted-foreground">
                   {formatNumber(row.count)}
-                  <span className="ml-1 text-stone/60">{formatShare(row.share)}</span>
+                  <span className="ml-1 text-muted-foreground/60">{formatShare(row.share)}</span>
                 </span>
               </div>
             ))}
@@ -546,14 +546,14 @@ function StatusBreakdown({
                         const share = Number(value ?? 0);
                         return share >= 9 ? `${Math.round(share)}%` : "";
                       }}
-                      style={{ fontSize: 13, fill: "#FFFBF3", fontWeight: 700 }}
+                      style={{ fontSize: 13, fill: "#FFFFFF", fontWeight: 700 }}
                     />
                   </Bar>
                 ))}
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-[12px] leading-5 text-stone">
+          <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
             Each segment is the share of all orders created in the selected period, regardless of payment status.
           </p>
         </div>
@@ -626,13 +626,13 @@ function CategoryFootprint({
               return (
                 <div
                   key={row.name}
-                  className="min-w-0 rounded-xl border border-line/70 bg-surface px-3 py-2"
+                  className="min-w-0 rounded-xl border border-border/70 bg-surface px-3 py-2"
                   style={{ borderLeft: `4px solid ${color}` }}
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-cream"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
                       style={{ backgroundColor: color }}
                     >
                       {index + 1}
@@ -644,7 +644,7 @@ function CategoryFootprint({
                           {formatShare(row.share)}
                         </span>
                       </div>
-                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-cream">
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-background">
                         <div
                           className="h-full rounded-full"
                           style={{
@@ -653,7 +653,7 @@ function CategoryFootprint({
                           }}
                         />
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-[12px] text-stone">
+                      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-[12px] text-muted-foreground">
                         <span className="tabular-nums">{formatCurrency(row.revenue)}</span>
                         <span className="tabular-nums">{formatNumber(row.units)} units</span>
                       </div>
@@ -702,13 +702,13 @@ function CategoryFootprint({
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Tracked revenue
                 </span>
                 <span className="mt-0.5 font-display text-xl font-bold text-forest xl:text-2xl">
                   {formatCompactCurrency(total)}
                 </span>
-                <span className="mt-1 text-[12px] text-stone">
+                <span className="mt-1 text-[12px] text-muted-foreground">
                   {ranked.length} {ranked.length === 1 ? "category" : "categories"}
                 </span>
               </div>
@@ -716,17 +716,17 @@ function CategoryFootprint({
 
             {leader ? (
               <div
-                className="min-w-0 flex-1 rounded-2xl border border-line/70 bg-cream/60 p-4"
+                className="min-w-0 flex-1 rounded-2xl border border-border/70 bg-background p-4"
                 style={{ borderLeft: `5px solid ${categoryColor(0)}` }}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-cream"
+                    className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white"
                     style={{ backgroundColor: categoryColor(0) }}
                   >
                     Top category
                   </span>
-                  <span className="text-[12px] text-stone">
+                  <span className="text-[12px] text-muted-foreground">
                     {formatShare(leader.share)} of paid-item revenue
                   </span>
                 </div>
@@ -739,18 +739,18 @@ function CategoryFootprint({
                 >
                   {formatCurrency(leader.revenue)}
                 </p>
-                <p className="mt-1 text-[12px] leading-5 text-stone">
+                <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
                   {runnerUp
                     ? `${formatNumber(leader.units)} units · ${formatCurrency(leadGap)} ahead of ${truncateLabel(runnerUp.name, 18)}`
                     : `${formatNumber(leader.units)} units · the only category with revenue in this range`}
                 </p>
-                <p className="mt-2 text-[12px] leading-5 text-stone/80">
+                <p className="mt-2 text-[12px] leading-5 text-muted-foreground/80">
                   Ring segments and the ranked cards use the same settled revenue total.
                 </p>
               </div>
             ) : null}
           </div>
-          <p className="mt-3 text-[12px] leading-5 text-stone">
+          <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
             Categories reflect each product&apos;s current category; historical category changes are not stored on order items.
           </p>
         </div>
@@ -795,7 +795,7 @@ export function ReportExportActions({
       <button
         type="button"
         onClick={exportCsv}
-        className="rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold text-forest transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className="rounded-full border border-border bg-surface px-3 py-1.5 text-[13px] font-semibold text-forest transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
       >
         Export CSV
       </button>

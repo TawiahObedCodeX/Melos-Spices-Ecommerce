@@ -52,12 +52,12 @@ export function ReviewForm({ productId }: { productId: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-5">
+    <form onSubmit={submit} className="rounded-2xl border border-border bg-surface p-5">
       <p className="font-display text-lg text-forest">Write a review</p>
-      <p className="mt-1 text-xs text-stone">Reviews are moderated before they appear on the storefront.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Reviews are moderated before they appear on the storefront.</p>
 
       <div className="mt-4">
-        <p className="mb-1.5 text-[13px] font-medium text-ink">Your rating</p>
+        <p className="mb-1.5 text-[13px] font-medium text-forest">Your rating</p>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((value) => (
             <button
@@ -71,7 +71,7 @@ export function ReviewForm({ productId }: { productId: string }) {
               <Star
                 className={cn(
                   "h-6 w-6",
-                  value <= rating ? "fill-gold text-gold" : "fill-line text-line",
+                  value <= rating ? "fill-gold text-accent" : "fill-line text-line",
                 )}
               />
             </button>
@@ -79,18 +79,18 @@ export function ReviewForm({ productId }: { productId: string }) {
         </div>
       </div>
 
-      <label htmlFor="review-title" className="mb-1.5 mt-4 block text-[13px] font-medium text-ink">
-        Title <span className="font-normal text-stone">(optional)</span>
+      <label htmlFor="review-title" className="mb-1.5 mt-4 block text-[13px] font-medium text-forest">
+        Title <span className="font-normal text-muted-foreground">(optional)</span>
       </label>
       <input
         id="review-title"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         maxLength={120}
-        className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none"
+        className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm focus:border-primary focus:outline-none"
         placeholder="A short headline"
       />
-      <label htmlFor="review-body" className="mb-1.5 mt-3 block text-[13px] font-medium text-ink">
+      <label htmlFor="review-body" className="mb-1.5 mt-3 block text-[13px] font-medium text-forest">
         Your review
       </label>
       <textarea
@@ -101,7 +101,7 @@ export function ReviewForm({ productId }: { productId: string }) {
         minLength={10}
         maxLength={2000}
         rows={4}
-        className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm focus:border-forest focus:outline-none"
+        className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none"
         placeholder="How did you cook with it? What did you notice?"
       />
       <button

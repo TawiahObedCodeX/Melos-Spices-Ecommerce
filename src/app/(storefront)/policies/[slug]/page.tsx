@@ -41,7 +41,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
       <Breadcrumbs items={[{ label: "Policies", href: "/policies/shipping" }, { label: policy.title }]} />
       <div className="mt-5 grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-12">
         <nav aria-label="Policies" className="lg:sticky lg:top-28 lg:self-start">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone">Policies</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Policies</p>
           <ul className="mt-3 space-y-1.5">
             {POLICY_LINKS.map((link) => (
               <li key={link.href}>
@@ -49,8 +49,8 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
                   href={link.href}
                   className={
                     link.href === `/policies/${policy.slug}`
-                      ? "block rounded-lg bg-forest px-3 py-2 text-[13px] font-semibold text-cream"
-                      : "block rounded-lg px-3 py-2 text-[13px] text-ink hover:bg-surface hover:text-clay"
+                      ? "block rounded-lg bg-forest px-3 py-2 text-[13px] font-semibold text-white"
+                      : "block rounded-lg px-3 py-2 text-[13px] text-forest hover:bg-surface hover:text-primary"
                   }
                 >
                   {link.label}
@@ -61,12 +61,12 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
         </nav>
 
         <article className="max-w-3xl">
-          <p className="label-caps">Melo&apos;s Spices</p>
+          <p className="eyebrow">Melo&apos;s Spices</p>
           <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[42px]">
             {policy.title}
           </h1>
-          <p className="mt-3 text-sm leading-7 text-stone">{policy.description}</p>
-          <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-stone">
+          <p className="mt-3 text-sm leading-7 text-muted-foreground">{policy.description}</p>
+          <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
             Last updated {policy.updated}
           </p>
 
@@ -76,7 +76,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
                 <h2 className="font-display text-xl text-forest">{section.heading}</h2>
                 <div className="mt-2 space-y-2.5">
                   {section.body.map((paragraph) => (
-                    <p key={paragraph} className="text-[14px] leading-7 text-stone">
+                    <p key={paragraph} className="text-[14px] leading-7 text-muted-foreground">
                       {paragraph}
                     </p>
                   ))}
@@ -85,15 +85,15 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
             ))}
           </div>
 
-          <div className="mt-10 rounded-2xl border border-line bg-surface p-5">
+          <div className="mt-10 rounded-2xl border border-border bg-surface p-5">
             <p className="font-display text-lg text-forest">Still need help?</p>
-            <p className="mt-1 text-sm leading-7 text-stone">
+            <p className="mt-1 text-sm leading-7 text-muted-foreground">
               Email{" "}
-              <a href="mailto:hello@melosspices.com" className="text-clay underline underline-offset-2">
+              <a href="mailto:hello@melosspices.com" className="text-primary underline underline-offset-2">
                 hello@melosspices.com
               </a>{" "}
               or{" "}
-              <Link href="/contact" className="text-clay underline underline-offset-2">
+              <Link href="/contact" className="text-primary underline underline-offset-2">
                 send us a message
               </Link>
               . Account holders can open a support thread tied to a specific order.

@@ -26,13 +26,13 @@ export default async function NotificationsPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
-          <p className="label-caps">In-app notices</p>
+          <p className="eyebrow">In-app notices</p>
           <h1 className="mt-2 font-display text-[30px] leading-tight text-forest sm:text-[36px]">
             Notifications
           </h1>
-          <p className="mt-1.5 text-sm text-stone">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {unread} unread of {notifications.length} notice{notifications.length === 1 ? "" : "s"}.
           </p>
         </div>
@@ -54,17 +54,17 @@ export default async function NotificationsPage() {
                 <li
                   key={entry.id}
                   className={`rounded-2xl border p-4 ${
-                    isUnread ? "border-forest/25 bg-forest/[0.03]" : "border-line bg-surface"
+                    isUnread ? "border-forest/25 bg-forest/[0.03]" : "border-border bg-surface"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <p className="text-[13px] font-semibold text-forest">{entry.title}</p>
                     <div className="flex items-center gap-2">
                       {isUnread ? <Badge tone="forest">New</Badge> : null}
-                      <span className="text-[11px] text-stone">{formatDateTime(entry.createdAt)}</span>
+                      <span className="text-[11px] text-muted-foreground">{formatDateTime(entry.createdAt)}</span>
                     </div>
                   </div>
-                  <p className="mt-1 whitespace-pre-line text-[13px] leading-relaxed text-stone">
+                  <p className="mt-1 whitespace-pre-line text-[13px] leading-relaxed text-muted-foreground">
                     {entry.body}
                   </p>
                 </li>

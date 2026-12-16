@@ -67,14 +67,14 @@ export default async function AdminCustomersPage({
       </div>
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/customers">
-        <input name="q" defaultValue={q} placeholder="Search name, email or phone" className="h-10 min-w-[240px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none" />
-        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-cream">Search</button>
+        <input name="q" defaultValue={q} placeholder="Search name, email or phone" className="h-10 min-w-[240px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm focus:border-primary focus:outline-none" />
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-white">Search</button>
       </form>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-[13px]">
-            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
+            <thead className="bg-background text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-semibold">Customer</th>
                 <th className="px-3 py-3 font-semibold">Joined</th>
@@ -84,27 +84,27 @@ export default async function AdminCustomersPage({
                 <th className="px-3 py-3 font-semibold">Marketing</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-border">
               {customers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-stone">No customers match this search.</td>
+                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No customers match this search.</td>
                 </tr>
               ) : (
                 customers.map((customer) => (
-                  <tr key={customer.id} className="hover:bg-cream/40">
+                  <tr key={customer.id} className="hover:bg-background/80">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-ink">{customer.name}</p>
-                      <p className="text-[12px] text-stone">{customer.email}</p>
+                      <p className="font-medium text-forest">{customer.name}</p>
+                      <p className="text-[12px] text-muted-foreground">{customer.email}</p>
                     </td>
-                    <td className="px-3 py-3 text-stone">{formatDate(customer.createdAt)}</td>
-                    <td className="px-3 py-3 text-stone">{customer.orders}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{formatDate(customer.createdAt)}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{customer.orders}</td>
                     <td className="px-3 py-3 font-semibold text-forest">{formatMoney(spendMap.get(customer.id) ?? 0)}</td>
                     <td className="px-3 py-3">
                       <Badge tone={customer.emailVerifiedAt ? "success" : "warning"}>
                         {customer.emailVerifiedAt ? "Verified" : "Unverified"}
                       </Badge>
                     </td>
-                    <td className="px-3 py-3 text-stone">{customer.profile?.marketingOptIn ? "Opted in" : "—"}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{customer.profile?.marketingOptIn ? "Opted in" : "—"}</td>
                   </tr>
                 ))
               )}

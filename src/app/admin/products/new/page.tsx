@@ -26,7 +26,7 @@ export default async function NewProductPage({
 
   return (
     <div>
-      <Link href="/admin/products" className="mb-3 inline-flex items-center gap-1 text-[13px] font-medium text-stone hover:text-forest">
+      <Link href="/admin/products" className="mb-3 inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-forest">
         <ArrowLeft className="h-3.5 w-3.5" /> All products
       </Link>
       <AdminPageHeader eyebrow="Catalogue" title="New product" description="Add a product with its default variant and opening stock." />

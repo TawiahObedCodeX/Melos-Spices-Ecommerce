@@ -96,14 +96,14 @@ export default function FaqPage() {
   return (
     <div className="container py-8 lg:py-12">
       <Breadcrumbs items={[{ label: "FAQ" }]} />
-      <div className="mt-5 max-w-2xl border-b border-line pb-7">
-        <p className="label-caps">Straight answers</p>
+      <div className="mt-5 max-w-2xl border-b border-border pb-7">
+        <p className="eyebrow">Straight answers</p>
         <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[44px]">
           Frequently asked questions
         </h1>
-        <p className="mt-3 text-sm leading-7 text-stone">
+        <p className="mt-3 text-sm leading-7 text-muted-foreground">
           If your question is not here,{" "}
-          <Link href="/contact" className="text-clay underline underline-offset-2">
+          <Link href="/contact" className="text-primary underline underline-offset-2">
             send us a message
           </Link>{" "}
           or open a support thread from your account.
@@ -112,13 +112,13 @@ export default function FaqPage() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-12">
         <nav aria-label="FAQ sections" className="lg:sticky lg:top-28 lg:self-start">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone">Sections</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Sections</p>
           <ul className="mt-3 space-y-1.5">
             {groups.map((group) => (
               <li key={group.title}>
                 <a
                   href={`#${group.title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
-                  className="block rounded-lg px-3 py-2 text-[13px] text-ink hover:bg-surface hover:text-clay"
+                  className="block rounded-lg px-3 py-2 text-[13px] text-forest hover:bg-surface hover:text-primary"
                 >
                   {group.title}
                 </a>
@@ -135,16 +135,16 @@ export default function FaqPage() {
               className="scroll-mt-24"
             >
               <h2 className="font-display text-2xl text-forest">{group.title}</h2>
-              <div className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+              <div className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
                 {group.items.map((item) => (
                   <details key={item.q} className="group px-5 py-4">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[14px] font-medium text-ink marker:content-none">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[14px] font-medium text-forest marker:content-none">
                       {item.q}
-                      <span className="text-stone transition-transform group-open:rotate-45" aria-hidden="true">
+                      <span className="text-muted-foreground transition-transform group-open:rotate-45" aria-hidden="true">
                         +
                       </span>
                     </summary>
-                    <p className="mt-2.5 text-[13px] leading-7 text-stone">{item.a}</p>
+                    <p className="mt-2.5 text-[13px] leading-7 text-muted-foreground">{item.a}</p>
                   </details>
                 ))}
               </div>

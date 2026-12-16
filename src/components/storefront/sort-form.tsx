@@ -15,7 +15,7 @@ export function SortForm({
   const router = useRouter();
 
   return (
-    <label className="flex items-center gap-2 text-xs text-stone">
+    <label className="flex items-center gap-2 text-xs text-muted-foreground">
       <span className="hidden sm:inline">Sort</span>
       <select
         value={value}
@@ -28,7 +28,7 @@ export function SortForm({
           search.delete("page");
           router.push(`${basePath}?${search.toString()}`);
         }}
-        className="h-9 rounded-full border border-line bg-surface px-3 pr-7 text-[12px] font-medium text-forest focus:border-forest focus:outline-none"
+        className="h-9 rounded-full border border-border bg-surface px-3 pr-7 text-[12px] font-medium text-forest focus:border-primary focus:outline-none"
         aria-label="Sort products"
       >
         {SORT_OPTIONS.map((option) => (

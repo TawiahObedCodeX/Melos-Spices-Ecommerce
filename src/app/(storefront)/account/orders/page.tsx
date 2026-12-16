@@ -76,15 +76,15 @@ export default async function OrdersPage({
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label-caps">Order history</p>
+          <p className="eyebrow">Order history</p>
           <h1 className="mt-2 font-display text-[30px] leading-tight text-forest sm:text-[36px]">
             Your orders
           </h1>
-          <p className="mt-1.5 text-sm text-stone">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {total} order{total === 1 ? "" : "s"} on this account.
           </p>
         </div>
-        <Link href="/shop" className="text-sm font-semibold text-clay hover:underline">
+        <Link href="/shop" className="text-sm font-semibold text-primary hover:underline">
           Shop again
         </Link>
       </div>
@@ -96,8 +96,8 @@ export default async function OrdersPage({
             href={entry.value === "all" ? "/account/orders" : `/account/orders?status=${entry.value}`}
             className={
               filter === entry.value
-                ? "rounded-full bg-forest px-4 py-1.5 text-[13px] font-semibold text-cream"
-                : "rounded-full border border-line bg-surface px-4 py-1.5 text-[13px] font-medium text-stone hover:border-forest/30 hover:text-forest"
+                ? "rounded-full bg-forest px-4 py-1.5 text-[13px] font-semibold text-white"
+                : "rounded-full border border-border bg-surface px-4 py-1.5 text-[13px] font-medium text-muted-foreground hover:border-forest/30 hover:text-forest"
             }
           >
             {entry.label}
@@ -111,8 +111,8 @@ export default async function OrdersPage({
             title="No orders in this view"
             description="Try another filter or start a new order from the shop."
             action={
-              <Link href="/shop" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream">
-                Shop the pantry
+              <Link href="/shop" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white">
+                Shop the collection
               </Link>
             }
           />
@@ -121,11 +121,11 @@ export default async function OrdersPage({
             {orders.map((order) => {
               const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
               return (
-                <li key={order.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cream/40 px-5 py-3">
+                <li key={order.id} className="overflow-hidden rounded-2xl border border-border bg-surface">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/80 px-5 py-3">
                     <div>
                       <p className="font-mono text-[12px] font-semibold text-forest">{order.orderNumber}</p>
-                      <p className="text-[11px] text-stone">Placed {formatDate(order.createdAt)}</p>
+                      <p className="text-[11px] text-muted-foreground">Placed {formatDate(order.createdAt)}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <Badge tone={statusTone(order.status)}>
@@ -142,7 +142,7 @@ export default async function OrdersPage({
                       {order.items.slice(0, 4).map((item) => (
                         <span
                           key={item.id}
-                          className="relative h-12 w-12 overflow-hidden rounded-lg border border-line bg-sand"
+                          className="relative h-12 w-12 overflow-hidden rounded-lg border border-border bg-sand"
                         >
                           {item.imageUrl ? (
                             <Image src={item.imageUrl} alt={item.productName} fill sizes="48px" className="object-cover" />
@@ -151,18 +151,18 @@ export default async function OrdersPage({
                       ))}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-ink">
+                      <p className="truncate text-[13px] font-medium text-forest">
                         {order.items[0]?.productName ?? "Order"}
                         {order.items.length > 1 ? ` +${order.items.length - 1} more item${order.items.length > 2 ? "s" : ""}` : ""}
                       </p>
-                      <p className="text-xs text-stone">
+                      <p className="text-xs text-muted-foreground">
                         {itemCount} unit{itemCount === 1 ? "" : "s"}
                         {order.shipment?.trackingNumber ? ` · Tracking ${order.shipment.trackingNumber}` : ""}
                       </p>
                     </div>
                     <Link
                       href={`/account/orders/${order.id}`}
-                      className="inline-flex h-9 items-center rounded-full border border-forest/20 px-4 text-[13px] font-semibold text-forest hover:bg-forest/5"
+                      className="inline-flex h-9 items-center rounded-full border border-border px-4 text-[13px] font-semibold text-forest hover:bg-primary/5"
                     >
                       View details
                     </Link>

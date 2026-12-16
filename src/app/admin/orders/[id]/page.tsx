@@ -54,7 +54,7 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div>
-      <Link href="/admin/orders" className="mb-3 inline-flex items-center gap-1 text-[13px] font-medium text-stone hover:text-forest">
+      <Link href="/admin/orders" className="mb-3 inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-forest">
         <ArrowLeft className="h-3.5 w-3.5" /> All orders
       </Link>
       <AdminPageHeader
@@ -84,47 +84,47 @@ export default async function AdminOrderDetailPage({
 
       <div className="grid gap-5 xl:grid-cols-[1.45fr_1fr]">
         <div className="space-y-5">
-          <section className="overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
-              <Package className="h-4 w-4 text-clay" />
+          <section className="overflow-hidden rounded-2xl border border-border bg-surface">
+            <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
+              <Package className="h-4 w-4 text-primary" />
               <h2 className="font-display text-lg text-forest">Items</h2>
             </div>
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-border">
               {order.items.map((item) => (
                 <li key={item.id} className="flex items-center gap-3 px-5 py-3.5">
                   <div className="relative h-12 w-11 shrink-0 overflow-hidden rounded-md bg-sand">
                     {item.imageUrl ? <Image src={item.imageUrl} alt={item.productName} fill sizes="44px" className="object-cover" /> : null}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink">{item.productName}</p>
-                    <p className="text-[12px] text-stone">{item.variantName} · {item.sku} · Qty {item.quantity}</p>
+                    <p className="truncate text-sm font-medium text-forest">{item.productName}</p>
+                    <p className="text-[12px] text-muted-foreground">{item.variantName} · {item.sku} · Qty {item.quantity}</p>
                   </div>
                   <p className="text-sm font-semibold text-forest">{formatMoney(Number(item.lineTotal))}</p>
                 </li>
               ))}
             </ul>
-            <dl className="space-y-1.5 border-t border-line px-5 py-4 text-sm">
-              <div className="flex justify-between"><dt className="text-stone">Subtotal</dt><dd>{formatMoney(Number(order.subtotal))}</dd></div>
+            <dl className="space-y-1.5 border-t border-border px-5 py-4 text-sm">
+              <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>{formatMoney(Number(order.subtotal))}</dd></div>
               {Number(order.discountTotal) > 0 ? (
                 <div className="flex justify-between text-success"><dt>Discount {order.couponCode ? `(${order.couponCode})` : ""}</dt><dd>−{formatMoney(Number(order.discountTotal))}</dd></div>
               ) : null}
-              <div className="flex justify-between"><dt className="text-stone">Delivery</dt><dd>{formatMoney(Number(order.shippingTotal))}</dd></div>
-              {Number(order.taxTotal) > 0 ? <div className="flex justify-between"><dt className="text-stone">Tax</dt><dd>{formatMoney(Number(order.taxTotal))}</dd></div> : null}
-              <div className="flex justify-between border-t border-line pt-2 text-sm font-semibold text-forest"><dt>Total</dt><dd>{formatMoney(Number(order.grandTotal))}</dd></div>
-              {refunded > 0 ? <div className="flex justify-between text-clay"><dt>Refunded</dt><dd>−{formatMoney(refunded)}</dd></div> : null}
+              <div className="flex justify-between"><dt className="text-muted-foreground">Delivery</dt><dd>{formatMoney(Number(order.shippingTotal))}</dd></div>
+              {Number(order.taxTotal) > 0 ? <div className="flex justify-between"><dt className="text-muted-foreground">Tax</dt><dd>{formatMoney(Number(order.taxTotal))}</dd></div> : null}
+              <div className="flex justify-between border-t border-border pt-2 text-sm font-semibold text-forest"><dt>Total</dt><dd>{formatMoney(Number(order.grandTotal))}</dd></div>
+              {refunded > 0 ? <div className="flex justify-between text-primary"><dt>Refunded</dt><dd>−{formatMoney(refunded)}</dd></div> : null}
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-border bg-surface p-5">
             <h2 className="font-display text-lg text-forest">Timeline</h2>
             <ol className="mt-3 space-y-3">
               {order.statusHistory.map((entry) => (
-                <li key={entry.id} className="flex items-start justify-between gap-3 border-b border-line pb-3 last:border-0 last:pb-0">
+                <li key={entry.id} className="flex items-start justify-between gap-3 border-b border-border pb-3 last:border-0 last:pb-0">
                   <div>
-                    <p className="text-sm font-medium text-ink">{ORDER_STATUS_LABELS[entry.toStatus] ?? entry.toStatus}</p>
-                    {entry.note ? <p className="text-[12px] leading-relaxed text-stone">{entry.note}</p> : null}
+                    <p className="text-sm font-medium text-forest">{ORDER_STATUS_LABELS[entry.toStatus] ?? entry.toStatus}</p>
+                    {entry.note ? <p className="text-[12px] leading-relaxed text-muted-foreground">{entry.note}</p> : null}
                   </div>
-                  <div className="text-right text-[12px] text-stone">
+                  <div className="text-right text-[12px] text-muted-foreground">
                     <p>{formatDateTime(entry.createdAt)}</p>
                     {entry.changedBy ? <p>{entry.changedBy.name}</p> : null}
                   </div>
@@ -133,17 +133,17 @@ export default async function AdminOrderDetailPage({
             </ol>
           </section>
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-border bg-surface p-5">
             <h2 className="font-display text-lg text-forest">Payments</h2>
             {order.payments.length === 0 ? (
-              <p className="mt-2 text-sm text-stone">No payment attempts recorded.</p>
+              <p className="mt-2 text-sm text-muted-foreground">No payment attempts recorded.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-line text-[13px]">
+              <ul className="mt-3 divide-y divide-border text-[13px]">
                 {order.payments.map((payment) => (
                   <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <div>
-                      <p className="font-mono text-[12px] text-ink">{payment.reference}</p>
-                      <p className="text-[12px] text-stone">{payment.provider} · {formatDateTime(payment.createdAt)}</p>
+                      <p className="font-mono text-[12px] text-forest">{payment.reference}</p>
+                      <p className="text-[12px] text-muted-foreground">{payment.provider} · {formatDateTime(payment.createdAt)}</p>
                     </div>
                     <div className="text-right">
                       <Badge tone={payment.status === "SUCCEEDED" ? "success" : payment.status === "FAILED" ? "error" : "warning"}>
@@ -158,14 +158,14 @@ export default async function AdminOrderDetailPage({
           </section>
 
           {order.refunds.length > 0 ? (
-            <section className="rounded-2xl border border-line bg-surface p-5">
+            <section className="rounded-2xl border border-border bg-surface p-5">
               <h2 className="font-display text-lg text-forest">Refunds</h2>
-              <ul className="mt-3 divide-y divide-line text-[13px]">
+              <ul className="mt-3 divide-y divide-border text-[13px]">
                 {order.refunds.map((refund) => (
                   <li key={refund.id} className="flex items-center justify-between gap-3 py-2.5">
                     <div>
-                      <p className="font-medium text-ink">{formatMoney(Number(refund.amount))}</p>
-                      <p className="text-[12px] text-stone">{refund.reason}</p>
+                      <p className="font-medium text-forest">{formatMoney(Number(refund.amount))}</p>
+                      <p className="text-[12px] text-muted-foreground">{refund.reason}</p>
                     </div>
                     <Badge tone={refund.status === "COMPLETED" ? "success" : refund.status === "REJECTED" ? "error" : "warning"}>
                       {refund.status}
@@ -173,20 +173,20 @@ export default async function AdminOrderDetailPage({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[12px] text-stone">Remaining refundable balance: {formatMoney(refundable)}</p>
+              <p className="mt-2 text-[12px] text-muted-foreground">Remaining refundable balance: {formatMoney(refundable)}</p>
             </section>
           ) : null}
         </div>
 
         <aside className="space-y-5">
           {canManage ? (
-            <section className="rounded-2xl border border-line bg-surface p-5">
+            <section className="rounded-2xl border border-border bg-surface p-5">
               <h2 className="font-display text-lg text-forest">Update status</h2>
-              <p className="mt-0.5 text-[12px] text-stone">
+              <p className="mt-0.5 text-[12px] text-muted-foreground">
                 Allowed next steps from {ORDER_STATUS_LABELS[order.status] ?? order.status}.
               </p>
               {nextStatuses.length === 0 ? (
-                <p className="mt-3 rounded-lg bg-cream px-3 py-2 text-[13px] text-stone">
+                <p className="mt-3 rounded-lg bg-background px-3 py-2 text-[13px] text-muted-foreground">
                   This order is in a final state.
                 </p>
               ) : (
@@ -196,7 +196,7 @@ export default async function AdminOrderDetailPage({
                   <select
                     name="status"
                     required
-                    className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none"
+                    className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
                   >
                     {nextStatuses
                       .filter((status) => canCancel || status !== "CANCELLED")
@@ -210,14 +210,14 @@ export default async function AdminOrderDetailPage({
                     name="note"
                     rows={2}
                     placeholder="Internal note or customer-facing status note"
-                    className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-forest focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:outline-none"
                   />
                   <input
                     name="cancellationReason"
                     placeholder="Cancellation reason (required only to cancel)"
-                    className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none"
+                    className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
                   />
-                  <button type="submit" className="h-10 w-full rounded-full bg-forest text-sm font-semibold text-cream">
+                  <button type="submit" className="h-10 w-full rounded-full bg-forest text-sm font-semibold text-white">
                     Save status
                   </button>
                 </form>
@@ -226,9 +226,9 @@ export default async function AdminOrderDetailPage({
           ) : null}
 
           {canRefund && refundable > 0 ? (
-            <section className="rounded-2xl border border-line bg-surface p-5">
+            <section className="rounded-2xl border border-border bg-surface p-5">
               <h2 className="font-display text-lg text-forest">Log a refund</h2>
-              <p className="mt-0.5 text-[12px] text-stone">
+              <p className="mt-0.5 text-[12px] text-muted-foreground">
                 Creates a refund request. Processing the actual Paystack refund remains a manual step, recorded
                 in the refunds queue.
               </p>
@@ -243,7 +243,7 @@ export default async function AdminOrderDetailPage({
                   step="0.01"
                   defaultValue={refundable}
                   required
-                  className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
                   aria-label="Refund amount"
                 />
                 <textarea
@@ -251,9 +251,9 @@ export default async function AdminOrderDetailPage({
                   rows={2}
                   required
                   placeholder="Reason for refund"
-                  className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-forest focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:outline-none"
                 />
-                <button type="submit" className="h-10 w-full rounded-full border border-clay/40 text-sm font-semibold text-clay hover:bg-clay/5">
+                <button type="submit" className="h-10 w-full rounded-full border border-primary/30 text-sm font-semibold text-primary hover:bg-primary/5">
                   Log refund request
                 </button>
               </form>
@@ -261,12 +261,12 @@ export default async function AdminOrderDetailPage({
           ) : null}
 
           {canManage ? (
-            <section className="rounded-2xl border border-line bg-surface p-5">
+            <section className="rounded-2xl border border-border bg-surface p-5">
               <h2 className="flex items-center gap-2 font-display text-lg text-forest">
-                <Truck className="h-4 w-4 text-clay" /> Shipment
+                <Truck className="h-4 w-4 text-primary" /> Shipment
               </h2>
               {order.shipment ? (
-                <p className="mt-1 text-[12px] text-stone">
+                <p className="mt-1 text-[12px] text-muted-foreground">
                   {order.shipment.carrier} · {SHIPMENT_STATUS_LABELS[order.shipment.status] ?? order.shipment.status}
                   {order.shipment.trackingNumber ? ` · ${order.shipment.trackingNumber}` : ""}
                 </p>
@@ -278,38 +278,38 @@ export default async function AdminOrderDetailPage({
                   name="carrier"
                   defaultValue={order.shipment?.carrier ?? "Melo's Express"}
                   placeholder="Carrier"
-                  className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
                 />
                 <input
                   name="trackingNumber"
                   defaultValue={order.shipment?.trackingNumber ?? ""}
                   placeholder="Tracking number"
-                  className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
                 />
                 <textarea
                   name="notes"
                   rows={2}
                   defaultValue={order.shipment?.notes ?? ""}
                   placeholder="Courier notes"
-                  className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-forest focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm focus:border-primary focus:outline-none"
                 />
-                <button type="submit" className="h-10 w-full rounded-full border border-forest/25 text-sm font-semibold text-forest hover:bg-forest/5">
+                <button type="submit" className="h-10 w-full rounded-full border border-forest/25 text-sm font-semibold text-forest hover:bg-primary/5">
                   Save shipment
                 </button>
               </form>
             </section>
           ) : null}
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-border bg-surface p-5">
             <h2 className="font-display text-lg text-forest">Customer & delivery</h2>
-            <div className="mt-2 text-sm leading-6 text-stone">
-              <p className="font-medium text-ink">{order.user.name}</p>
+            <div className="mt-2 text-sm leading-6 text-muted-foreground">
+              <p className="font-medium text-forest">{order.user.name}</p>
               <p>{order.user.email}</p>
               <p>{order.user.phone ?? "No phone on account"}</p>
             </div>
             {order.deliveryAddress ? (
-              <div className="mt-3 border-t border-line pt-3 text-sm leading-6 text-stone">
-                <p className="font-medium text-ink">{order.deliveryAddress.fullName}</p>
+              <div className="mt-3 border-t border-border pt-3 text-sm leading-6 text-muted-foreground">
+                <p className="font-medium text-forest">{order.deliveryAddress.fullName}</p>
                 <p>{order.deliveryAddress.line1}</p>
                 {order.deliveryAddress.line2 ? <p>{order.deliveryAddress.line2}</p> : null}
                 <p>{order.deliveryAddress.city}, {order.deliveryAddress.region}</p>
@@ -318,12 +318,12 @@ export default async function AdminOrderDetailPage({
               </div>
             ) : null}
             {order.shippingMethod ? (
-              <p className="mt-3 border-t border-line pt-3 text-[12px] text-stone">
+              <p className="mt-3 border-t border-border pt-3 text-[12px] text-muted-foreground">
                 {order.shippingMethod.name} · {order.shippingMethod.minDays}–{order.shippingMethod.maxDays} days
               </p>
             ) : null}
             {order.notes ? (
-              <p className="mt-2 rounded-lg bg-cream px-2.5 py-2 text-[12px] text-stone">Customer note: {order.notes}</p>
+              <p className="mt-2 rounded-lg bg-background px-2.5 py-2 text-[12px] text-muted-foreground">Customer note: {order.notes}</p>
             ) : null}
           </section>
         </aside>

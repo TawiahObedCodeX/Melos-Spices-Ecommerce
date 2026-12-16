@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const field = "h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[13px] focus:border-forest focus:outline-none";
+const field = "h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-[13px] focus:border-primary focus:outline-none";
 
 export default async function AdminInventoryPage({
   searchParams,
@@ -85,28 +85,28 @@ export default async function AdminInventoryPage({
       </div>
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/inventory">
-        <input name="q" defaultValue={q} placeholder="Search product or variant SKU" className="h-10 min-w-[240px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none" />
-        <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-[13px] text-stone">
-          <input type="checkbox" name="low" value="1" defaultChecked={lowOnly} className="h-4 w-4 rounded border-line accent-forest" />
+        <input name="q" defaultValue={q} placeholder="Search product or variant SKU" className="h-10 min-w-[240px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm focus:border-primary focus:outline-none" />
+        <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[13px] text-muted-foreground">
+          <input type="checkbox" name="low" value="1" defaultChecked={lowOnly} className="h-4 w-4 rounded border-border accent-primary" />
           Low stock only
         </label>
-        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-cream">Filter</button>
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-white">Filter</button>
       </form>
 
       <div className="space-y-3">
         {rows.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-10 text-center text-sm text-stone">No inventory rows match this filter.</p>
+          <p className="rounded-2xl border border-dashed border-border bg-surface px-5 py-10 text-center text-sm text-muted-foreground">No inventory rows match this filter.</p>
         ) : (
           rows.map((row) => {
             const available = row.quantity - row.reserved;
             return (
-              <article key={row.id} className="rounded-2xl border border-line bg-surface p-4">
+              <article key={row.id} className="rounded-2xl border border-border bg-surface p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <Link href={`/product/${row.variant!.product!.slug}`} className="text-sm font-semibold text-forest hover:underline">
                       {row.variant!.product!.name}
                     </Link>
-                    <p className="text-[12px] text-stone">
+                    <p className="text-[12px] text-muted-foreground">
                       {row.variant!.name} · {row.variant!.sku}
                       {row.batchNumber ? ` · batch ${row.batchNumber}` : ""}
                     </p>
@@ -116,16 +116,16 @@ export default async function AdminInventoryPage({
                       {row.quantity} on hand
                     </Badge>
                     {row.reserved > 0 ? <Badge tone="gold">{row.reserved} reserved</Badge> : null}
-                    <span className="text-[12px] text-stone">{available} available</span>
+                    <span className="text-[12px] text-muted-foreground">{available} available</span>
                   </div>
                 </div>
 
                 {canManage ? (
-                  <form action={adjustInventoryAction} className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3">
+                  <form action={adjustInventoryAction} className="mt-3 flex flex-wrap items-end gap-2 border-t border-border pt-3">
                     <input type="hidden" name="variantId" value={row.variantId} />
                     <input type="hidden" name="returnTo" value="/admin/inventory" />
                     <div className="min-w-[110px]">
-                      <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone">Type</label>
+                      <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Type</label>
                       <select name="mode" className={field} defaultValue="RESTOCK">
                         <option value="RESTOCK">Restock</option>
                         <option value="ADJUSTMENT">Adjustment</option>
@@ -133,18 +133,18 @@ export default async function AdminInventoryPage({
                       </select>
                     </div>
                     <div className="w-[110px]">
-                      <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone">Qty (+/-)</label>
+                      <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Qty (+/-)</label>
                       <input name="quantity" type="number" step="1" required placeholder="20" className={field} />
                     </div>
                     <div className="min-w-[180px] flex-1">
-                      <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone">Note</label>
+                      <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Note</label>
                       <input name="note" required placeholder="Supplier delivery #..." className={field} />
                     </div>
                     <div className="w-[130px]">
-                      <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-stone">Batch</label>
+                      <label className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Batch</label>
                       <input name="batchNumber" defaultValue={row.batchNumber ?? ""} className={field} />
                     </div>
-                    <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[13px] font-semibold text-cream">Adjust</button>
+                    <button type="submit" className="h-9 rounded-lg bg-forest px-4 text-[13px] font-semibold text-white">Adjust</button>
                   </form>
                 ) : null}
               </article>
@@ -157,21 +157,21 @@ export default async function AdminInventoryPage({
         <Pagination page={page} pageCount={pageCount} basePath="/admin/inventory" params={{ q: q || undefined, low: lowOnly ? "1" : undefined }} />
       </div>
 
-      <section className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="border-b border-line px-5 py-3.5">
+      <section className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface">
+        <div className="border-b border-border px-5 py-3.5">
           <h2 className="font-display text-lg text-forest">Recent movements</h2>
         </div>
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-border">
           {recentTxns.length === 0 ? (
-            <li className="px-5 py-6 text-center text-sm text-stone">No stock movements recorded yet.</li>
+            <li className="px-5 py-6 text-center text-sm text-muted-foreground">No stock movements recorded yet.</li>
           ) : (
             recentTxns.map((txn) => (
               <li key={txn.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-[13px]">
                 <div>
-                  <p className="font-medium text-ink">
+                  <p className="font-medium text-forest">
                     {txn.inventory!.variant!.product!.name} · {txn.inventory!.variant!.name}
                   </p>
-                  <p className="text-[12px] text-stone">
+                  <p className="text-[12px] text-muted-foreground">
                     {txn.type} · {txn.note ?? "No note"}
                     {txn.createdBy ? ` · ${txn.createdBy.name}` : ""}
                   </p>
@@ -180,7 +180,7 @@ export default async function AdminInventoryPage({
                   <p className={`font-semibold ${txn.quantity >= 0 ? "text-success" : "text-error"}`}>
                     {txn.quantity >= 0 ? "+" : ""}{txn.quantity}
                   </p>
-                  <p className="text-[12px] text-stone">{formatDateTime(txn.createdAt)}</p>
+                  <p className="text-[12px] text-muted-foreground">{formatDateTime(txn.createdAt)}</p>
                 </div>
               </li>
             ))

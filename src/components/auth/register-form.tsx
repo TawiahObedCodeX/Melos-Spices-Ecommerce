@@ -89,7 +89,7 @@ export function RegisterForm() {
             </Link>
           </div>
         ) : null}
-        <Link href="/login" className="inline-flex text-sm font-semibold text-clay hover:underline">
+        <Link href="/login" className="inline-flex text-sm font-semibold text-primary hover:underline">
           Continue to sign in
         </Link>
       </div>
@@ -129,7 +129,7 @@ export function RegisterForm() {
 
       <div>
         <Label htmlFor="phone">
-          Phone <span className="font-normal text-stone">(optional)</span>
+          Phone <span className="font-normal text-muted-foreground">(optional)</span>
         </Label>
         <Input
           id="phone"

@@ -53,7 +53,7 @@ export function OrdersDonut({
           <div className="grid gap-x-4 gap-y-1.5 min-[400px]:grid-cols-2 xl:gap-x-5 xl:gap-y-2">
             {visibleRows.map((row) => (
               <div key={row.status} className="flex min-w-0 items-center justify-between gap-3 text-[13px] xl:text-sm">
-                <span className="flex min-w-0 items-center gap-1.5 text-stone">
+                <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
                   <span
                     aria-hidden="true"
                     className="h-2 w-2 shrink-0 rounded-full xl:h-2.5 xl:w-2.5"
@@ -61,9 +61,9 @@ export function OrdersDonut({
                   />
                   <span className="truncate">{row.label}</span>
                 </span>
-                <span className="shrink-0 tabular-nums text-stone">
+                <span className="shrink-0 tabular-nums text-muted-foreground">
                   {formatNumber(row.count)}
-                  <span className="ml-1 text-stone/60">{formatShare(row.share)}</span>
+                  <span className="ml-1 text-muted-foreground/60">{formatShare(row.share)}</span>
                 </span>
               </div>
             ))}
@@ -89,7 +89,7 @@ export function OrdersDonut({
                 innerRadius="59%"
                 outerRadius="84%"
                 paddingAngle={2}
-                stroke="#FFFBF3"
+                stroke="#FFFFFF"
                 strokeWidth={2}
                 isAnimationActive={!reduceMotion}
                 animationDuration={550}
@@ -108,7 +108,7 @@ export function OrdersDonut({
             <span className="font-display text-[26px] leading-none text-forest tabular-nums xl:text-[30px] 2xl:text-[34px]">
               {formatNumber(total)}
             </span>
-            <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-stone xl:text-[12px]">
+            <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground xl:text-[12px]">
               {total === 1 ? "order" : "orders"}
             </span>
           </div>

@@ -24,7 +24,7 @@ export default async function SearchPage({
   return (
     <CollectionPage
       eyebrow="Search"
-      title={q ? `Results for “${q}”` : "Search the pantry"}
+      title={q ? `Results for “${q}”` : "Search the collection"}
       description={
         q
           ? `${result.total} match${result.total === 1 ? "" : "es"} across our spices, blends, herbs and gifts.`

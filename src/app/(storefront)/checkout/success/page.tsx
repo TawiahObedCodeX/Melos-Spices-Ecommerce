@@ -38,14 +38,14 @@ export default async function CheckoutSuccessPage({
   if (!order) {
     return (
       <div className="container max-w-2xl py-14">
-        <div className="rounded-3xl border border-line bg-surface p-8 text-center">
+        <div className="rounded-3xl border border-border bg-surface p-8 text-center">
           <h1 className="font-display text-3xl text-forest">Order not found</h1>
-          <p className="mt-2 text-sm text-stone">
+          <p className="mt-2 text-sm text-muted-foreground">
             We could not find that order on this account. Check your order history or contact support with
             your order number.
           </p>
           <div className="mt-6 flex justify-center gap-3">
-            <Link href="/account/orders" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream">
+            <Link href="/account/orders" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white">
               My orders
             </Link>
             <Link href="/contact" className="rounded-full border border-forest/25 px-5 py-2.5 text-sm font-semibold text-forest">
@@ -63,7 +63,7 @@ export default async function CheckoutSuccessPage({
 
   return (
     <div className="container max-w-3xl py-10 lg:py-14">
-      <div className="rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-9">
+      <div className="rounded-3xl border border-border bg-surface p-6 shadow-soft sm:p-9">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span
@@ -73,7 +73,7 @@ export default async function CheckoutSuccessPage({
             >
               {isPaid ? <CheckCircle2 className="h-6 w-6" /> : <Clock3 className="h-6 w-6" />}
             </span>
-            <p className="mt-4 label-caps">Order {order.orderNumber}</p>
+            <p className="mt-4 eyebrow">Order {order.orderNumber}</p>
             <h1 className="mt-2 font-display text-[32px] leading-tight text-forest sm:text-[38px]">
               {isPaid
                 ? "Payment received. Thank you."
@@ -81,7 +81,7 @@ export default async function CheckoutSuccessPage({
                   ? "Order confirmed — pay on delivery."
                   : "Order received, payment pending."}
             </h1>
-            <p className="mt-2 max-w-lg text-sm leading-7 text-stone">
+            <p className="mt-2 max-w-lg text-sm leading-7 text-muted-foreground">
               {isPaid
                 ? `We have emailed a receipt to ${order.customerEmail}. Your spices are being prepared for packing.`
                 : isCod
@@ -103,10 +103,10 @@ export default async function CheckoutSuccessPage({
           </div>
         ) : null}
 
-        <div className="mt-7 grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
+        <div className="mt-7 grid gap-6 border-t border-border pt-6 sm:grid-cols-2">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone">Delivery</p>
-            <div className="mt-2 text-sm leading-6 text-ink">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Delivery</p>
+            <div className="mt-2 text-sm leading-6 text-forest">
               <p className="font-medium">{order.customerName}</p>
               {order.deliveryAddress ? (
                 <>
@@ -118,41 +118,41 @@ export default async function CheckoutSuccessPage({
                   <p>{order.deliveryAddress.phone}</p>
                 </>
               ) : null}
-              <p className="mt-2 text-stone">{order.shippingMethod?.name ?? "Delivery method on file"}</p>
+              <p className="mt-2 text-muted-foreground">{order.shippingMethod?.name ?? "Delivery method on file"}</p>
             </div>
           </div>
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone">Payment</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Payment</p>
             <dl className="mt-2 space-y-1.5 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-stone">Method</dt>
-                <dd className="text-ink">{isCod ? "Cash on delivery" : "Paystack"}</dd>
+                <dt className="text-muted-foreground">Method</dt>
+                <dd className="text-forest">{isCod ? "Cash on delivery" : "Paystack"}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-stone">Status</dt>
-                <dd className="text-ink">{PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus}</dd>
+                <dt className="text-muted-foreground">Status</dt>
+                <dd className="text-forest">{PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-stone">Placed</dt>
-                <dd className="text-ink">{formatDateTime(order.createdAt)}</dd>
+                <dt className="text-muted-foreground">Placed</dt>
+                <dd className="text-forest">{formatDateTime(order.createdAt)}</dd>
               </div>
             </dl>
           </div>
         </div>
 
-        <div className="mt-7 border-t border-line pt-6">
+        <div className="mt-7 border-t border-border pt-6">
           <p className="flex items-center gap-2 font-display text-lg text-forest">
             <Package className="h-4 w-4" /> Your order
           </p>
-          <ul className="mt-3 divide-y divide-line">
+          <ul className="mt-3 divide-y divide-border">
             {order.items.map((item) => (
               <li key={item.id} className="flex items-center gap-3 py-3">
                 <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-sand">
                   {item.imageUrl ? <Image src={item.imageUrl} alt={item.productName} fill sizes="48px" className="object-cover" /> : null}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-ink">{item.productName}</p>
-                  <p className="text-xs text-stone">
+                  <p className="truncate text-[13px] font-medium text-forest">{item.productName}</p>
+                  <p className="text-xs text-muted-foreground">
                     {item.variantName} · Qty {item.quantity}
                   </p>
                 </div>
@@ -160,9 +160,9 @@ export default async function CheckoutSuccessPage({
               </li>
             ))}
           </ul>
-          <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-sm">
+          <dl className="mt-3 space-y-1.5 border-t border-border pt-3 text-sm">
             <div className="flex justify-between">
-              <dt className="text-stone">Subtotal</dt>
+              <dt className="text-muted-foreground">Subtotal</dt>
               <dd>{formatMoney(Number(order.subtotal))}</dd>
             </div>
             {Number(order.discountTotal) > 0 ? (
@@ -172,16 +172,16 @@ export default async function CheckoutSuccessPage({
               </div>
             ) : null}
             <div className="flex justify-between">
-              <dt className="text-stone">Delivery</dt>
+              <dt className="text-muted-foreground">Delivery</dt>
               <dd>{Number(order.shippingTotal) === 0 ? "Free" : formatMoney(Number(order.shippingTotal))}</dd>
             </div>
             {Number(order.taxTotal) > 0 ? (
               <div className="flex justify-between">
-                <dt className="text-stone">Tax</dt>
+                <dt className="text-muted-foreground">Tax</dt>
                 <dd>{formatMoney(Number(order.taxTotal))}</dd>
               </div>
             ) : null}
-            <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-forest">
+            <div className="flex justify-between border-t border-border pt-2 text-base font-semibold text-forest">
               <dt>Total</dt>
               <dd>{formatMoney(Number(order.grandTotal))}</dd>
             </div>
@@ -189,13 +189,13 @@ export default async function CheckoutSuccessPage({
         </div>
 
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link href={`/account/orders/${order.id}`} className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream">
+          <Link href={`/account/orders/${order.id}`} className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white">
             View order details
           </Link>
           <Link href="/shop" className="rounded-full border border-forest/25 px-5 py-2.5 text-sm font-semibold text-forest">
             Continue shopping
           </Link>
-          <Link href="/account/support" className="rounded-full px-5 py-2.5 text-sm font-semibold text-stone hover:text-forest">
+          <Link href="/account/support" className="rounded-full px-5 py-2.5 text-sm font-semibold text-muted-foreground hover:text-forest">
             Need help?
           </Link>
         </div>

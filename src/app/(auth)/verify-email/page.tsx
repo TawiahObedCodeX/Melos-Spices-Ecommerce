@@ -22,7 +22,7 @@ export default async function VerifyEmailPage({
       footer={
         <p>
           Already verified?{" "}
-          <Link href="/login" className="font-semibold text-clay hover:underline">
+          <Link href="/login" className="font-semibold text-primary hover:underline">
             Sign in
           </Link>
         </p>

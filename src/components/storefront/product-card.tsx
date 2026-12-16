@@ -18,7 +18,7 @@ export function RatingStars({
 }) {
   const rounded = Math.round(value);
   return (
-    <span className={cn("inline-flex items-center gap-1 text-stone", className)}>
+    <span className={cn("inline-flex items-center gap-1 text-muted-foreground", className)}>
       <span className="flex" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
@@ -61,7 +61,7 @@ export function Price({
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
       <span className={cn("font-semibold text-primary", styles)}>{formatMoney(Number(value))}</span>
       {hasCompare ? (
-        <span className="text-xs text-stone line-through">{formatMoney(Number(compareAt))}</span>
+        <span className="text-xs text-muted-foreground line-through">{formatMoney(Number(compareAt))}</span>
       ) : null}
     </span>
   );
@@ -111,17 +111,17 @@ export function ProductCard({
 
         <div className="absolute left-3 top-3 z-20 flex flex-col items-start gap-1.5">
           {discount ? (
-            <span className="rounded-full bg-accent px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-forest-900 shadow-sm">
+            <span className="rounded-full bg-surface/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary shadow-sm backdrop-blur">
               Save {discount}%
             </span>
           ) : null}
           {product.isBestSeller ? (
-            <span className="rounded-full bg-surface/95 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-primary shadow-sm backdrop-blur">
+            <span className="rounded-full bg-forest px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-cream shadow-sm">
               Best seller
             </span>
           ) : null}
           {!product.inStock ? (
-            <span className="rounded-full bg-forest/90 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-cream">
+            <span className="rounded-full bg-surface/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-forest shadow-sm backdrop-blur">
               Sold out
             </span>
           ) : null}
@@ -134,23 +134,28 @@ export function ProductCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col pt-3.5">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">
+      <div className="flex flex-1 flex-col pt-4">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           {product.categoryName}
         </p>
-        <h3 className="mt-1 font-display text-[17px] leading-snug text-forest">
+        <h3 className="mt-1.5 font-sans text-[16px] font-semibold leading-snug text-forest">
           <Link href={`/product/${product.slug}`} className="transition-colors hover:text-primary">
             {product.name}
           </Link>
         </h3>
         {product.shortDescription ? (
-          <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-stone">{product.shortDescription}</p>
+          <p className="mt-1.5 line-clamp-2 text-[13px] leading-6 text-muted-foreground">{product.shortDescription}</p>
         ) : null}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
+        <div className="mt-auto pt-3">
           <RatingStars value={product.ratingAverage} count={product.ratingCount} size={11} className="min-w-0" />
-        </div>
-        <div className="mt-1.5 flex items-center justify-between gap-2">
-          <Price value={product.price} compareAt={product.compareAtPrice} className="min-w-0" />
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <Price value={product.price} compareAt={product.compareAtPrice} className="min-w-0" />
+            {product.inStock ? (
+              <span className="text-[11px] font-medium text-muted-foreground">In stock</span>
+            ) : (
+              <span className="text-[11px] font-medium text-muted-foreground">Unavailable</span>
+            )}
+          </div>
         </div>
       </div>
     </article>

@@ -61,10 +61,10 @@ export default async function AdminChatbotPage({
         <Stat label="Avg. turns" value={total > 0 ? Math.round(messages / total) : 0} hint="Messages per conversation" />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-        <ul className="divide-y divide-line">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+        <ul className="divide-y divide-border">
           {conversations.length === 0 ? (
-            <li className="px-5 py-10 text-center text-sm text-stone">No chatbot conversations yet.</li>
+            <li className="px-5 py-10 text-center text-sm text-muted-foreground">No chatbot conversations yet.</li>
           ) : (
             conversations.map((conversation) => {
               const last = conversation.messages[0];
@@ -75,24 +75,24 @@ export default async function AdminChatbotPage({
                       <p className="truncate text-sm font-semibold text-forest">
                         {conversation.title ?? "Untitled conversation"}
                       </p>
-                      <p className="text-[12px] text-stone">
+                      <p className="text-[12px] text-muted-foreground">
                         {conversation.user?.name ?? "Guest"}
                         {conversation.user?.email ? ` · ${conversation.user.email}` : ""}
                         {conversation.visitorId ? ` · visitor ${conversation.visitorId.slice(0, 10)}` : ""}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[12px] text-stone">{messageCountMap.get(conversation.id) ?? 0} messages</span>
+                      <span className="text-[12px] text-muted-foreground">{messageCountMap.get(conversation.id) ?? 0} messages</span>
                       {conversation.supportTicket ? <Badge tone="clay">Escalated</Badge> : null}
                     </div>
                   </div>
                   {last ? (
-                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-stone">
-                      <span className="font-medium text-ink">{last.role === "USER" ? "Customer" : last.role === "ASSISTANT" ? "Assistant" : last.role}:</span>{" "}
+                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
+                      <span className="font-medium text-forest">{last.role === "USER" ? "Customer" : last.role === "ASSISTANT" ? "Assistant" : last.role}:</span>{" "}
                       {last.content}
                     </p>
                   ) : null}
-                  <p className="mt-1 text-[12px] text-stone">Updated {formatDateTime(conversation.updatedAt)}</p>
+                  <p className="mt-1 text-[12px] text-muted-foreground">Updated {formatDateTime(conversation.updatedAt)}</p>
                 </li>
               );
             })

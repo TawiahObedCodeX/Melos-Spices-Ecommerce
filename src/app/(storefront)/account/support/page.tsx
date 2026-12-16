@@ -36,12 +36,12 @@ export default async function SupportPage({
 
   return (
     <div>
-      <div className="border-b border-line pb-5">
-        <p className="label-caps">Help centre</p>
+      <div className="border-b border-border pb-5">
+        <p className="eyebrow">Help centre</p>
         <h1 className="mt-2 font-display text-[30px] leading-tight text-forest sm:text-[36px]">
           We are here to help
         </h1>
-        <p className="mt-1.5 max-w-xl text-sm leading-7 text-stone">
+        <p className="mt-1.5 max-w-xl text-sm leading-7 text-muted-foreground">
           Ask about an order, a delivery, an ingredient or a return. Replies are written by our team, not an
           automated bot.
         </p>

@@ -6,7 +6,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("border-b border-line px-5 py-4 sm:px-6", className)} {...props} />;
+  return <div className={cn("border-b border-border px-5 py-4 sm:px-6", className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
@@ -20,10 +20,10 @@ export function CardBody({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 type BadgeTone = "neutral" | "forest" | "clay" | "gold" | "success" | "warning" | "error";
 
 const tones: Record<BadgeTone, string> = {
-  neutral: "bg-stone/10 text-stone",
+  neutral: "bg-stone/10 text-muted-foreground",
   forest: "bg-forest/10 text-forest",
-  clay: "bg-clay/10 text-clay",
-  gold: "bg-gold/20 text-clay-700",
+  clay: "bg-primary/8 text-primary",
+  gold: "bg-accent/20 text-primary-700",
   success: "bg-success/12 text-success",
   warning: "bg-warning/15 text-warning",
   error: "bg-error/12 text-error",
@@ -58,11 +58,11 @@ export function Alert({
   const styles = {
     error: "border-error/30 bg-error/5 text-error",
     success: "border-success/30 bg-success/5 text-success",
-    info: "border-forest/20 bg-forest/5 text-forest",
+    info: "border-border bg-forest/5 text-forest",
     warning: "border-warning/40 bg-warning/10 text-warning",
   }[tone];
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cn("rounded-xl border px-4 py-3 text-sm", styles)}>
+    <div role={tone === "error" ? "alert" : "status"} className={cn("rounded-2xl border px-4 py-3.5 text-sm", styles)}>
       {title ? <p className="mb-0.5 font-semibold">{title}</p> : null}
       {children ? <div className="text-[13px] leading-relaxed opacity-90">{children}</div> : null}
     </div>
@@ -81,11 +81,11 @@ export function EmptyState({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/70 px-6 py-14 text-center">
-      {icon ? <div className="mb-3 text-stone">{icon}</div> : null}
-      <p className="font-display text-lg text-forest">{title}</p>
-      {description ? <p className="mt-1 max-w-md text-sm text-stone">{description}</p> : null}
-      {action ? <div className="mt-5">{action}</div> : null}
+    <div className="flex flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-border bg-surface px-6 py-14 text-center shadow-soft">
+      {icon ? <div className="mb-3 text-primary/70">{icon}</div> : null}
+      <p className="font-display text-[30px] text-forest">{title}</p>
+      {description ? <p className="mt-2 max-w-md text-sm leading-7 text-muted-foreground">{description}</p> : null}
+      {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
 }
@@ -103,10 +103,10 @@ export function Stat({
 }) {
   const accent = { forest: "text-forest", clay: "text-primary", gold: "text-secondary-600" }[tone];
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-      <p className="label-caps">{label}</p>
+    <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+      <p className="eyebrow">{label}</p>
       <p className={cn("mt-2 font-display text-2xl leading-none sm:text-[28px]", accent)}>{value}</p>
-      {hint ? <p className="mt-2 text-[13px] leading-5 text-stone">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-[13px] leading-5 text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

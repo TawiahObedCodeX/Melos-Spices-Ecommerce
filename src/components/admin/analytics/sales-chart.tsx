@@ -84,12 +84,12 @@ export function SalesChart({
       summary={summary}
       footer={
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] xl:gap-x-6 xl:text-sm">
-          <span className="flex items-center gap-2 text-stone">
+          <span className="flex items-center gap-2 text-muted-foreground">
             <span aria-hidden="true" className="h-0.5 w-4 rounded-full" style={{ backgroundColor: CURRENT_SERIES_COLOR }} />
             Selected period
             <strong className="font-semibold tabular-nums text-forest">{formatCurrency(currentTotal)}</strong>
           </span>
-          <span className="flex items-center gap-2 text-stone">
+          <span className="flex items-center gap-2 text-muted-foreground">
             <span
               aria-hidden="true"
               className="h-0.5 w-4 rounded-full"
@@ -118,19 +118,19 @@ export function SalesChart({
               margin={{ top: 8, right: wide ? 30 : 26, left: 0, bottom: 4 }}
               accessibilityLayer
             >
-              <CartesianGrid stroke="#E8D3B4" strokeDasharray="3 4" vertical={false} />
+              <CartesianGrid stroke="#E9E3D8" strokeDasharray="3 4" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: tickSize, fill: "#765D4C" }}
+                tick={{ fontSize: tickSize, fill: "#6B6760" }}
                 tickLine={false}
-                axisLine={{ stroke: "#E8D3B4" }}
+                axisLine={{ stroke: "#E9E3D8" }}
                 tickMargin={8}
                 minTickGap={minTickGap}
                 interval="preserveStartEnd"
               />
               <YAxis
                 width={yAxisWidth}
-                tick={{ fontSize: tickSize, fill: "#765D4C" }}
+                tick={{ fontSize: tickSize, fill: "#6B6760" }}
                 tickLine={false}
                 axisLine={false}
                 tickMargin={4}
@@ -148,7 +148,7 @@ export function SalesChart({
                 stroke={CURRENT_SERIES_COLOR}
                 strokeWidth={2.4}
                 dot={false}
-                activeDot={{ r: 4, strokeWidth: 2, stroke: "#FFFBF3", fill: CURRENT_SERIES_COLOR }}
+                activeDot={{ r: 4, strokeWidth: 2, stroke: "#FFFFFF", fill: CURRENT_SERIES_COLOR }}
                 isAnimationActive={!reduceMotion}
                 animationDuration={600}
               />
@@ -160,7 +160,7 @@ export function SalesChart({
                 strokeWidth={1.8}
                 strokeDasharray="5 4"
                 dot={false}
-                activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#FFFBF3", fill: PREVIOUS_SERIES_COLOR }}
+                activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#FFFFFF", fill: PREVIOUS_SERIES_COLOR }}
                 isAnimationActive={!reduceMotion}
                 animationDuration={600}
               />

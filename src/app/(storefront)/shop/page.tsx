@@ -11,7 +11,7 @@ import { SORT_OPTIONS } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Shop all spices",
   description:
-    "Browse every Melo's Spices product: whole spices, ground spices, small-batch blends, herbs, pantry tools and gift sets.",
+    "Browse every Melo's Spices product: whole spices, ground spices, small-batch blends, herbs, collection tools and gift sets.",
   alternates: { canonical: "/shop" },
 };
 
@@ -63,18 +63,18 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <div className="container py-8 lg:py-12">
       <Breadcrumbs items={[{ label: "Shop" }]} />
 
-      <div className="mt-5 flex flex-col gap-3 border-b border-line pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="label-caps">The full pantry</p>
-          <h1 className="mt-2 font-display text-[28px] leading-tight text-forest sm:text-[34px] lg:text-[42px]">
-            {params.q ? `Results for “${params.q}”` : params.category ? categories.find((c) => c.slug === params.category)?.name ?? "Shop" : "Every spice, in its place"}
+      <div className="mt-5 flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl">
+          <p className="eyebrow">The collection</p>
+          <h1 className="mt-3 font-display text-display-md text-forest">
+            {params.q ? `Results for “${params.q}”` : params.category ? categories.find((c) => c.slug === params.category)?.name ?? "Shop" : "Explore our collection"}
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-stone">
+          <p className="mt-3 max-w-xl text-[15px] leading-7 text-muted-foreground">
             {result.total} product{result.total === 1 ? "" : "s"}
-            {params.category ? " in this category" : ""} · fresh stock, honest weights, no fillers.
+            {params.category ? " in this category" : ""}. Carefully selected spices and seasonings, made for everyday magic.
           </p>
         </div>
-        <p className="text-xs text-stone">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           {SORT_OPTIONS.find((option) => option.value === (params.sort ?? "newest"))?.label}
         </p>
       </div>
@@ -85,10 +85,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <div>
           {result.products.length === 0 ? (
             <EmptyState
-              title="Nothing on this shelf yet"
+              title="Nothing on this collection yet"
               description="Try a broader search, remove a filter, or browse all of our spices."
               action={
-                <Link href="/shop" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-primary-700">
+                <Link href="/shop" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700">
                   Browse everything
                 </Link>
               }

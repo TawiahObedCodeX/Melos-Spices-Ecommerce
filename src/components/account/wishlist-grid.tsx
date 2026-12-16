@@ -70,7 +70,7 @@ export function WishlistGrid({ items }: { items: WishlistEntry[] }) {
         description="Tap the heart on any spice to keep it here for later."
         icon={<Heart className="h-8 w-8" />}
         action={
-          <Link href="/shop" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream">
+          <Link href="/shop" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white">
             Find something you love
           </Link>
         }
@@ -83,24 +83,24 @@ export function WishlistGrid({ items }: { items: WishlistEntry[] }) {
       {entries.map((entry) => {
         const loading = busy === entry.productId;
         return (
-          <div key={entry.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
+          <div key={entry.id} className="overflow-hidden rounded-2xl border border-border bg-surface">
             <Link href={`/product/${entry.slug}`} className="relative block aspect-square bg-sand">
               {entry.imageUrl ? (
                 <Image src={entry.imageUrl} alt={entry.name} fill sizes="(max-width: 1024px) 50vw, 33vw" className="object-cover" />
               ) : null}
               {!entry.inStock ? (
-                <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-semibold text-cream">
+                <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-semibold text-white">
                   Sold out
                 </span>
               ) : null}
             </Link>
             <div className="p-3.5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-stone">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 {entry.category}
               </p>
               <Link
                 href={`/product/${entry.slug}`}
-                className="mt-1 block font-display text-[16px] leading-snug text-forest hover:text-clay"
+                className="mt-1 block font-display text-[16px] leading-snug text-forest hover:text-primary"
               >
                 {entry.name}
               </Link>
@@ -120,7 +120,7 @@ export function WishlistGrid({ items }: { items: WishlistEntry[] }) {
                   type="button"
                   onClick={() => remove(entry.productId)}
                   disabled={loading}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-stone hover:border-error/40 hover:text-error disabled:opacity-50"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:border-error/40 hover:text-error disabled:opacity-50"
                   aria-label={`Remove ${entry.name} from wishlist`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />

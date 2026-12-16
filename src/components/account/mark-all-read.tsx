@@ -32,7 +32,7 @@ export function MarkAllReadButton({ disabled }: { disabled?: boolean }) {
       type="button"
       onClick={markAll}
       disabled={loading || disabled}
-      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-semibold text-forest hover:bg-cream disabled:opacity-50"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[12px] font-semibold text-forest hover:bg-background disabled:opacity-50"
     >
       {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCheck className="h-3.5 w-3.5" />}
       Mark all read

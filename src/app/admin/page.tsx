@@ -118,7 +118,7 @@ export default async function AdminDashboardPage({
         actions={
           <Link
             href="/admin/reports"
-            className="rounded-full border border-forest/20 bg-surface px-4 py-2 text-[13px] font-semibold text-forest hover:bg-forest/5"
+            className="rounded-full border border-border bg-surface px-4 py-2 text-[13px] font-semibold text-forest transition-colors hover:border-primary/30 hover:text-primary"
           >
             Open reports
           </Link>
@@ -146,25 +146,25 @@ export default async function AdminDashboardPage({
       </div>
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[1.35fr_1fr]">
-        <section className="min-w-0 rounded-2xl border border-line bg-surface p-5">
+        <section className="min-w-0 rounded-[1.5rem] border border-border bg-surface p-5 shadow-soft">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-stone">Last 7 days</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Last 7 days</p>
               <h2 className="mt-1 font-display text-xl text-forest">Paid revenue by day</h2>
             </div>
-            <p className="text-[12px] text-stone">Peak {formatMoney(peak)}</p>
+            <p className="text-[12px] text-muted-foreground">Peak {formatMoney(peak)}</p>
           </div>
           <div className="mt-5 flex h-40 items-end gap-2 sm:gap-3">
             {days.map((entry) => (
               <div key={entry.day.toISOString()} className="flex flex-1 flex-col items-center gap-2">
                 <div className="flex w-full flex-1 items-end">
                   <div
-                    className="w-full rounded-t-md bg-forest/80 transition-all"
+                    className="w-full rounded-t-md bg-primary/80 transition-all"
                     style={{ height: `${Math.max(2, (entry.total / peak) * 100)}%` }}
                     title={`${formatDate(entry.day)}: ${formatMoney(entry.total)}`}
                   />
                 </div>
-                <p className="text-[12px] text-stone">
+                <p className="text-[12px] text-muted-foreground">
                   {entry.day.toLocaleDateString("en-GH", { weekday: "short" })}
                 </p>
               </div>
@@ -172,27 +172,27 @@ export default async function AdminDashboardPage({
           </div>
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-line bg-surface p-5">
+        <section className="min-w-0 rounded-[1.5rem] border border-border bg-surface p-5 shadow-soft">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-stone">Stock watch</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Stock watch</p>
               <h2 className="mt-1 font-display text-xl text-forest">Low stock</h2>
             </div>
-            <Link href="/admin/inventory" className="text-[12px] font-semibold text-clay hover:underline">
+            <Link href="/admin/inventory" className="text-[12px] font-semibold text-primary hover:underline">
               Inventory
             </Link>
           </div>
           {lowStockRows.length === 0 ? (
-            <p className="mt-5 rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-stone">
+            <p className="mt-5 rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
               Nothing is below its low-stock threshold.
             </p>
           ) : (
-            <ul className="mt-4 divide-y divide-line">
+            <ul className="mt-4 divide-y divide-border">
               {lowStockRows.map((row) => (
                 <li key={row.id} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-ink">{row.variant!.product!.name}</p>
-                    <p className="text-[12px] text-stone">{row.variant!.name} · {row.variant!.sku}</p>
+                    <p className="truncate text-sm font-medium text-forest">{row.variant!.product!.name}</p>
+                    <p className="text-[12px] text-muted-foreground">{row.variant!.name} · {row.variant!.sku}</p>
                   </div>
                   <Badge tone={row.quantity <= 0 ? "error" : "warning"}>
                     {row.quantity} left
@@ -205,16 +205,16 @@ export default async function AdminDashboardPage({
       </div>
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[1.45fr_1fr]">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
-          <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+        <section className="min-w-0 overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-soft">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
             <h2 className="font-display text-lg text-forest">Recent orders</h2>
-            <Link href="/admin/orders" className="text-[12px] font-semibold text-clay hover:underline">
+            <Link href="/admin/orders" className="text-[12px] font-semibold text-primary hover:underline">
               View all
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
+              <thead className="bg-background text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
                 <tr>
                   <th className="px-5 py-2.5 font-semibold">Order</th>
                   <th className="px-3 py-2.5 font-semibold">Customer</th>
@@ -222,25 +222,25 @@ export default async function AdminDashboardPage({
                   <th className="px-3 py-2.5 text-right font-semibold">Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody className="divide-y divide-border">
                 {recentOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-5 py-8 text-center text-stone">
+                    <td colSpan={4} className="px-5 py-8 text-center text-muted-foreground">
                       No orders yet.
                     </td>
                   </tr>
                 ) : (
                   recentOrders.map((order) => (
-                    <tr key={order.id} className="hover:bg-cream/40">
+                    <tr key={order.id} className="hover:bg-background/80">
                       <td className="px-5 py-3">
                         <Link href={`/admin/orders/${order.id}`} className="font-mono text-[12px] font-semibold text-forest hover:underline">
                           {order.orderNumber}
                         </Link>
-                        <p className="text-[12px] text-stone">{formatDate(order.createdAt)}</p>
+                        <p className="text-[12px] text-muted-foreground">{formatDate(order.createdAt)}</p>
                       </td>
-                      <td className="px-3 py-3 text-ink">
+                      <td className="px-3 py-3 text-forest">
                         <p className="truncate">{order.user!.name}</p>
-                        <p className="truncate text-[12px] text-stone">{order.customerEmail}</p>
+                        <p className="truncate text-[12px] text-muted-foreground">{order.customerEmail}</p>
                       </td>
                       <td className="px-3 py-3">
                         <Badge
@@ -268,9 +268,9 @@ export default async function AdminDashboardPage({
           </div>
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-line bg-surface p-5">
+        <section className="min-w-0 rounded-[1.5rem] border border-border bg-surface p-5 shadow-soft">
           <h2 className="font-display text-lg text-forest">Top sellers</h2>
-          <p className="mt-0.5 text-[12px] text-stone">By units sold across all orders.</p>
+          <p className="mt-0.5 text-[12px] text-muted-foreground">By units sold across all orders.</p>
           <ul className="mt-4 space-y-3">
             {topProducts.map((product, index) => (
               <li key={product.id} className="flex items-center gap-3">
@@ -278,10 +278,10 @@ export default async function AdminDashboardPage({
                   {index + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/product/${product.slug}`} className="block truncate text-sm font-medium text-ink hover:text-clay">
+                  <Link href={`/product/${product.slug}`} className="block truncate text-sm font-medium text-forest hover:text-primary">
                     {product.name}
                   </Link>
-                  <p className="text-[12px] text-stone">{product.soldCount} sold</p>
+                  <p className="text-[12px] text-muted-foreground">{product.soldCount} sold</p>
                 </div>
                 <span className="text-[13px] font-semibold text-forest">{formatMoney(Number(product.basePrice))}</span>
               </li>

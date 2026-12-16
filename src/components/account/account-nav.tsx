@@ -27,7 +27,7 @@ export function AccountNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Account" className="rounded-2xl border border-line bg-surface p-2">
+    <nav aria-label="Account" className="rounded-[1.25rem] border border-border bg-surface p-2 shadow-soft">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
         {links.map((link) => {
           const active = link.exact
@@ -39,11 +39,11 @@ export function AccountNav() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors",
-                  active ? "bg-forest text-cream" : "text-ink hover:bg-cream",
+                  "flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors",
+                  active ? "bg-primary/10 text-primary" : "text-forest hover:bg-background hover:text-primary",
                 )}
               >
-                <link.icon className={cn("h-4 w-4", active ? "text-gold" : "text-stone")} />
+                <link.icon className={cn("h-4 w-4", active ? "text-primary" : "text-muted-foreground")} />
                 {link.label}
               </Link>
             </li>

@@ -19,7 +19,7 @@ export function CollectionPage({
   sort = "newest",
   params = {},
   emptyTitle = "Nothing here yet",
-  emptyDescription = "Try a different filter or browse the full pantry.",
+  emptyDescription = "Try a different filter or browse the full collection.",
   imageUrl,
 }: {
   eyebrow: string;
@@ -41,25 +41,27 @@ export function CollectionPage({
       <Breadcrumbs items={[{ label: title }]} />
 
       {imageUrl ? (
-        <div className="relative mt-5 min-h-[220px] overflow-hidden rounded-3xl bg-forest sm:min-h-[280px]">
-          <Image src={imageUrl} alt={title} fill sizes="100vw" className="object-cover opacity-55" priority />
-          <div className="relative z-10 flex min-h-[220px] max-w-2xl flex-col justify-end p-6 text-cream sm:min-h-[280px] sm:p-10">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">{eyebrow}</p>
-            <h1 className="mt-2 font-display text-[34px] leading-tight sm:text-[44px]">{title}</h1>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-cream/75">{description}</p>
+        <div className="relative mt-5 min-h-[260px] overflow-hidden rounded-[2rem] border border-border bg-sand shadow-soft sm:min-h-[340px]">
+          <Image src={imageUrl} alt={title} fill sizes="100vw" className="object-cover" priority />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/75 to-background/10" />
+          <div className="relative z-10 flex min-h-[260px] max-w-2xl flex-col justify-end p-7 sm:min-h-[340px] sm:p-10 lg:p-12">
+            <p className="eyebrow">{eyebrow}</p>
+            <h1 className="mt-3 font-display text-display-md text-forest">{title}</h1>
+            <p className="mt-3 max-w-xl text-[15px] leading-7 text-muted-foreground">{description}</p>
           </div>
         </div>
       ) : (
-        <div className="mt-5 border-b border-line pb-7">
-          <p className="label-caps">{eyebrow}</p>
-          <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[42px]">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-stone">{description}</p>
+        <div className="relative mt-5 overflow-hidden rounded-[2rem] border border-border bg-surface px-6 py-8 shadow-soft sm:px-10 sm:py-10">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/5 blur-2xl" />
+          <p className="eyebrow">{eyebrow}</p>
+          <h1 className="mt-3 font-display text-display-md text-forest">{title}</h1>
+          <p className="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">{description}</p>
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-stone">
-          {total} product{total === 1 ? "" : "s"}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-soft sm:px-5">
+        <p className="text-[12px] text-muted-foreground">
+          Showing <span className="font-semibold text-forest">{total}</span> product{total === 1 ? "" : "s"}
         </p>
         <SortForm value={sort} basePath={basePath} params={params} />
       </div>
@@ -70,15 +72,17 @@ export function CollectionPage({
             title={emptyTitle}
             description={emptyDescription}
             action={
-              <Link href="/shop" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-primary-700">
+              <Link href="/shop" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700">
                 Browse everything
               </Link>
             }
           />
         ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 2xl:grid-cols-5">
+            {products.map((product, index) => (
+              <div key={product.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(index, 9) * 45}ms` }}>
+                <ProductCard product={product} priority={index < 4} />
+              </div>
             ))}
           </div>
         )}

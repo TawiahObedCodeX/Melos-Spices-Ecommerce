@@ -76,23 +76,23 @@ export default async function AdminNotificationsPage({
       </div>
 
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href="/admin/notifications" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!channel && !status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
+        <Link href="/admin/notifications" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!channel && !status ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}>All</Link>
         {CHANNELS.map((entry) => (
-          <Link key={entry} href={buildHref({ channel: entry })} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${channel === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+          <Link key={entry} href={buildHref({ channel: entry })} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${channel === entry ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}>
             {entry}
           </Link>
         ))}
         {STATUSES.map((entry) => (
-          <Link key={entry} href={buildHref({ status: entry })} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === entry ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+          <Link key={entry} href={buildHref({ status: entry })} className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === entry ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}>
             {entry}
           </Link>
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-[13px]">
-            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
+            <thead className="bg-background text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-semibold">Notification</th>
                 <th className="px-3 py-3 font-semibold">Recipient</th>
@@ -101,30 +101,30 @@ export default async function AdminNotificationsPage({
                 <th className="px-3 py-3 font-semibold">Created</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-border">
               {notifications.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-stone">No notifications match this filter.</td>
+                  <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No notifications match this filter.</td>
                 </tr>
               ) : (
                 notifications.map((notification) => (
-                  <tr key={notification.id} className="hover:bg-cream/40">
+                  <tr key={notification.id} className="hover:bg-background/80">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-ink">{notification.title}</p>
-                      <p className="line-clamp-1 text-[12px] text-stone">{notification.template}</p>
+                      <p className="font-medium text-forest">{notification.title}</p>
+                      <p className="line-clamp-1 text-[12px] text-muted-foreground">{notification.template}</p>
                       {notification.error ? <p className="mt-0.5 text-[12px] text-error">{notification.error}</p> : null}
                     </td>
-                    <td className="px-3 py-3 text-stone">
+                    <td className="px-3 py-3 text-muted-foreground">
                       {notification.user?.name ?? notification.email ?? notification.phone ?? "—"}
                       {notification.user?.email ? <span className="block text-[12px]">{notification.user.email}</span> : null}
                     </td>
-                    <td className="px-3 py-3 text-stone">{notification.channel}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{notification.channel}</td>
                     <td className="px-3 py-3">
                       <Badge tone={notification.status === "SENT" || notification.status === "READ" ? "success" : notification.status === "FAILED" ? "error" : "warning"}>
                         {notification.status.toLowerCase()}
                       </Badge>
                     </td>
-                    <td className="px-3 py-3 text-[12px] text-stone">{formatDateTime(notification.createdAt)}</td>
+                    <td className="px-3 py-3 text-[12px] text-muted-foreground">{formatDateTime(notification.createdAt)}</td>
                   </tr>
                 ))
               )}

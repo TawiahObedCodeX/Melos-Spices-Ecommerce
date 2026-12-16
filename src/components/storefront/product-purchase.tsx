@@ -86,7 +86,7 @@ export function ProductPurchase({
 
   if (!selected) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-5 text-sm text-stone">
+      <div className="rounded-2xl border border-border bg-surface p-5 text-sm text-muted-foreground">
         This product is temporarily unavailable.
       </div>
     );
@@ -97,17 +97,17 @@ export function ProductPurchase({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-baseline gap-3">
-        <span className="font-display text-3xl text-forest">{formatMoney(Number(selected.price))}</span>
+        <span className="font-display text-[40px] leading-none text-forest">{formatMoney(Number(selected.price))}</span>
         {selected.compareAtPrice && Number(selected.compareAtPrice) > Number(selected.price) ? (
-          <span className="text-sm text-stone line-through">
+          <span className="text-sm text-muted-foreground line-through">
             {formatMoney(Number(selected.compareAtPrice))}
           </span>
         ) : null}
-        <span className="text-xs text-stone">incl. applicable taxes</span>
+        <span className="text-xs text-muted-foreground">incl. applicable taxes</span>
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-[13px] font-medium text-ink">Size / option</legend>
+        <legend className="mb-2 text-[13px] font-medium text-forest">Size / option</legend>
         <div className="flex flex-wrap gap-2">
           {variants.map((variant) => {
             const active = variant.id === selected.id;
@@ -123,9 +123,9 @@ export function ProductPurchase({
                 className={cn(
                   "rounded-full border px-4 py-2 text-[13px] font-medium transition-colors",
                   active
-                    ? "border-primary bg-primary text-cream"
-                    : "border-line bg-surface text-ink hover:border-forest/40",
-                  variant.available <= 0 && "cursor-not-allowed text-stone/50 line-through",
+                    ? "border-primary bg-primary text-white"
+                    : "border-border bg-surface text-forest hover:border-primary/30 hover:text-primary",
+                  variant.available <= 0 && "cursor-not-allowed text-muted-foreground/50 line-through",
                 )}
                 aria-pressed={active}
               >
@@ -136,7 +136,7 @@ export function ProductPurchase({
         </div>
       </fieldset>
 
-      <p className={cn("text-[13px]", soldOut ? "text-error" : selected.lowStock ? "text-clay" : "text-stone")}>
+      <p className={cn("text-[13px]", soldOut ? "text-error" : selected.lowStock ? "text-primary" : "text-muted-foreground")}>
         {soldOut
           ? "Sold out — join the waitlist by contacting us."
           : selected.lowStock
@@ -145,7 +145,7 @@ export function ProductPurchase({
       </p>
 
       <div className="flex flex-wrap items-stretch gap-3">
-        <div className="flex h-12 items-center rounded-full border border-line bg-surface">
+        <div className="flex h-12 items-center rounded-full border border-border bg-surface">
           <button
             type="button"
             onClick={() => setQuantity((value) => Math.max(1, value - 1))}
@@ -155,7 +155,7 @@ export function ProductPurchase({
           >
             <Minus className="h-4 w-4" />
           </button>
-          <span className="w-8 text-center text-sm font-semibold tabular-nums text-ink" aria-live="polite">
+          <span className="w-8 text-center text-sm font-semibold tabular-nums text-forest" aria-live="polite">
             {quantity}
           </span>
           <button
@@ -173,7 +173,7 @@ export function ProductPurchase({
           type="button"
           onClick={add}
           disabled={adding || soldOut}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-cream shadow-soft transition-colors hover:bg-primary-700 disabled:opacity-50"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-primary-700 disabled:opacity-50"
         >
           {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
           {adding ? "Adding…" : soldOut ? "Sold out" : "Add to cart"}
@@ -186,8 +186,8 @@ export function ProductPurchase({
           className={cn(
             "flex h-12 w-12 items-center justify-center rounded-full border transition-colors",
             wishlistState
-              ? "border-clay bg-clay/10 text-clay"
-              : "border-line bg-surface text-forest hover:border-clay/40 hover:text-clay",
+              ? "border-primary bg-primary/8 text-primary"
+              : "border-border bg-surface text-forest hover:border-primary/30 hover:text-primary",
           )}
           aria-label={wishlistState ? "Remove from wishlist" : "Save to wishlist"}
           aria-pressed={wishlistState}
@@ -195,13 +195,13 @@ export function ProductPurchase({
           {wishlistLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Heart className={cn("h-5 w-5", wishlistState && "fill-clay")} />
+            <Heart className={cn("h-5 w-5", wishlistState && "fill-primary")} />
           )}
         </button>
       </div>
 
-      <div className="flex items-start gap-2 rounded-2xl border border-line bg-cream px-4 py-3 text-[12px] leading-relaxed text-stone">
-        <Truck className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
+      <div className="flex items-start gap-3 rounded-2xl border border-border bg-sand/60 px-4 py-3.5 text-[12px] leading-relaxed text-muted-foreground">
+        <Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <p>
           Free domestic standard delivery on orders over GHS 500. Same-day dispatch in Accra for orders
           placed before 11:00.

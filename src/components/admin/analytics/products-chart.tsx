@@ -111,11 +111,11 @@ export function ProductsChart({
       }
       footer={
         rows.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-stone xl:text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted-foreground xl:text-sm">
             <span>{rows.length} products shown</span>
             <span className="tabular-nums">{formatNumber(units)} units</span>
             <span className="tabular-nums">{formatCurrency(revenue)}</span>
-            <span className="w-full text-[12px] text-stone/80 xl:text-[13px]">
+            <span className="w-full text-[12px] text-muted-foreground/80 xl:text-[13px]">
               Cancelled, failed and refunded orders are excluded.
             </span>
           </div>
@@ -139,12 +139,12 @@ export function ProductsChart({
               barCategoryGap="24%"
               accessibilityLayer
             >
-              <CartesianGrid stroke="#E8D3B4" strokeDasharray="3 4" horizontal={false} />
+              <CartesianGrid stroke="#E9E3D8" strokeDasharray="3 4" horizontal={false} />
               <XAxis
                 type="number"
-                tick={{ fontSize: wide ? 13 : desktop ? 12 : 11, fill: "#765D4C" }}
+                tick={{ fontSize: wide ? 13 : desktop ? 12 : 11, fill: "#6B6760" }}
                 tickLine={false}
-                axisLine={{ stroke: "#E8D3B4" }}
+                axisLine={{ stroke: "#E9E3D8" }}
                 tickFormatter={(value: number) =>
                   metric === "revenue" ? formatCompactCurrency(value) : formatCompactNumber(value)
                 }
@@ -153,7 +153,7 @@ export function ProductsChart({
                 type="category"
                 dataKey="key"
                 width={nameWidth}
-                tick={{ fontSize: tickSize, fill: "#302019" }}
+                tick={{ fontSize: tickSize, fill: "#292820" }}
                 tickLine={false}
                 axisLine={false}
                 tickMargin={4}

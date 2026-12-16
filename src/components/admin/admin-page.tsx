@@ -22,11 +22,11 @@ export function AdminPageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5 xl:mb-6 xl:pb-6">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
       <div>
-        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-stone xl:text-[12px]">{eyebrow}</p>
-        <h1 className="mt-1.5 font-display text-[28px] leading-tight text-forest sm:text-[34px] xl:text-[38px]">{title}</h1>
-        {description ? <p className="mt-1.5 max-w-2xl text-sm leading-6 text-stone xl:max-w-3xl xl:text-sm">{description}</p> : null}
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>
+        <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[40px]">{title}</h1>
+        {description ? <p className="mt-2 max-w-3xl text-[14px] leading-7 text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

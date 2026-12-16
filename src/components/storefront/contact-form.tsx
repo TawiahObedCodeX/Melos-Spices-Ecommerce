@@ -111,7 +111,7 @@ export function ContactForm({
       <button
         type="submit"
         disabled={loading}
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-cream shadow-soft hover:bg-primary-700 disabled:opacity-60"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-primary-700 disabled:opacity-60"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Send message

@@ -35,16 +35,18 @@ export default async function CheckoutPage() {
     return (
       <div className="container max-w-2xl py-14">
         <Breadcrumbs items={[{ label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
-        <h1 className="mt-5 font-display text-3xl text-forest">Verify your email first</h1>
-        <div className="mt-4">
-          <Alert tone="warning" title="One quick step">
-            We require a verified email before checkout so order confirmations and receipts reach the right
-            inbox.{" "}
-            <Link href="/verify-email" className="font-semibold underline">
-              Verify your email address
-            </Link>
-            .
-          </Alert>
+        <div className="mx-auto mt-5 max-w-xl text-center">
+          <h1 className="font-display text-display-sm text-forest">Verify your email first</h1>
+          <div className="mt-4 text-left">
+            <Alert tone="warning" title="One quick step">
+              We require a verified email before checkout so order confirmations and receipts reach the right
+              inbox.{" "}
+              <Link href="/verify-email" className="font-semibold underline">
+                Verify your email address
+              </Link>
+              .
+            </Alert>
+          </div>
         </div>
       </div>
     );
@@ -53,13 +55,13 @@ export default async function CheckoutPage() {
   return (
     <div className="container py-8 lg:py-12">
       <Breadcrumbs items={[{ label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
-      <div className="mt-5 border-b border-line pb-6">
-        <p className="label-caps">Secure checkout</p>
-        <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[42px]">
-          Delivery, then payment
+      <div className="mx-auto mt-5 max-w-2xl border-b border-border pb-7 text-center">
+        <p className="eyebrow">Secure checkout</p>
+        <h1 className="mt-3 font-display text-display-md text-forest">
+          A calm, confident checkout.
         </h1>
-        <p className="mt-2 max-w-xl text-sm text-stone">
-          Review your details and totals. Nothing is charged until you continue to Paystack.
+        <p className="mx-auto mt-3 max-w-xl text-[15px] leading-7 text-muted-foreground">
+          Confirm your delivery details and payment method. You’ll review totals before any payment is completed.
         </p>
       </div>
 

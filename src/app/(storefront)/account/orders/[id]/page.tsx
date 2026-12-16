@@ -38,23 +38,23 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div>
         <Link
           href="/account/orders"
-          className="inline-flex items-center gap-1 text-[13px] font-medium text-stone hover:text-forest"
+          className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-forest"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> All orders
         </Link>
         <Link
           href={`/account/orders/${order.id}/invoice`}
-          className="ml-4 text-[13px] font-medium text-clay hover:underline"
+          className="ml-4 text-[13px] font-medium text-primary hover:underline"
         >
           View receipt
         </Link>
         <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="label-caps">Order {order.orderNumber}</p>
+            <p className="eyebrow">Order {order.orderNumber}</p>
             <h1 className="mt-2 font-display text-[30px] leading-tight text-forest sm:text-[36px]">
               {ORDER_STATUS_LABELS[order.status] ?? order.status}
             </h1>
-            <p className="mt-1.5 text-sm text-stone">Placed {formatDateTime(order.createdAt)}</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">Placed {formatDateTime(order.createdAt)}</p>
           </div>
           <Badge tone={statusTone(order.status)}>{ORDER_STATUS_LABELS[order.status] ?? order.status}</Badge>
         </div>
@@ -62,12 +62,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
-          <section className="overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
-              <Package className="h-4 w-4 text-clay" />
+          <section className="overflow-hidden rounded-2xl border border-border bg-surface">
+            <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
+              <Package className="h-4 w-4 text-primary" />
               <h2 className="font-display text-lg text-forest">Items</h2>
             </div>
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-border">
               {order.items.map((item) => (
                 <li key={item.id} className="flex items-center gap-4 px-5 py-4">
                   <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-sand">
@@ -76,11 +76,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-ink">{item.productName}</p>
-                    <p className="text-xs text-stone">
+                    <p className="text-[13px] font-semibold text-forest">{item.productName}</p>
+                    <p className="text-xs text-muted-foreground">
                       {item.variantName} · {item.sku}
                     </p>
-                    <p className="mt-0.5 text-xs text-stone">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {formatMoney(Number(item.unitPrice))} × {item.quantity}
                     </p>
                   </div>
@@ -88,10 +88,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 </li>
               ))}
             </ul>
-            <dl className="space-y-2 border-t border-line px-5 py-4 text-sm">
+            <dl className="space-y-2 border-t border-border px-5 py-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-stone">Subtotal</dt>
-                <dd className="text-ink">{formatMoney(Number(order.subtotal))}</dd>
+                <dt className="text-muted-foreground">Subtotal</dt>
+                <dd className="text-forest">{formatMoney(Number(order.subtotal))}</dd>
               </div>
               {Number(order.discountTotal) > 0 ? (
                 <div className="flex justify-between text-success">
@@ -100,29 +100,29 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 </div>
               ) : null}
               <div className="flex justify-between">
-                <dt className="text-stone">Delivery</dt>
-                <dd className="text-ink">
+                <dt className="text-muted-foreground">Delivery</dt>
+                <dd className="text-forest">
                   {Number(order.shippingTotal) === 0 ? "Free" : formatMoney(Number(order.shippingTotal))}
                 </dd>
               </div>
               {Number(order.taxTotal) > 0 ? (
                 <div className="flex justify-between">
-                  <dt className="text-stone">Tax</dt>
-                  <dd className="text-ink">{formatMoney(Number(order.taxTotal))}</dd>
+                  <dt className="text-muted-foreground">Tax</dt>
+                  <dd className="text-forest">{formatMoney(Number(order.taxTotal))}</dd>
                 </div>
               ) : null}
-              <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-forest">
+              <div className="flex justify-between border-t border-border pt-2 text-base font-semibold text-forest">
                 <dt>Total</dt>
                 <dd>{formatMoney(Number(order.grandTotal))}</dd>
               </div>
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-border bg-surface p-5">
             <h2 className="font-display text-lg text-forest">Order timeline</h2>
             <ol className="mt-4 space-y-4">
               {order.statusHistory.length === 0 ? (
-                <li className="text-sm text-stone">No status changes recorded yet.</li>
+                <li className="text-sm text-muted-foreground">No status changes recorded yet.</li>
               ) : (
                 order.statusHistory.map((entry, index) => {
                   const last = index === order.statusHistory.length - 1;
@@ -136,12 +136,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         )}
                       </span>
                       <div>
-                        <p className="text-[13px] font-medium text-ink">
+                        <p className="text-[13px] font-medium text-forest">
                           {ORDER_STATUS_LABELS[entry.toStatus] ?? entry.toStatus}
                         </p>
-                        <p className="text-[11px] text-stone">{formatDateTime(entry.createdAt)}</p>
+                        <p className="text-[11px] text-muted-foreground">{formatDateTime(entry.createdAt)}</p>
                         {entry.note ? (
-                          <p className="mt-0.5 text-xs leading-relaxed text-stone">{entry.note}</p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{entry.note}</p>
                         ) : null}
                       </div>
                     </li>
@@ -155,11 +155,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-border bg-surface p-5">
             <h2 className="font-display text-lg text-forest">Delivery</h2>
             {order.deliveryAddress ? (
-              <div className="mt-3 text-sm leading-6 text-stone">
-                <p className="font-medium text-ink">{order.deliveryAddress.fullName}</p>
+              <div className="mt-3 text-sm leading-6 text-muted-foreground">
+                <p className="font-medium text-forest">{order.deliveryAddress.fullName}</p>
                 <p>{order.deliveryAddress.line1}</p>
                 {order.deliveryAddress.line2 ? <p>{order.deliveryAddress.line2}</p> : null}
                 <p>
@@ -170,24 +170,24 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   <p className="mt-1 text-xs">GPS: {order.deliveryAddress.digitalAddress}</p>
                 ) : null}
                 {order.deliveryAddress.deliveryInstructions ? (
-                  <p className="mt-2 rounded-lg bg-cream px-2.5 py-2 text-xs">
+                  <p className="mt-2 rounded-lg bg-background px-2.5 py-2 text-xs">
                     {order.deliveryAddress.deliveryInstructions}
                   </p>
                 ) : null}
               </div>
             ) : (
-              <p className="mt-3 text-sm text-stone">No delivery address on file.</p>
+              <p className="mt-3 text-sm text-muted-foreground">No delivery address on file.</p>
             )}
 
             {order.shippingMethod ? (
-              <p className="mt-3 border-t border-line pt-3 text-xs text-stone">
+              <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
                 {order.shippingMethod.name} · {order.shippingMethod.minDays}–
                 {order.shippingMethod.maxDays} business days
               </p>
             ) : null}
 
             {order.shipment ? (
-              <div className="mt-3 rounded-xl bg-cream px-3 py-2.5 text-xs text-stone">
+              <div className="mt-3 rounded-xl bg-background px-3 py-2.5 text-xs text-muted-foreground">
                 <p className="flex items-center gap-1.5 font-medium text-forest">
                   <Truck className="h-3.5 w-3.5" /> {order.shipment.carrier}
                 </p>
@@ -199,39 +199,39 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             ) : null}
           </section>
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-border bg-surface p-5">
             <h2 className="font-display text-lg text-forest">Payment</h2>
             <dl className="mt-3 space-y-1.5 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-stone">Status</dt>
-                <dd className="text-ink">
+                <dt className="text-muted-foreground">Status</dt>
+                <dd className="text-forest">
                   {PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-stone">Method</dt>
-                <dd className="text-ink">
+                <dt className="text-muted-foreground">Method</dt>
+                <dd className="text-forest">
                   {latestPayment?.provider === "CASH_ON_DELIVERY" ? "Cash on delivery" : "Paystack"}
                 </dd>
               </div>
               {latestPayment ? (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-stone">Reference</dt>
-                  <dd className="max-w-[55%] truncate font-mono text-[11px] text-ink">
+                  <dt className="text-muted-foreground">Reference</dt>
+                  <dd className="max-w-[55%] truncate font-mono text-[11px] text-forest">
                     {latestPayment.reference}
                   </dd>
                 </div>
               ) : null}
               {order.paidAt ? (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-stone">Paid</dt>
-                  <dd className="text-ink">{formatDateTime(order.paidAt)}</dd>
+                  <dt className="text-muted-foreground">Paid</dt>
+                  <dd className="text-forest">{formatDateTime(order.paidAt)}</dd>
                 </div>
               ) : null}
             </dl>
 
             {order.status === "REFUND_REQUESTED" ? (
-              <p className="mt-3 rounded-lg bg-clay/5 px-3 py-2 text-xs text-clay">
+              <p className="mt-3 rounded-lg bg-primary/5 px-3 py-2 text-xs text-primary">
                 A refund is being reviewed by our team.
               </p>
             ) : null}
@@ -242,15 +242,15 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             ) : null}
           </section>
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-border bg-surface p-5">
             <h2 className="font-display text-lg text-forest">Need help?</h2>
-            <p className="mt-1.5 text-sm leading-6 text-stone">
+            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
               Ask about delivery, an item, or a return. Include your order number and our team will pick it
               up.
             </p>
             <Link
               href={`/account/support?order=${order.id}`}
-              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full border border-forest/20 px-4 text-[13px] font-semibold text-forest hover:bg-forest/5"
+              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-[13px] font-semibold text-forest hover:bg-primary/5"
             >
               <MessageCircle className="h-4 w-4" /> Contact support
             </Link>

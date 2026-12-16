@@ -49,7 +49,7 @@ export function PaymentCallback({ reference }: { reference?: string }) {
       <div className="flex flex-col items-center py-10 text-center">
         <Loader2 className="h-8 w-8 animate-spin text-forest" />
         <p className="mt-4 font-display text-xl text-forest">Confirming your payment…</p>
-        <p className="mt-1 max-w-sm text-sm text-stone">
+        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
           Keep this page open. We verify the transaction directly with Paystack before marking your order
           paid.
         </p>
@@ -64,7 +64,7 @@ export function PaymentCallback({ reference }: { reference?: string }) {
           "We did not receive a payment reference. If money left your account, do not pay again — check your orders or contact support."}
       </Alert>
       <div className="flex flex-wrap gap-3">
-        <Link href="/account/orders" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream">
+        <Link href="/account/orders" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white">
           View my orders
         </Link>
         <Link href="/contact" className="rounded-full border border-forest/25 px-5 py-2.5 text-sm font-semibold text-forest">

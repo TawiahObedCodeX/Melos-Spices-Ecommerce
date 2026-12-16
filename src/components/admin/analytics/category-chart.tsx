@@ -72,8 +72,8 @@ export function CategoryRevenueChart({
           <div className="grid gap-x-5 gap-y-1.5 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:gap-x-6 xl:gap-y-2">
             {rows.map((row) => (
               <div key={row.name} className="flex min-w-0 items-center justify-between gap-3 text-[13px] xl:text-sm">
-                <span className="flex min-w-0 items-center gap-1.5 text-stone">
-                  <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-sm bg-gold-600" />
+                <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+                  <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-sm bg-accent-600" />
                   <span className="truncate">{row.name}</span>
                 </span>
                 <span className="shrink-0 font-medium tabular-nums text-forest">{formatShare(row.share)}</span>
@@ -100,19 +100,19 @@ export function CategoryRevenueChart({
               barCategoryGap="24%"
               accessibilityLayer
             >
-              <CartesianGrid stroke="#E8D3B4" strokeDasharray="3 4" horizontal={false} />
+              <CartesianGrid stroke="#E9E3D8" strokeDasharray="3 4" horizontal={false} />
               <XAxis
                 type="number"
-                tick={{ fontSize: wide ? 13 : desktop ? 12 : 11, fill: "#765D4C" }}
+                tick={{ fontSize: wide ? 13 : desktop ? 12 : 11, fill: "#6B6760" }}
                 tickLine={false}
-                axisLine={{ stroke: "#E8D3B4" }}
+                axisLine={{ stroke: "#E9E3D8" }}
                 tickFormatter={(value: number) => formatCompactCurrency(value)}
               />
               <YAxis
                 type="category"
                 dataKey="name"
                 width={nameWidth}
-                tick={{ fontSize: tickSize, fill: "#302019" }}
+                tick={{ fontSize: tickSize, fill: "#292820" }}
                 tickLine={false}
                 axisLine={false}
                 tickMargin={4}

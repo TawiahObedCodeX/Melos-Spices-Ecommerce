@@ -61,24 +61,24 @@ export default async function AdminPaymentsPage({
       </div>
 
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href="/admin/payments" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!status ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+        <Link href="/admin/payments" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!status ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}>
           All
         </Link>
         {Object.entries(PAYMENT_STATUS_LABELS).map(([key, label]) => (
           <Link
             key={key}
             href={`/admin/payments?status=${key}`}
-            className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === key ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}
+            className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${status === key ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}
           >
             {label}
           </Link>
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-[13px]">
-            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
+            <thead className="bg-background text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-semibold">Reference</th>
                 <th className="px-3 py-3 font-semibold">Order</th>
@@ -88,31 +88,31 @@ export default async function AdminPaymentsPage({
                 <th className="px-4 py-3 text-right font-semibold">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-border">
               {payments.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-stone">No payment attempts match this filter.</td>
+                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No payment attempts match this filter.</td>
                 </tr>
               ) : (
                 payments.map((payment) => (
-                  <tr key={payment.id} className="hover:bg-cream/40">
+                  <tr key={payment.id} className="hover:bg-background/80">
                     <td className="px-4 py-3">
-                      <p className="font-mono text-[12px] text-ink">{payment.reference}</p>
-                      {payment.channel ? <p className="text-[12px] text-stone">{payment.channel}</p> : null}
+                      <p className="font-mono text-[12px] text-forest">{payment.reference}</p>
+                      {payment.channel ? <p className="text-[12px] text-muted-foreground">{payment.channel}</p> : null}
                     </td>
                     <td className="px-3 py-3">
                       <Link href={`/admin/orders/${payment.order!.id}`} className="font-mono text-[12px] font-semibold text-forest hover:underline">
                         {payment.order!.orderNumber}
                       </Link>
-                      <p className="text-[12px] text-stone">{payment.order!.customerName}</p>
+                      <p className="text-[12px] text-muted-foreground">{payment.order!.customerName}</p>
                     </td>
-                    <td className="px-3 py-3 text-stone">{payment.provider}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{payment.provider}</td>
                     <td className="px-3 py-3">
                       <Badge tone={payment.status === "SUCCEEDED" ? "success" : payment.status === "FAILED" ? "error" : "warning"}>
                         {PAYMENT_STATUS_LABELS[payment.status] ?? payment.status}
                       </Badge>
                     </td>
-                    <td className="px-3 py-3 text-stone">{formatDateTime(payment.createdAt)}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{formatDateTime(payment.createdAt)}</td>
                     <td className="px-4 py-3 text-right font-semibold text-forest">{formatMoney(Number(payment.amount))}</td>
                   </tr>
                 ))

@@ -84,14 +84,14 @@ export function AnalyticsFilterBar({
       <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between xl:gap-5">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="label-caps shrink-0">Period</span>
+            <span className="eyebrow shrink-0">Period</span>
 
             <label className="relative sm:hidden">
               <span className="sr-only">Reporting period</span>
               <select
                 value={preset}
                 onChange={(event) => onPresetChange(event.target.value as AnalyticsPreset)}
-                className="h-9 w-[148px] rounded-full border border-line bg-surface px-3 pr-7 text-[13px] font-medium text-forest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="h-9 w-[148px] rounded-full border border-border bg-surface px-3 pr-7 text-[13px] font-medium text-forest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               >
                 {RANGE_PRESETS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -111,8 +111,8 @@ export function AnalyticsFilterBar({
                   className={cn(
                     "rounded-full px-2 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 min-[1800px]:px-3 min-[1800px]:text-[13px]",
                     preset === option.value
-                      ? "bg-primary text-cream"
-                      : "bg-background text-stone hover:bg-sand hover:text-forest",
+                      ? "bg-primary text-white"
+                      : "bg-background text-muted-foreground hover:bg-sand hover:text-forest",
                   )}
                 >
                   {option.label}
@@ -122,9 +122,9 @@ export function AnalyticsFilterBar({
           </div>
 
           {preset === "custom" ? (
-            <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl border border-line bg-background/70 p-2.5">
+            <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl border border-border bg-background/70 p-2.5">
               <label className="min-w-0 flex-1 basis-[120px]">
-                <span className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.12em] text-stone">
+                <span className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                   From
                 </span>
                 <input
@@ -132,11 +132,11 @@ export function AnalyticsFilterBar({
                   value={customFrom}
                   max={customTo || maxDate}
                   onChange={(event) => setCustomFrom(event.target.value)}
-                  className="h-9 w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 text-[13px] text-forest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="h-9 w-full min-w-0 rounded-lg border border-border bg-surface px-2.5 text-[13px] text-forest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
               </label>
               <label className="min-w-0 flex-1 basis-[120px]">
-                <span className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.12em] text-stone">
+                <span className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                   To
                 </span>
                 <input
@@ -145,7 +145,7 @@ export function AnalyticsFilterBar({
                   min={customFrom || undefined}
                   max={maxDate}
                   onChange={(event) => setCustomTo(event.target.value)}
-                  className="h-9 w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 text-[13px] text-forest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="h-9 w-full min-w-0 rounded-lg border border-border bg-surface px-2.5 text-[13px] text-forest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
               </label>
               <button
@@ -163,11 +163,11 @@ export function AnalyticsFilterBar({
             </div>
           ) : null}
 
-          <p className="mt-2 text-[13px] leading-5 text-stone xl:mt-2.5">
+          <p className="mt-2 text-[13px] leading-5 text-muted-foreground xl:mt-2.5">
             <span className="font-medium text-forest">{range?.label ?? "Select a period"}</span>
             {range ? <> · compared with {range.comparisonLabel}</> : null}
             {range?.isPartial ? (
-              <span className="ml-1.5 rounded-full bg-stone/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone">
+              <span className="ml-1.5 rounded-full bg-stone/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 In progress
               </span>
             ) : null}
@@ -175,14 +175,14 @@ export function AnalyticsFilterBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 xl:justify-end xl:gap-3">
-          <label className="flex items-center gap-2 text-[13px] font-medium text-stone">
+          <label className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
             Group by
             <select
               value={granularity}
               onChange={(event) =>
                 onGranularityChange(event.target.value as AnalyticsGranularity)
               }
-              className="h-9 rounded-full border border-line bg-surface px-3 pr-7 text-[13px] font-medium text-forest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 xl:h-10"
+              className="h-9 rounded-full border border-border bg-surface px-3 pr-7 text-[13px] font-medium text-forest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 xl:h-10"
               aria-label="Group sales by time period"
             >
               {GRANULARITY_OPTIONS.map((option) => (
@@ -206,7 +206,7 @@ export function AnalyticsFilterBar({
               Updating
             </span>
           ) : (
-            <span className="hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium text-stone sm:inline-flex xl:px-3 xl:py-1.5 xl:text-[12px]">
+            <span className="hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium text-muted-foreground sm:inline-flex xl:px-3 xl:py-1.5 xl:text-[12px]">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
               Up to date
             </span>

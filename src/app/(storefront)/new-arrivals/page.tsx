@@ -4,7 +4,7 @@ import { CollectionPage } from "@/components/storefront/collection-page";
 
 export const metadata: Metadata = {
   title: "New arrivals",
-  description: "The newest spices, blends and pantry additions at Melo's Spices.",
+  description: "The newest spices, blends and collection additions at Melo's Spices.",
   alternates: { canonical: "/new-arrivals" },
 };
 
@@ -37,7 +37,7 @@ export default async function NewArrivalsPage({
       sort={query.sort ?? "newest"}
       params={{ sort: query.sort }}
       emptyTitle="Nothing new this month"
-      emptyDescription="We add new lots as harvests arrive. Browse the full pantry in the meantime."
+      emptyDescription="We add new lots as harvests arrive. Browse the full collection in the meantime."
     />
   );
 }

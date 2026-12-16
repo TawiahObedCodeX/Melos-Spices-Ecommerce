@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
       footer={
         <p>
           Remembered it?{" "}
-          <Link href="/login" className="font-semibold text-clay hover:underline">
+          <Link href="/login" className="font-semibold text-primary hover:underline">
             Back to sign in
           </Link>
         </p>

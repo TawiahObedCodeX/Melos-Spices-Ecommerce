@@ -2,71 +2,77 @@
 
 @theme {
   /*
-   * Melo's Spices — Afro-luxury spice market.
+   * Melo's Spices — Modern Minimalist Spice Boutique.
    *
-   * Semantic tokens (primary/background/surface/accent/text/border) are the
-   * single source of truth. Legacy names (forest/cream/gold/stone/clay…)
-   * are kept as aliases so every existing surface, article and admin screen
-   * shares one palette without duplicating classes.
+   * Official design system (do not introduce unnecessary colours):
+   * - Warm Porcelain  #F7F5F0  main background
+   * - Spice Terracotta #B94A32 primary brand / actions
+   * - Charcoal        #292820  primary typography
+   * - Soft Sand       #E9E3D8  secondary backgrounds
+   * - Muted Saffron   #D6A34A  small highlights only
+   * - Pure White      #FFFFFF  cards / form surfaces
+   *
+   * Legacy token names are preserved as aliases so existing components
+   * inherit the new identity without breaking class references.
    */
 
   /* Core brand palette */
-  --color-primary: #a92525; /* chilli red */
-  --color-primary-600: #931f1f;
-  --color-primary-700: #801b1b; /* deep red */
-  --color-secondary: #e66b24; /* burnt orange */
-  --color-secondary-600: #cc5b18;
-  --color-accent: #e5ac28; /* turmeric gold */
-  --color-accent-600: #c8901e;
-  --color-background: #fff4e3; /* warm ivory */
-  --color-surface: #fffbf3;
-  --color-surface-2: #f8ecda;
-  --color-text: #302019; /* dark cocoa */
-  --color-muted: #765d4c; /* muted brown */
-  --color-border: #e8d3b4;
+  --color-primary: #b94a32; /* spice terracotta */
+  --color-primary-600: #a3412c;
+  --color-primary-700: #8f3725;
+  --color-secondary: #c86a52; /* warm terracotta tint (supporting) */
+  --color-secondary-600: #b85a42;
+  --color-accent: #d6a34a; /* muted saffron — highlights only */
+  --color-accent-600: #c29238;
+  --color-background: #f7f5f0; /* warm porcelain */
+  --color-surface: #ffffff; /* pure white */
+  --color-surface-2: #efeae1; /* soft sand tint */
+  --color-text: #292820; /* charcoal */
+  --color-muted: #6b6760;
+  --color-border: #e9e3d8; /* soft sand */
 
   /* Semantic aliases */
-  --color-foreground: #302019;
-  --color-muted-foreground: #765d4c;
-  --color-canvas: #fff4e3;
-  --color-sand: #f3e3c9; /* spice cream */
-  --color-cream: #fff4e3; /* ivory — also used as light text on cocoa */
-  --color-line: #e8d3b4;
+  --color-foreground: #292820;
+  --color-muted-foreground: #6b6760;
+  --color-canvas: #f7f5f0;
+  --color-sand: #e9e3d8;
+  --color-cream: #f7f5f0; /* porcelain — also light text on dark surfaces */
+  --color-line: #e9e3d8;
 
-  /* Cocoa neutrals (formerly the botanical "forest" scale) */
-  --color-forest: #302019;
-  --color-forest-50: #fbf1e4;
-  --color-forest-100: #f4e2cc;
-  --color-forest-200: #e7cbb0;
-  --color-forest-300: #d2ad8d;
-  --color-forest-400: #b08a6d;
-  --color-forest-500: #8b6750;
-  --color-forest-600: #6a4c3a;
-  --color-forest-700: #302019;
-  --color-forest-800: #231611;
-  --color-forest-900: #1a0f0b;
+  /* Charcoal neutrals (legacy "forest" scale) */
+  --color-forest: #292820;
+  --color-forest-50: #f7f5f0;
+  --color-forest-100: #efeae1;
+  --color-forest-200: #e3ddd2;
+  --color-forest-300: #cfc8ba;
+  --color-forest-400: #a8a198;
+  --color-forest-500: #7a766f;
+  --color-forest-600: #55524c;
+  --color-forest-700: #3a3833;
+  --color-forest-800: #292820;
+  --color-forest-900: #1e1d18;
 
-  /* Chilli red scale (formerly "clay") */
-  --color-clay: #a92525;
-  --color-clay-50: #fbede8;
-  --color-clay-100: #f6d9ce;
-  --color-clay-600: #8a1d1d;
-  --color-clay-700: #801b1b;
+  /* Terracotta scale (legacy "clay") */
+  --color-clay: #b94a32;
+  --color-clay-50: #fbf1ee;
+  --color-clay-100: #f5e0da;
+  --color-clay-600: #a3412c;
+  --color-clay-700: #8f3725;
 
-  /* Turmeric gold scale */
-  --color-gold: #e5ac28;
-  --color-gold-50: #fdf6e4;
-  --color-gold-100: #faeac3;
-  --color-gold-600: #c8901e;
+  /* Saffron scale (legacy "gold") */
+  --color-gold: #d6a34a;
+  --color-gold-50: #fbf6ec;
+  --color-gold-100: #f5ead3;
+  --color-gold-600: #c29238;
 
-  --color-ink: #2b1b14;
-  --color-stone: #765d4c;
-  --color-success: #2f7d52;
-  --color-warning: #a06a16;
-  --color-error: #b23a30;
+  --color-ink: #292820;
+  --color-stone: #6b6760;
+  --color-success: #4f7a5a;
+  --color-warning: #b07a2a;
+  --color-error: #b94a32;
 
-  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
-  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  --font-display: var(--font-dm-serif), "DM Serif Display", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
 
   --text-display-xl: clamp(3rem, 6.4vw, 5.5rem);
   --text-display-xl--line-height: 0.98;
@@ -90,6 +96,10 @@
   --radius-3xl: 1.5rem;
 
   --container-2xl: 82.5rem;
+
+  /* Wide-display breakpoints for large monitors and TV-sized screens. */
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
 
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.5s ease-out both;
@@ -178,12 +188,12 @@
   }
 
   body {
-    @apply bg-background text-ink antialiased;
+    @apply bg-background text-forest antialiased;
     font-family: var(--font-sans);
   }
 
   ::selection {
-    @apply bg-primary text-cream;
+    @apply bg-primary/15 text-forest;
   }
 
   h1,
@@ -222,7 +232,7 @@
 
 @layer components {
   .label-caps {
-    @apply text-[12px] font-semibold uppercase tracking-[0.2em] text-stone;
+    @apply text-[12px] font-semibold uppercase tracking-[0.2em] text-muted-foreground;
   }
 
   .rule-short {
@@ -230,7 +240,7 @@
   }
 
   .prose-spice {
-    @apply text-[15px] leading-7 text-stone;
+    @apply text-[15px] leading-7 text-muted-foreground;
   }
 
   .prose-spice h2 {
@@ -271,11 +281,11 @@
   }
 
   .table-shell thead th {
-    @apply border-b border-line px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone;
+    @apply border-b border-border px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground;
   }
 
   .table-shell tbody td {
-    @apply border-b border-line/70 px-4 py-3 align-middle;
+    @apply border-b border-border/70 px-4 py-3 align-middle;
   }
 
   .table-shell tbody tr:last-child td {
@@ -284,17 +294,17 @@
 
   /* Editorial eyebrow with a drawn spice rule */
   .eyebrow {
-    @apply inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.26em] text-secondary;
+    @apply inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary;
   }
 
   .eyebrow::before {
     content: "";
-    @apply block h-px w-7 bg-secondary;
+    @apply block h-px w-8 bg-primary/70;
   }
 
-  /* Market-stamp circular seal used in the hero and promo */
+  /* Editorial stamp / seal */
   .spice-seal {
-    @apply flex flex-col items-center justify-center rounded-full border border-accent/60 bg-forest text-center text-cream shadow-lift;
+    @apply flex flex-col items-center justify-center rounded-full border border-accent/70 bg-surface text-center text-forest shadow-lift;
   }
 }
 

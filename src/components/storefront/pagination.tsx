@@ -30,11 +30,11 @@ export function Pagination({
   );
 
   return (
-    <nav className="mt-10 flex items-center justify-center gap-1.5" aria-label="Pagination">
+    <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Pagination">
       {page > 1 ? (
         <Link
           href={href(page - 1)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-forest hover:border-forest"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-forest transition-colors hover:border-primary/30 hover:text-primary"
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -44,16 +44,16 @@ export function Pagination({
         const previous = pages[index - 1];
         const gap = previous !== undefined && value - previous > 1;
         return (
-          <span key={value} className="flex items-center gap-1.5">
-            {gap ? <span className="px-1 text-xs text-stone">…</span> : null}
+          <span key={value} className="flex items-center gap-2">
+            {gap ? <span className="px-1 text-xs text-muted-foreground">…</span> : null}
             <Link
               href={href(value)}
               aria-current={value === page ? "page" : undefined}
               className={cn(
-                "flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-[13px] font-medium",
+                "flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-[13px] font-medium transition-colors",
                 value === page
-                  ? "bg-primary text-cream"
-                  : "border border-line bg-surface text-forest hover:border-forest",
+                  ? "bg-primary text-white shadow-soft"
+                  : "border border-border bg-surface text-forest hover:border-primary/30 hover:text-primary",
               )}
             >
               {value}
@@ -64,7 +64,7 @@ export function Pagination({
       {page < pageCount ? (
         <Link
           href={href(page + 1)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-forest hover:border-forest"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-forest transition-colors hover:border-primary/30 hover:text-primary"
           aria-label="Next page"
         >
           <ChevronRight className="h-4 w-4" />

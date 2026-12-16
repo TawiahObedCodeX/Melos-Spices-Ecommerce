@@ -40,7 +40,7 @@ export function QuickAddButton({
       onClick={add}
       disabled={loading}
       className={cn(
-        "flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-cream shadow-lift transition-colors hover:bg-primary-700 disabled:opacity-70",
+        "flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[12px] font-semibold text-white shadow-lift transition-all duration-200 hover:bg-primary-700 disabled:opacity-70",
         className,
       )}
     >

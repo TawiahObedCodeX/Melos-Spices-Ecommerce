@@ -65,24 +65,24 @@ export default async function AdminAuditPage({
       />
 
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href="/admin/audit" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!action ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>All</Link>
+        <Link href="/admin/audit" className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${!action ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}>All</Link>
         {actions.map((entry) => (
-          <Link key={entry.action} href={`/admin/audit?action=${encodeURIComponent(entry.action)}`} className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${action === entry.action ? "bg-forest text-cream" : "border border-line bg-surface text-stone hover:text-forest"}`}>
+          <Link key={entry.action} href={`/admin/audit?action=${encodeURIComponent(entry.action)}`} className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${action === entry.action ? "bg-forest text-white" : "border border-border bg-surface text-muted-foreground hover:text-forest"}`}>
             {entry.action} ({entry.count})
           </Link>
         ))}
       </div>
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/audit">
-        <input name="q" defaultValue={q} placeholder="Search actor, entity type or ID" className="h-10 min-w-[260px] flex-1 rounded-xl border border-line bg-surface px-3.5 text-sm focus:border-forest focus:outline-none" />
+        <input name="q" defaultValue={q} placeholder="Search actor, entity type or ID" className="h-10 min-w-[260px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm focus:border-primary focus:outline-none" />
         {action ? <input type="hidden" name="action" value={action} /> : null}
-        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-cream">Search</button>
+        <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-white">Search</button>
       </form>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-[13px]">
-            <thead className="bg-cream/60 text-[12px] uppercase tracking-[0.12em] text-stone">
+            <thead className="bg-background text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-semibold">When</th>
                 <th className="px-3 py-3 font-semibold">Actor</th>
@@ -91,39 +91,39 @@ export default async function AdminAuditPage({
                 <th className="px-3 py-3 font-semibold">Metadata</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-border">
               {logs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-stone">No audit entries match this filter.</td>
+                  <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No audit entries match this filter.</td>
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log.id} className="align-top hover:bg-cream/40">
-                    <td className="whitespace-nowrap px-4 py-3 text-[12px] text-stone">{formatDateTime(log.createdAt)}</td>
+                  <tr key={log.id} className="align-top hover:bg-background/80">
+                    <td className="whitespace-nowrap px-4 py-3 text-[12px] text-muted-foreground">{formatDateTime(log.createdAt)}</td>
                     <td className="px-3 py-3">
                       {log.actor ? (
                         <>
-                          <p className="text-ink">{log.actor.name}</p>
-                          <p className="text-[12px] text-stone">{log.actor.email}</p>
+                          <p className="text-forest">{log.actor.name}</p>
+                          <p className="text-[12px] text-muted-foreground">{log.actor.email}</p>
                         </>
                       ) : (
-                        <span className="text-stone">System</span>
+                        <span className="text-muted-foreground">System</span>
                       )}
                     </td>
                     <td className="px-3 py-3">
                       <Badge tone="forest">{log.action}</Badge>
                     </td>
-                    <td className="px-3 py-3 text-stone">
+                    <td className="px-3 py-3 text-muted-foreground">
                       {log.entityType}
                       {log.entityId ? <span className="block font-mono text-[12px]">{log.entityId}</span> : null}
                     </td>
                     <td className="max-w-[260px] px-3 py-3">
                       {log.metadata ? (
-                        <pre className="overflow-x-auto rounded bg-cream px-2 py-1 font-mono text-[12px] text-stone">
+                        <pre className="overflow-x-auto rounded bg-background px-2 py-1 font-mono text-[12px] text-muted-foreground">
                           {JSON.stringify(log.metadata)}
                         </pre>
                       ) : (
-                        <span className="text-stone">—</span>
+                        <span className="text-muted-foreground">—</span>
                       )}
                     </td>
                   </tr>

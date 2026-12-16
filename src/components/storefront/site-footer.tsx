@@ -38,28 +38,24 @@ export function SiteFooter({
   const phone = settings?.supportPhone ?? "+233 20 000 0000";
 
   return (
-    <footer className="mt-20 bg-forest text-cream/70">
+    <footer className="mt-20 bg-forest text-cream/75">
       <div className="grain-light">
-        <div className="container grid gap-12 py-14 lg:grid-cols-[1.5fr_1fr_1fr_1.15fr] lg:gap-10 lg:py-16">
+        <div className="container grid gap-12 py-14 lg:grid-cols-[1.35fr_0.8fr_0.8fr_1.15fr] lg:gap-10 lg:py-16">
           <div>
             <Link href="/" className="inline-flex items-center gap-3" aria-label="Melo's Spices home">
-              <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-primary text-cream">
+              <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 bg-background/5 text-cream">
                 <span className="font-display text-xl leading-none">M</span>
-                <span
-                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-forest bg-accent"
-                  aria-hidden="true"
-                />
               </span>
               <span className="flex flex-col leading-none">
                 <span className="font-display text-[28px] tracking-tight text-cream">Melo&apos;s</span>
-                <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.36em] text-accent">
-                  A world of flavour
+                <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.34em] text-accent">
+                  Spice Boutique
                 </span>
               </span>
             </Link>
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-cream/65">
-              Authentic African spices, single-origin whole spices and small-batch blends — milled fresh in
-              Accra and packed by hand.
+            <p className="mt-5 max-w-xs text-sm leading-7 text-cream/65">
+              Premium spices and seasonings, carefully selected for real kitchens. Beautiful flavour, honest quality,
+              and a little everyday magic.
             </p>
             <div className="mt-5 flex items-center gap-3">
               {social.instagram ? (
@@ -169,13 +165,13 @@ export function SiteFooter({
         </div>
 
         <div className="border-y border-cream/10">
-          <div className="container grid gap-6 py-9 md:grid-cols-[1fr_auto] md:items-center md:gap-10">
+          <div className="container grid gap-6 py-10 md:grid-cols-[1fr_auto] md:items-center md:gap-10">
             <div className="max-w-xl">
-              <p className="font-display text-[26px] leading-tight text-cream sm:text-[30px]">
-                Notes from the spice kitchen.
+              <p className="font-display text-[28px] leading-tight text-cream sm:text-[34px]">
+                A little flavour, in your inbox.
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-cream/60">
-                Recipes, harvest notes and early access to new blends. No noise.
+              <p className="mt-2 text-sm leading-relaxed text-cream/60">
+                New arrivals, recipes, and occasional offers from Melo&apos;s Spices. No noise.
               </p>
             </div>
             <div className="w-full md:w-[420px]">
@@ -204,8 +200,8 @@ export function SiteFooter({
           <Link href="/policies/shipping" className="inline-flex min-h-8 items-center py-1 transition-colors hover:text-cream">
             Delivery
           </Link>
-          <span className="hidden h-3 w-px bg-cream/15 sm:block" aria-hidden="true" />
-          <span className="text-cream/55">Secure payments by Paystack</span>
+          <span className="hidden h-3 w-px bg-background/15 sm:block" aria-hidden="true" />
+          <span className="text-cream/55">Secure payments via Paystack</span>
           <BackToTop />
         </div>
       </div>

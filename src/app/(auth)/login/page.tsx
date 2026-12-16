@@ -24,7 +24,7 @@ export default async function LoginPage({
       footer={
         <p>
           New to Melo&apos;s?{" "}
-          <Link href="/register" className="font-semibold text-clay hover:underline">
+          <Link href="/register" className="font-semibold text-primary hover:underline">
             Create an account
           </Link>
         </p>

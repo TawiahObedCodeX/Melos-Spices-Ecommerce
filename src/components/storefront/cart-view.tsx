@@ -52,7 +52,13 @@ export function CartView({
       setCart(next as CartViewData);
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not update your cart");
+      const msg =
+        error instanceof Error ? error.message : "Could not update your cart";
+      if (msg === "Please check the highlighted fields.") {
+        toast.error("Could not update your cart. Please try again.");
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setBusyId(null);
     }
@@ -65,8 +71,8 @@ export function CartView({
         description="Start with a jar of something that still smells alive."
         icon={<ShoppingCart className="h-8 w-8" />}
         action={
-          <Link href="/shop" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-cream hover:bg-primary-700">
-            Shop the pantry
+          <Link href="/shop" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-700">
+            Shop the collection
           </Link>
         }
       />
@@ -82,19 +88,19 @@ export function CartView({
     <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
       <div>
         {cart.hasIssues ? (
-          <div className="mb-4 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-[13px] text-warning">
+          <div className="mb-4 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-[13px] text-forest">
             Some quantities changed because stock moved. Please review your cart before checkout.
           </div>
         ) : null}
 
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul className="divide-y divide-border rounded-[1.5rem] border border-border bg-surface shadow-soft">
           {cart.items.map((line) => {
             const busy = busyId === line.variantId;
             return (
               <li key={line.variantId} className="flex gap-4 p-4 sm:p-5">
                 <Link
                   href={`/product/${line.slug}`}
-                  className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-sand sm:h-28 sm:w-24"
+                  className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-sand sm:h-28 sm:w-24"
                 >
                   {line.imageUrl ? (
                     <Image src={line.imageUrl} alt={line.name} fill sizes="96px" className="object-cover" />
@@ -106,23 +112,26 @@ export function CartView({
                     <div className="min-w-0">
                       <Link
                         href={`/product/${line.slug}`}
-                        className="font-display text-[17px] leading-snug text-forest hover:text-clay"
+                        className="font-display text-[20px] leading-snug text-forest hover:text-primary"
                       >
                         {line.name}
                       </Link>
-                      <p className="mt-0.5 text-xs text-stone">{line.variantName}</p>
-                      <p className="mt-1 text-[13px] font-medium text-ink">
+                      <p className="mt-0.5 text-xs text-muted-foreground">{line.variantName}</p>
+                      <p className="mt-1 text-[13px] font-medium text-forest">
                         {formatMoney(Number(line.unitPrice))}{" "}
-                        <span className="font-normal text-stone">each</span>
+                        <span className="font-normal text-muted-foreground">each</span>
                       </p>
+                      {line.isShort ? (
+                        <p className="mt-1 text-[11px] text-warning">Quantity adjusted to available stock.</p>
+                      ) : null}
                     </div>
-                    <p className="shrink-0 text-sm font-semibold text-forest">
+                    <p className="shrink-0 text-[15px] font-semibold text-forest">
                       {formatMoney(Number(line.lineTotal))}
                     </p>
                   </div>
 
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
-                    <div className="flex h-9 items-center rounded-full border border-line bg-cream">
+                    <div className="flex h-9 items-center rounded-full border border-border bg-background">
                       <button
                         type="button"
                         onClick={() => change(line.variantId, line.quantity - 1, line.quantity <= 1 ? "remove" : "set")}
@@ -150,7 +159,7 @@ export function CartView({
                       type="button"
                       onClick={() => change(line.variantId, 0, "remove")}
                       disabled={busy}
-                      className="inline-flex items-center gap-1.5 text-xs text-stone hover:text-clay disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary disabled:opacity-40"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Remove
                     </button>
@@ -161,16 +170,16 @@ export function CartView({
           })}
         </ul>
 
-        <Link href="/shop" className="mt-4 inline-flex text-sm font-semibold text-clay hover:underline">
+        <Link href="/shop" className="mt-4 inline-flex text-sm font-semibold text-primary hover:underline">
           Continue shopping
         </Link>
       </div>
 
-      <aside className="h-fit rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-28">
-        <h2 className="font-display text-xl text-forest">Order summary</h2>
+      <aside className="h-fit rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft lg:sticky lg:top-28">
+        <h2 className="font-display text-[30px] text-forest">Order summary</h2>
 
         {freeShippingThreshold ? (
-          <div className="mt-4 rounded-xl bg-cream px-3.5 py-3 text-[12px] leading-relaxed text-stone">
+          <div className="mt-4 rounded-xl bg-sand px-4 py-3 text-[12px] leading-relaxed text-muted-foreground">
             {remaining > 0 ? (
               <>
                 Add <strong className="text-forest">{formatMoney(remaining)}</strong> more for free domestic
@@ -186,18 +195,18 @@ export function CartView({
 
         <dl className="mt-5 space-y-2.5 text-sm">
           <div className="flex justify-between">
-            <dt className="text-stone">Subtotal ({cart.count} item{cart.count === 1 ? "" : "s"})</dt>
-            <dd className="font-medium text-ink">{formatMoney(Number(cart.subtotal))}</dd>
+            <dt className="text-muted-foreground">Subtotal ({cart.count} item{cart.count === 1 ? "" : "s"})</dt>
+            <dd className="font-medium text-forest">{formatMoney(Number(cart.subtotal))}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-stone">Delivery</dt>
-            <dd className="text-stone">Calculated at checkout</dd>
+            <dt className="text-muted-foreground">Delivery</dt>
+            <dd className="text-muted-foreground">Calculated at checkout</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-stone">Tax</dt>
-            <dd className="text-stone">Calculated at checkout</dd>
+            <dt className="text-muted-foreground">Tax</dt>
+            <dd className="text-muted-foreground">Calculated at checkout</dd>
           </div>
-          <div className="flex justify-between border-t border-line pt-3 text-base">
+          <div className="flex justify-between border-t border-border pt-4 text-base">
             <dt className="font-semibold text-forest">Total</dt>
             <dd className="font-semibold text-forest">{formatMoney(Number(cart.subtotal))} + delivery</dd>
           </div>
@@ -212,15 +221,15 @@ export function CartView({
           Proceed to checkout
         </Link>
         {!authenticated ? (
-          <p className="mt-3 text-center text-[11px] text-stone">
+          <p className="mt-3 text-center text-[11px] text-muted-foreground">
             You can review delivery before signing in.{" "}
-            <Link href="/login?next=/checkout" className="text-clay underline underline-offset-2">
+            <Link href="/login?next=/checkout" className="text-primary underline underline-offset-2">
               Sign in
             </Link>{" "}
             for faster checkout.
           </p>
         ) : null}
-        <p className="mt-4 text-center text-[11px] text-stone">
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">
           Secure payment by Paystack · Card, mobile money, bank transfer
         </p>
       </aside>

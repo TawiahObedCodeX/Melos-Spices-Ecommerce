@@ -75,7 +75,7 @@ export default async function AdminReportsPage({
             <div
               role="group"
               aria-label="Report period"
-              className="inline-flex rounded-full border border-line bg-background p-0.5"
+              className="inline-flex rounded-full border border-border bg-background p-0.5"
             >
               {DAY_OPTIONS.map((option) => (
                 <a
@@ -84,8 +84,8 @@ export default async function AdminReportsPage({
                   aria-current={days === option ? "page" : undefined}
                   className={`rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors ${
                     days === option
-                      ? "bg-forest text-cream shadow-soft"
-                      : "text-stone hover:bg-surface hover:text-forest"
+                      ? "bg-forest text-white shadow-soft"
+                      : "text-muted-foreground hover:bg-surface hover:text-forest"
                   }`}
                 >
                   {option}d
@@ -152,7 +152,7 @@ export default async function AdminReportsPage({
         />
       </div>
 
-      <p className="mt-3 text-[12px] leading-5 text-stone">
+      <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
         Range: {analytics.range.label}. Revenue is grouped by settlement date (UTC); comparisons use
         the equal-length previous period. Refunds and discounts are shown separately, never netted
         silently.

@@ -39,8 +39,8 @@ export function NewsletterForm({
 
   if (status === "done") {
     return (
-      <p className={cn("text-sm", tone === "dark" ? "text-cream/75" : "text-stone")}>
-        Thank you — check your inbox for a welcome note.
+      <p className={cn("text-sm", tone === "dark" ? "text-cream/80" : "text-muted-foreground")} role="status" aria-live="polite">
+        Thank you — you’re subscribed.
       </p>
     );
   }
@@ -58,16 +58,16 @@ export function NewsletterForm({
         onChange={(event) => setEmail(event.target.value)}
         placeholder="Your email address"
         className={cn(
-          "h-12 min-w-0 flex-1 rounded-full border px-5 text-sm text-ink placeholder:text-stone/60 focus:outline-none focus:ring-2",
+          "h-12 min-w-0 flex-1 rounded-full border px-5 text-sm text-forest placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2",
           tone === "dark"
-            ? "border-cream/20 bg-cream text-ink focus:border-accent focus:ring-accent/30"
-            : "border-border bg-surface focus:border-primary focus:ring-primary/20",
+            ? "border-cream/20 bg-background text-forest focus:border-accent focus:ring-accent/30"
+            : "border-border bg-surface focus:border-primary focus:ring-primary/15",
         )}
       />
       <button
         type="submit"
         disabled={status === "loading"}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-cream transition-colors hover:bg-primary-700 disabled:opacity-70"
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-70"
       >
         {status === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Subscribe

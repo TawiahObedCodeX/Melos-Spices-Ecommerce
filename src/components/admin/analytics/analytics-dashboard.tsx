@@ -261,7 +261,7 @@ export function AnalyticsDashboard({
               range={data.range}
             />
 
-            <footer className="flex flex-wrap items-center justify-between gap-2 px-1.5 pt-1.5 text-[13px] leading-5 text-stone xl:px-2 2xl:text-sm">
+            <footer className="flex flex-wrap items-center justify-between gap-2 px-1.5 pt-1.5 text-[13px] leading-5 text-muted-foreground xl:px-2 2xl:text-sm">
               <p>
                 Revenue uses settled payments only. Cancelled, failed and refunded orders are
                 excluded; cancelled and refunded orders still appear in the status distribution.
@@ -279,7 +279,7 @@ export function AnalyticsDashboard({
         <div className="surface-card flex flex-col items-center justify-center px-6 py-20 text-center">
           <span aria-hidden="true" className="mb-4 h-1 w-10 rounded-full bg-primary/70" />
           <h2 className="font-display text-xl text-forest">Analytics is temporarily unavailable</h2>
-          <p className="mt-1.5 max-w-md text-sm leading-6 text-stone">
+          <p className="mt-1.5 max-w-md text-sm leading-6 text-muted-foreground">
             {error ?? "The dashboard could not load its figures. Please try again."}
           </p>
           <button

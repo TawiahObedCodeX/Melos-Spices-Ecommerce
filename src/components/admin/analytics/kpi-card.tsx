@@ -55,14 +55,14 @@ export function KpiCard({
     <article className="surface-card flex min-w-0 flex-col justify-between gap-3 p-4 sm:p-5 xl:gap-4 xl:p-5 2xl:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="label-caps text-[12px] tracking-[0.08em]">{label}</p>
+          <p className="eyebrow text-[12px] tracking-[0.08em]">{label}</p>
           <p className="mt-2 break-words font-display text-[clamp(1.4rem,2.2vw,2.5rem)] leading-tight text-forest tabular-nums">
             {value}
           </p>
         </div>
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand text-stone xl:h-10 xl:w-10"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand text-muted-foreground xl:h-10 xl:w-10"
         >
           {ICONS[icon]}
         </span>
@@ -75,7 +75,7 @@ export function KpiCard({
               "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[13px] font-semibold tabular-nums",
               trend === "up" && "bg-success/10 text-success",
               trend === "down" && "bg-error/10 text-error",
-              trend === "flat" && "bg-stone/10 text-stone",
+              trend === "flat" && "bg-stone/10 text-muted-foreground",
             )}
           >
             {trend !== "flat" ? (
@@ -91,18 +91,18 @@ export function KpiCard({
             {formatChange(change)}
           </span>
         ) : (
-          <span className="inline-flex items-center rounded-full bg-stone/8 px-2 py-1 text-[13px] font-medium text-stone">
+          <span className="inline-flex items-center rounded-full bg-stone/8 px-2 py-1 text-[13px] font-medium text-muted-foreground">
             No comparison
           </span>
         )}
-        <p className="mt-1.5 text-[13px] leading-5 text-stone">
+        <p className="mt-1.5 text-[13px] leading-5 text-muted-foreground">
           {change === null ? (
             <>No prior activity in {comparisonLabel}</>
           ) : (
             <>vs {comparisonLabel}</>
           )}
         </p>
-        {description ? <p className="mt-1 text-[13px] leading-5 text-stone/80">{description}</p> : null}
+        {description ? <p className="mt-1 text-[13px] leading-5 text-muted-foreground/80">{description}</p> : null}
       </div>
     </article>
   );

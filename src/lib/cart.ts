@@ -140,6 +140,11 @@ async function resolveQuantities(quantities: Map<string, number>): Promise<Resol
       hasIssues = true;
     }
 
+    if (blocked || quantity <= 0) {
+      hasIssues = true;
+      continue;
+    }
+
     lines.push({
       variantId: variant.id,
       productId: product.id,
@@ -156,14 +161,9 @@ async function resolveQuantities(quantities: Map<string, number>): Promise<Resol
       isShort,
     });
 
-    if (!blocked) {
-      subtotal = subtotal.plus(roundMoney(decimal(variant.price).times(quantity)));
-      count += quantity;
-    }
+    subtotal = subtotal.plus(roundMoney(decimal(variant.price).times(quantity)));
+    count += quantity;
   }
-
-  const activeLines = lines.filter((line) => line.quantity > 0);
-  if (activeLines.length !== lines.length) hasIssues = true;
 
   return {
     items: lines,

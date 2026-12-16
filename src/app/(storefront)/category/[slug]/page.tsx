@@ -48,7 +48,7 @@ export default async function CategoryPage({
       title={category.name}
       description={
         category.description ??
-        `Shop ${category.name.toLowerCase()} from Melo's Spices, packed in small batches in Accra.`
+        `Shop ${category.name.toLowerCase()} from Melo's Spices. Carefully selected spices and seasonings for everyday cooking.`
       }
       products={result.products}
       total={result.total}
@@ -59,7 +59,7 @@ export default async function CategoryPage({
       params={{ sort: query.sort }}
       imageUrl={category.imageUrl}
       emptyTitle={`${category.name} is being restocked`}
-      emptyDescription="This shelf is empty at the moment. Browse the full pantry or check back shortly."
+      emptyDescription="This shelf is empty at the moment. Browse the full collection or check back shortly."
     />
   );
 }

@@ -164,7 +164,7 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
                 key={address.id}
                 className={cn(
                   "rounded-2xl border bg-surface p-4",
-                  address.isDefault ? "border-forest/40" : "border-line",
+                  address.isDefault ? "border-forest/40" : "border-border",
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -172,16 +172,16 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
                     <p className="text-[13px] font-semibold text-forest">
                       {address.label}
                       {address.isDefault ? (
-                        <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-semibold text-clay-700">
+                        <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-semibold text-primary-700">
                           <Star className="h-2.5 w-2.5 fill-current" /> Default
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-[11px] text-stone">{address.fullName}</p>
+                    <p className="text-[11px] text-muted-foreground">{address.fullName}</p>
                   </div>
-                  <MapPin className="h-4 w-4 text-stone" />
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
                 </div>
-                <div className="mt-2 text-[13px] leading-6 text-stone">
+                <div className="mt-2 text-[13px] leading-6 text-muted-foreground">
                   <p>{address.line1}</p>
                   {address.line2 ? <p>{address.line2}</p> : null}
                   <p>
@@ -194,7 +194,7 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
                   <button
                     type="button"
                     onClick={() => startEdit(address)}
-                    className="inline-flex h-8 items-center gap-1 rounded-full border border-line px-3 text-[11px] font-medium text-forest hover:bg-cream"
+                    className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-[11px] font-medium text-forest hover:bg-background"
                   >
                     <Pencil className="h-3 w-3" /> Edit
                   </button>
@@ -203,7 +203,7 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
                       type="button"
                       onClick={() => makeDefault(address.id)}
                       disabled={busy}
-                      className="inline-flex h-8 items-center gap-1 rounded-full border border-line px-3 text-[11px] font-medium text-forest hover:bg-cream disabled:opacity-50"
+                      className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-[11px] font-medium text-forest hover:bg-background disabled:opacity-50"
                     >
                       {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Star className="h-3 w-3" />} Make default
                     </button>
@@ -212,7 +212,7 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
                     type="button"
                     onClick={() => remove(address.id)}
                     disabled={busy}
-                    className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-medium text-stone hover:text-error disabled:opacity-50"
+                    className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-medium text-muted-foreground hover:text-error disabled:opacity-50"
                   >
                     <Trash2 className="h-3 w-3" /> Remove
                   </button>
@@ -227,12 +227,12 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
         <button
           type="button"
           onClick={startAdd}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-forest px-5 text-[13px] font-semibold text-cream"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-forest px-5 text-[13px] font-semibold text-white"
         >
           <Plus className="h-4 w-4" /> Add a delivery address
         </button>
       ) : (
-        <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-5">
+        <form onSubmit={submit} className="rounded-2xl border border-border bg-surface p-5">
           <p className="font-display text-lg text-forest">
             {editingId ? "Edit address" : "Add a delivery address"}
           </p>
@@ -265,7 +265,7 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="line2">
-                Address line 2 <span className="font-normal text-stone">(optional)</span>
+                Address line 2 <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input id="line2" value={form.line2} onChange={(e) => update("line2", e.target.value)} autoComplete="address-line2" />
             </div>
@@ -275,19 +275,19 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
             </div>
             <div>
               <Label htmlFor="digitalAddress">
-                GhanaPost GPS <span className="font-normal text-stone">(optional)</span>
+                GhanaPost GPS <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input id="digitalAddress" value={form.digitalAddress} onChange={(e) => update("digitalAddress", e.target.value)} placeholder="GA-000-0000" />
             </div>
             <div>
               <Label htmlFor="landmark">
-                Landmark <span className="font-normal text-stone">(optional)</span>
+                Landmark <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input id="landmark" value={form.landmark} onChange={(e) => update("landmark", e.target.value)} />
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="deliveryInstructions">
-                Delivery instructions <span className="font-normal text-stone">(optional)</span>
+                Delivery instructions <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Textarea id="deliveryInstructions" rows={2} value={form.deliveryInstructions} onChange={(e) => update("deliveryInstructions", e.target.value)} />
             </div>
@@ -316,7 +316,7 @@ export function AddressManager({ addresses }: { addresses: AccountAddress[] }) {
                 setEditingId(null);
                 setError(null);
               }}
-              className="inline-flex h-10 items-center rounded-full border border-line px-5 text-[13px] font-medium text-stone"
+              className="inline-flex h-10 items-center rounded-full border border-border px-5 text-[13px] font-medium text-muted-foreground"
             >
               Cancel
             </button>

@@ -55,9 +55,9 @@ export function ProfileForm({
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-5">
+    <form onSubmit={submit} className="rounded-2xl border border-border bg-surface p-5">
       <h2 className="font-display text-lg text-forest">Personal details</h2>
-      <p className="mt-1 text-xs text-stone">Used on orders, receipts and delivery updates.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Used on orders, receipts and delivery updates.</p>
 
       {error ? <div className="mt-4"><Alert tone="error">{error.error ?? "Please check the form."}</Alert></div> : null}
       {success ? <div className="mt-4"><Alert tone="success">{success}</Alert></div> : null}
@@ -76,7 +76,7 @@ export function ProfileForm({
         <div className="sm:col-span-2">
           <Label htmlFor="email">Email address</Label>
           <Input id="email" value={initial.email} disabled readOnly />
-          <p className="mt-1 text-[11px] text-stone">
+          <p className="mt-1 text-[11px] text-muted-foreground">
             Email changes require support verification. Contact us if you need to update it.
           </p>
         </div>
@@ -145,9 +145,9 @@ export function PasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-5">
+    <form onSubmit={submit} className="rounded-2xl border border-border bg-surface p-5">
       <h2 className="font-display text-lg text-forest">Password</h2>
-      <p className="mt-1 text-xs text-stone">
+      <p className="mt-1 text-xs text-muted-foreground">
         Use at least 8 characters with a letter and a number. Changing it signs out other sessions on your
         next visit.
       </p>

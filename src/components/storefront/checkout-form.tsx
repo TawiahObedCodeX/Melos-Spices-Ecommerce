@@ -254,12 +254,12 @@ export function CheckoutForm({
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1.45fr_1fr]">
+    <form onSubmit={submit} className="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[1.45fr_1fr]">
       <div className="space-y-6">
         {submitError ? <Alert tone="error" title={submitError} /> : null}
 
         {addresses.length > 0 ? (
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section className="rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft">
             <p className="text-[13px] font-semibold text-forest">Saved addresses</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {addresses.map((address) => (
@@ -267,13 +267,13 @@ export function CheckoutForm({
                   key={address.id}
                   type="button"
                   onClick={() => applyAddress(address)}
-                  className="rounded-xl border border-line bg-cream/50 px-3.5 py-3 text-left hover:border-forest/40"
+                  className="rounded-xl border border-border bg-background px-3.5 py-3 text-left hover:border-primary/30"
                 >
                   <span className="text-xs font-semibold text-forest">
                     {address.label}
                     {address.isDefault ? " · Default" : ""}
                   </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-stone">
+                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
                     {address.fullName}, {address.line1}, {address.city}, {address.region}
                   </span>
                 </button>
@@ -282,9 +282,9 @@ export function CheckoutForm({
           </section>
         ) : null}
 
-        <section className="rounded-2xl border border-line bg-surface p-5">
+        <section className="rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft">
           <h2 className="font-display text-xl text-forest">Contact & delivery</h2>
-          <p className="mt-1 text-xs text-stone">We use these details for delivery updates and receipts.</p>
+          <p className="mt-1 text-xs text-muted-foreground">We use these details for delivery updates and receipts.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="fullName">Full name</Label>
@@ -314,7 +314,7 @@ export function CheckoutForm({
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="line2">
-                Address line 2 <span className="font-normal text-stone">(optional)</span>
+                Address line 2 <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input id="line2" value={form.line2} onChange={(e) => update("line2", e.target.value)} autoComplete="address-line2" placeholder="Apartment, floor, area" />
             </div>
@@ -324,19 +324,19 @@ export function CheckoutForm({
             </div>
             <div>
               <Label htmlFor="digitalAddress">
-                GhanaPost GPS <span className="font-normal text-stone">(optional)</span>
+                GhanaPost GPS <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input id="digitalAddress" value={form.digitalAddress} onChange={(e) => update("digitalAddress", e.target.value)} placeholder="GA-000-0000" />
             </div>
             <div>
               <Label htmlFor="landmark">
-                Landmark <span className="font-normal text-stone">(optional)</span>
+                Landmark <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input id="landmark" value={form.landmark} onChange={(e) => update("landmark", e.target.value)} placeholder="Near…" />
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="deliveryInstructions">
-                Delivery instructions <span className="font-normal text-stone">(optional)</span>
+                Delivery instructions <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Textarea id="deliveryInstructions" value={form.deliveryInstructions} onChange={(e) => update("deliveryInstructions", e.target.value)} rows={2} />
             </div>
@@ -350,10 +350,10 @@ export function CheckoutForm({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-line bg-surface p-5">
+        <section className="rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft">
           <h2 className="font-display text-xl text-forest">Delivery method</h2>
           {optionsLoading ? (
-            <p className="mt-3 flex items-center gap-2 text-sm text-stone">
+            <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading delivery options…
             </p>
           ) : options.length === 0 ? (
@@ -369,7 +369,7 @@ export function CheckoutForm({
                     "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors",
                     form.shippingMethodId === option.id
                       ? "border-forest bg-forest/5"
-                      : "border-line hover:border-forest/30",
+                      : "border-border hover:border-forest/30",
                   )}
                 >
                   <input
@@ -381,19 +381,19 @@ export function CheckoutForm({
                       update("shippingMethodId", option.id);
                       void fetchQuote(option.id, appliedCoupon, form.region);
                     }}
-                    className="mt-1 h-4 w-4 accent-forest"
+                    className="mt-1 h-4 w-4 accent-primary"
                   />
                   <span className="flex min-w-0 flex-1 items-start justify-between gap-3">
                     <span>
                       <span className="block text-[13px] font-semibold text-forest">{option.name}</span>
-                      <span className="mt-0.5 block text-xs text-stone">
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
                         {option.description ? `${option.description} · ` : ""}
                         {option.minDays === option.maxDays
                           ? `${option.minDays} day${option.minDays === 1 ? "" : "s"}`
                           : `${option.minDays}–${option.maxDays} days`}
                       </span>
                     </span>
-                    <span className="shrink-0 text-[13px] font-semibold text-ink">
+                    <span className="shrink-0 text-[13px] font-semibold text-forest">
                       {option.isPickup ? "Free" : formatMoney(Number(option.price))}
                     </span>
                   </span>
@@ -403,13 +403,13 @@ export function CheckoutForm({
           )}
         </section>
 
-        <section className="rounded-2xl border border-line bg-surface p-5">
+        <section className="rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft">
           <h2 className="font-display text-xl text-forest">Payment</h2>
           <div className="mt-3 space-y-2">
             <label
               className={cn(
                 "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3",
-                form.paymentProvider === "PAYSTACK" ? "border-forest bg-forest/5" : "border-line",
+                form.paymentProvider === "PAYSTACK" ? "border-forest bg-forest/5" : "border-border",
                 !paystackEnabled && "cursor-not-allowed opacity-50",
               )}
             >
@@ -420,11 +420,11 @@ export function CheckoutForm({
                 checked={form.paymentProvider === "PAYSTACK"}
                 disabled={!paystackEnabled}
                 onChange={() => update("paymentProvider", "PAYSTACK")}
-                className="mt-1 h-4 w-4 accent-forest"
+                className="mt-1 h-4 w-4 accent-primary"
               />
               <span>
                 <span className="block text-[13px] font-semibold text-forest">Pay now with Paystack</span>
-                <span className="mt-0.5 block text-xs text-stone">
+                <span className="mt-0.5 block text-xs text-muted-foreground">
                   Card, mobile money or bank transfer. Payment is verified on our server.
                 </span>
               </span>
@@ -432,7 +432,7 @@ export function CheckoutForm({
             <label
               className={cn(
                 "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3",
-                form.paymentProvider === "CASH_ON_DELIVERY" ? "border-forest bg-forest/5" : "border-line",
+                form.paymentProvider === "CASH_ON_DELIVERY" ? "border-forest bg-forest/5" : "border-border",
                 !codEnabled && "cursor-not-allowed opacity-50",
               )}
             >
@@ -443,11 +443,11 @@ export function CheckoutForm({
                 checked={form.paymentProvider === "CASH_ON_DELIVERY"}
                 disabled={!codEnabled}
                 onChange={() => update("paymentProvider", "CASH_ON_DELIVERY")}
-                className="mt-1 h-4 w-4 accent-forest"
+                className="mt-1 h-4 w-4 accent-primary"
               />
               <span>
                 <span className="block text-[13px] font-semibold text-forest">Cash on delivery</span>
-                <span className="mt-0.5 block text-xs text-stone">
+                <span className="mt-0.5 block text-xs text-muted-foreground">
                   {codEnabled
                     ? "Pay the courier when your parcel arrives."
                     : "Cash on delivery is currently disabled."}
@@ -458,7 +458,7 @@ export function CheckoutForm({
 
           <div className="mt-4">
             <Label htmlFor="notes">
-              Order notes <span className="font-normal text-stone">(optional)</span>
+              Order notes <span className="font-normal text-muted-foreground">(optional)</span>
             </Label>
             <Textarea id="notes" value={form.notes} onChange={(e) => update("notes", e.target.value)} rows={2} placeholder="Anything we should know?" />
           </div>
@@ -466,7 +466,7 @@ export function CheckoutForm({
       </div>
 
       <aside className="h-fit space-y-4 lg:sticky lg:top-28">
-        <div className="rounded-2xl border border-line bg-surface p-5">
+        <div className="rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft">
           <h2 className="font-display text-xl text-forest">Order summary</h2>
 
           <div className="mt-4">
@@ -492,7 +492,7 @@ export function CheckoutForm({
                   type="button"
                   onClick={applyCoupon}
                   disabled={!couponInput.trim() || quoteLoading}
-                  className="h-10 shrink-0 rounded-xl border border-forest/25 px-4 text-[13px] font-semibold text-forest hover:bg-forest/5 disabled:opacity-50"
+                  className="h-10 shrink-0 rounded-xl border border-forest/25 px-4 text-[13px] font-semibold text-forest hover:bg-primary/5 disabled:opacity-50"
                 >
                   Apply
                 </button>
@@ -502,7 +502,7 @@ export function CheckoutForm({
 
           {quoteError ? <p className="mt-3 text-xs text-error">{quoteError}</p> : null}
           {quoteLoading ? (
-            <p className="mt-4 flex items-center gap-2 text-xs text-stone">
+            <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Recalculating…
             </p>
           ) : null}
@@ -510,8 +510,8 @@ export function CheckoutForm({
           {quote ? (
             <dl className="mt-4 space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <dt className="text-stone">Subtotal</dt>
-                <dd className="font-medium text-ink">{formatMoney(Number(quote.subtotal))}</dd>
+                <dt className="text-muted-foreground">Subtotal</dt>
+                <dd className="font-medium text-forest">{formatMoney(Number(quote.subtotal))}</dd>
               </div>
               {Number(quote.discount) > 0 ? (
                 <div className="flex justify-between text-success">
@@ -520,18 +520,18 @@ export function CheckoutForm({
                 </div>
               ) : null}
               <div className="flex justify-between">
-                <dt className="text-stone">Delivery · {quote.shippingMethod.name}</dt>
-                <dd className="font-medium text-ink">
+                <dt className="text-muted-foreground">Delivery · {quote.shippingMethod.name}</dt>
+                <dd className="font-medium text-forest">
                   {Number(quote.shipping) === 0 ? "Free" : formatMoney(Number(quote.shipping))}
                 </dd>
               </div>
               {Number(quote.tax) > 0 ? (
                 <div className="flex justify-between">
-                  <dt className="text-stone">Tax ({Number(quote.taxRate)}%)</dt>
-                  <dd className="font-medium text-ink">{formatMoney(Number(quote.tax))}</dd>
+                  <dt className="text-muted-foreground">Tax ({Number(quote.taxRate)}%)</dt>
+                  <dd className="font-medium text-forest">{formatMoney(Number(quote.tax))}</dd>
                 </div>
               ) : null}
-              <div className="flex justify-between border-t border-line pt-3 text-base">
+              <div className="flex justify-between border-t border-border pt-3 text-base">
                 <dt className="font-semibold text-forest">Total</dt>
                 <dd className="font-semibold text-forest">{formatMoney(Number(quote.total))}</dd>
               </div>
@@ -539,23 +539,23 @@ export function CheckoutForm({
           ) : null}
 
           {quote?.freeShippingRemaining ? (
-            <p className="mt-3 rounded-xl bg-cream px-3 py-2 text-[11px] leading-relaxed text-stone">
+            <p className="mt-3 rounded-xl bg-background px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
               Add {formatMoney(Number(quote.freeShippingRemaining))} more for free domestic standard delivery.
             </p>
           ) : null}
 
-          <div className="mt-4 border-t border-line pt-4">
+          <div className="mt-4 border-t border-border pt-4">
             <Checkbox
               checked={form.acceptTerms}
               onChange={(e) => update("acceptTerms", e.target.checked)}
               label={
                 <>
                   I agree to the{" "}
-                  <Link href="/policies/terms" className="text-clay underline" target="_blank">
+                  <Link href="/policies/terms" className="text-primary underline" target="_blank">
                     terms
                   </Link>{" "}
                   and{" "}
-                  <Link href="/policies/privacy" className="text-clay underline" target="_blank">
+                  <Link href="/policies/privacy" className="text-primary underline" target="_blank">
                     privacy policy
                   </Link>
                   .
@@ -576,7 +576,7 @@ export function CheckoutForm({
                 ? "Pay with Paystack"
                 : "Place cash-on-delivery order"}
           </button>
-          <p className="mt-3 text-center text-[11px] leading-relaxed text-stone">
+          <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
             Stock is reserved when you place the order. Online payments are verified server-side before an
             order is marked paid.
           </p>

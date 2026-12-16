@@ -42,7 +42,7 @@ export function VerifyEmailClient({ token }: { token?: string }) {
 
   if (state.status === "loading") {
     return (
-      <p className="flex items-center gap-2 text-sm text-stone">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Verifying your email address…
       </p>
     );
@@ -55,7 +55,7 @@ export function VerifyEmailClient({ token }: { token?: string }) {
           {state.email ? `${state.email} is now verified.` : "Your email address is now verified."} You can
           sign in and check out.
         </Alert>
-        <Link href="/login" className="inline-flex text-sm font-semibold text-clay hover:underline">
+        <Link href="/login" className="inline-flex text-sm font-semibold text-primary hover:underline">
           Sign in to your account
         </Link>
       </div>
@@ -105,12 +105,12 @@ export function ResendVerification() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-surface p-4">
       <p className="text-sm font-medium text-forest">Resend verification email</p>
       {message ? <Alert tone="success">{message}</Alert> : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {devUrl ? (
-        <Link href={devUrl} className="block break-all text-xs text-clay underline">
+        <Link href={devUrl} className="block break-all text-xs text-primary underline">
           {devUrl}
         </Link>
       ) : null}
@@ -121,7 +121,7 @@ export function ResendVerification() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
-          className="h-10 flex-1 rounded-xl border border-line bg-surface px-3 text-sm focus:border-forest focus:outline-none"
+          className="h-10 flex-1 rounded-xl border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
           aria-label="Email address"
         />
         <Button type="submit" size="sm" disabled={loading}>
