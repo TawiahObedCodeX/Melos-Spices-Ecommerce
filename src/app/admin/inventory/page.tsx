@@ -20,7 +20,7 @@ const field = "h-9 w-full rounded-lg border border-border bg-surface px-2.5 text
 export default async function AdminInventoryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; low?: string; page?: string; saved?: string; error?: string }>;
+  searchParams: Promise<{ q?: string; low?: string; status?: string; page?: string; saved?: string; error?: string }>;
 }) {
   const user = await requireStaffPage(PERMISSIONS.INVENTORY_VIEW);
   const canManage = userHasPermission(user, PERMISSIONS.INVENTORY_MANAGE);
@@ -28,7 +28,8 @@ export default async function AdminInventoryPage({
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   const pageSize = 20;
   const q = (query.q ?? "").trim();
-  const lowOnly = query.low === "1";
+  const status = (query.status ?? (query.low === "1" ? "LOW" : "")).toUpperCase();
+  const lowOnly = status === "LOW" || status === "OUT";
 
   const pattern = `%${q}%`;
   let collection = db.orm.public.Inventory.where({});
@@ -37,7 +38,11 @@ export default async function AdminInventoryPage({
       i.variant.some((v) => or(v.sku.ilike(pattern), v.product.some((p) => p.name.ilike(pattern)))),
     );
   }
-  if (lowOnly) {
+  if (status === "OUT") {
+    collection = collection.where((i) => i.quantity.lte(0));
+  } else if (status === "LOW") {
+    collection = collection.where((i) => i.quantity.lte(i.lowStockThreshold));
+  } else if (lowOnly) {
     collection = collection.where((i) => i.quantity.lte(i.lowStockThreshold));
   }
 
@@ -86,10 +91,11 @@ export default async function AdminInventoryPage({
 
       <form className="mb-4 flex flex-wrap gap-2" action="/admin/inventory">
         <input name="q" defaultValue={q} placeholder="Search product or variant SKU" className="h-10 min-w-[240px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm focus:border-primary focus:outline-none" />
-        <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[13px] text-muted-foreground">
-          <input type="checkbox" name="low" value="1" defaultChecked={lowOnly} className="h-4 w-4 rounded border-border accent-primary" />
-          Low stock only
-        </label>
+        <select name="status" defaultValue={status} className="h-10 rounded-xl border border-border bg-surface px-3 text-[13px] text-muted-foreground focus:border-primary focus:outline-none">
+          <option value="">All stock levels</option>
+          <option value="LOW">Low / at threshold</option>
+          <option value="OUT">Out of stock</option>
+        </select>
         <button type="submit" className="h-10 rounded-xl bg-forest px-4 text-sm font-semibold text-white">Filter</button>
       </form>
 

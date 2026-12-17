@@ -27,6 +27,7 @@ import {
   TooltipTitle,
 } from "@/components/admin/analytics/chart-tooltip";
 import { useChartScale } from "@/components/admin/analytics/use-chart-scale";
+import { InventoryHealthChart } from "@/components/admin/analytics/inventory-health-chart";
 import { usePrefersReducedMotion } from "@/components/admin/analytics/use-prefers-reduced-motion";
 import {
   CATEGORICAL_COLORS,
@@ -65,9 +66,9 @@ function RhythmTooltip({ active, payload }: TooltipContentProps) {
   return (
     <TooltipCard className="xl:w-64">
       <TooltipTitle>{point.tooltipLabel}</TooltipTitle>
-      <TooltipRow color={CHART_COLORS.chilli} label="Settled revenue" value={formatCurrency(point.revenue)} />
-      <TooltipRow color={CHART_COLORS.brown} label="7-day average" value={formatCurrency(point.movingAverage)} />
-      <TooltipRow color={CHART_COLORS.gold} label="Paid orders" value={formatNumber(point.orders)} />
+      <TooltipRow color={CHART_COLORS.terracotta} label="Settled revenue" value={formatCurrency(point.revenue)} />
+      <TooltipRow color={CHART_COLORS.neutral} label="7-day average" value={formatCurrency(point.movingAverage)} />
+      <TooltipRow color={CHART_COLORS.saffronSoft} label="Paid orders" value={formatNumber(point.orders)} />
       <TooltipFooter>
         Previous period: {formatCurrency(point.previous)}. Average order value:{" "}
         {formatCurrency(point.orders > 0 ? point.revenue / point.orders : 0)}.
@@ -93,7 +94,7 @@ function ReportTakeaways({ bundle }: { bundle: ReportBundle }) {
       label: "Peak day",
       value: peak ? truncateLabel(peak.label, 18) : "—",
       detail: `${formatCurrency(peak?.current ?? 0)} · ${formatNumber(peakOrders)} paid orders`,
-      accent: CHART_COLORS.chilli,
+      accent: CHART_COLORS.terracotta,
     },
     {
       label: "Leading product",
@@ -103,7 +104,7 @@ function ReportTakeaways({ bundle }: { bundle: ReportBundle }) {
             productRevenue > 0 ? (leadingProduct.revenue / productRevenue) * 100 : 0,
           )} of tracked product revenue`
         : "Paid items will appear here after the first sale",
-      accent: CHART_COLORS.orange,
+      accent: CHART_COLORS.saffron,
     },
     {
       label: "Order mix",
@@ -111,7 +112,7 @@ function ReportTakeaways({ bundle }: { bundle: ReportBundle }) {
       detail: leadingStatus
         ? `${formatNumber(leadingStatus.count)} orders · ${formatShare(leadingStatus.share)}`
         : "No orders were created in this range",
-      accent: leadingStatus ? statusColor(leadingStatus.status) : CHART_COLORS.brown,
+      accent: leadingStatus ? statusColor(leadingStatus.status) : CHART_COLORS.neutral,
     },
     {
       label: "Category leader",
@@ -119,13 +120,13 @@ function ReportTakeaways({ bundle }: { bundle: ReportBundle }) {
       detail: leadingCategory
         ? `${formatCurrency(leadingCategory.revenue)} · ${formatShare(leadingCategory.share)}`
         : "Paid items will appear here after the first sale",
-      accent: CHART_COLORS.gold,
+      accent: CHART_COLORS.saffronSoft,
     },
     {
       label: "Refund impact",
       value: formatCurrency(extras.refundedAmount),
       detail: `${formatNumber(extras.refundCount)} completed refunds in range`,
-      accent: CHART_COLORS.deepRed,
+      accent: CHART_COLORS.terracottaDeep,
     },
   ];
 
@@ -175,7 +176,7 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
     return analytics.salesSeries.map((point, index) => {
       const windowStart = Math.max(0, index - 6);
       const window = moving.slice(windowStart, index + 1);
-      const orders = extras.dailyOrders[point.bucket] ?? 0;
+      const orders = point.orders ?? extras.dailyOrders[point.bucket] ?? 0;
       return {
         bucket: point.bucket,
         label: point.label,
@@ -251,7 +252,7 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
               {average > 0 ? (
                 <ReferenceLine
                   y={average}
-                  stroke={CHART_COLORS.brown}
+                  stroke={CHART_COLORS.neutral}
                   strokeDasharray="5 5"
                   label={{
                     value: "avg/day",
@@ -264,7 +265,7 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
               <Bar
                 dataKey="revenue"
                 name="Settled revenue"
-                fill={CHART_COLORS.chilli}
+                fill={CHART_COLORS.terracotta}
                 fillOpacity={0.82}
                 radius={[5, 5, 0, 0]}
                 maxBarSize={wide ? 34 : 24}
@@ -275,10 +276,10 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
                 type="monotone"
                 dataKey="movingAverage"
                 name="7-day average"
-                stroke={CHART_COLORS.deepRed}
+                stroke={CHART_COLORS.terracottaDeep}
                 strokeWidth={2.5}
                 dot={false}
-                activeDot={{ r: 4, fill: CHART_COLORS.deepRed }}
+                activeDot={{ r: 4, fill: CHART_COLORS.terracottaDeep }}
                 isAnimationActive={!reduceMotion}
                 animationDuration={550}
               />
@@ -287,7 +288,7 @@ function RevenueRhythmChart({ bundle }: { bundle: ReportBundle }) {
                   x={peak.label}
                   y={peak.revenue}
                   r={5}
-                  fill={CHART_COLORS.gold}
+                  fill={CHART_COLORS.saffronSoft}
                   stroke="#FFFFFF"
                   strokeWidth={2}
                   label={{
@@ -321,8 +322,8 @@ function ProductTooltip({ active, payload }: TooltipContentProps) {
   return (
     <TooltipCard className="w-39 min-[360px]:w-47.5 min-[520px]:w-56 xl:w-60">
       <TooltipTitle>{row.name}</TooltipTitle>
-      <TooltipRow color={CHART_COLORS.chilli} label="Revenue" value={formatCurrency(row.revenue)} />
-      <TooltipRow color={CHART_COLORS.orange} label="Units sold" value={formatNumber(row.units)} />
+      <TooltipRow color={CHART_COLORS.terracotta} label="Revenue" value={formatCurrency(row.revenue)} />
+      <TooltipRow color={CHART_COLORS.saffron} label="Units sold" value={formatNumber(row.units)} />
       <TooltipFooter>Product variants are combined into a single row.</TooltipFooter>
     </TooltipCard>
   );
@@ -433,7 +434,7 @@ function ProductContributionChart({
               <Bar
                 dataKey="revenue"
                 name="Revenue"
-                fill={CHART_COLORS.chilli}
+                fill={CHART_COLORS.terracotta}
                 radius={[0, 5, 5, 0]}
                 maxBarSize={wide ? 26 : desktop ? 24 : 22}
                 isAnimationActive={!reduceMotion}
@@ -565,7 +566,7 @@ function StatusBreakdown({
 type CategoryRow = { name: string; units: number; revenue: number; share: number };
 
 function categoryColor(index: number): string {
-  return CATEGORICAL_COLORS[index % CATEGORICAL_COLORS.length] ?? CHART_COLORS.gold;
+  return CATEGORICAL_COLORS[index % CATEGORICAL_COLORS.length] ?? CHART_COLORS.saffronSoft;
 }
 
 type CategoryDatum = CategoryRow & { color: string };
@@ -603,7 +604,7 @@ function CategoryFootprint({
       <TooltipCard>
         <TooltipTitle>{row.name}</TooltipTitle>
         <TooltipRow color={categoryColor(index)} label="Revenue" value={formatCurrency(row.revenue)} />
-        <TooltipRow color={CHART_COLORS.brown} label="Units sold" value={formatNumber(row.units)} />
+        <TooltipRow color={CHART_COLORS.neutral} label="Units sold" value={formatNumber(row.units)} />
         <TooltipFooter>{formatShare(row.share)} of paid-item revenue in this range.</TooltipFooter>
       </TooltipCard>
     );
@@ -689,7 +690,7 @@ function CategoryFootprint({
                     cornerRadius={6}
                     startAngle={90}
                     endAngle={-270}
-                    stroke={CHART_COLORS.ivory}
+                    stroke={'#F3EEE8'}
                     strokeWidth={3}
                     isAnimationActive={!reduceMotion}
                     animationDuration={550}
@@ -830,6 +831,7 @@ export function ReportsDashboard({ bundle }: { bundle: ReportBundle }) {
           range={analytics.range}
         />
       </div>
+      <InventoryHealthChart inventory={analytics.inventory} />
     </div>
   );
 }

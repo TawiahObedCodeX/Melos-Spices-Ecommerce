@@ -100,7 +100,7 @@ export async function getReportExtras(from: Date, to: Date): Promise<ReportExtra
         GROUP BY 1
         ORDER BY 1
       `.returnsRow({
-        bucket: "pg/timestamp-date@1",
+        bucket: "pg/timestamptz-date@1",
         orders: "pg/int4@1",
       }).build(),
     ),

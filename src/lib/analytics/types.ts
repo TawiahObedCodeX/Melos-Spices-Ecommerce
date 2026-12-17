@@ -63,15 +63,8 @@ export interface AnalyticsRange {
 export interface KpiMetric {
   value: number;
   previous: number;
-  /** Percentage change, or null when there is no valid comparison period. */
+  /** Percentage change, or null when the previous period was zero. */
   change: number | null;
-}
-
-export interface AnalyticsKpis {
-  revenue: KpiMetric;
-  orders: KpiMetric;
-  productsSold: KpiMetric;
-  averageOrderValue: KpiMetric;
 }
 
 export interface SalesPoint {
@@ -80,6 +73,8 @@ export interface SalesPoint {
   tooltipLabel: string;
   current: number;
   previous: number;
+  orders: number;
+  previousOrders: number;
 }
 
 export interface ProductPerformanceRow {
@@ -103,10 +98,23 @@ export interface CategoryRevenueRow {
   share: number;
 }
 
+export interface InventoryHealth {
+  inStock: number;
+  lowStock: number;
+  outOfStock: number;
+  trackedUnits: number;
+  lowStockValue: number;
+}
+
 export interface AnalyticsData {
   generatedAt: string;
   range: AnalyticsRange;
-  kpis: AnalyticsKpis;
+  kpis: {
+    revenue: KpiMetric;
+    orders: KpiMetric;
+    productsSold: KpiMetric;
+    averageOrderValue: KpiMetric;
+  };
   salesSeries: SalesPoint[];
   salesTotalCurrent: number;
   salesTotalPrevious: number;
@@ -117,4 +125,5 @@ export interface AnalyticsData {
   orderTotal: number;
   categories: CategoryRevenueRow[];
   categoryTotal: number;
+  inventory: InventoryHealth;
 }

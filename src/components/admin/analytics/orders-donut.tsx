@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Cell,
   Pie,
@@ -22,7 +23,7 @@ function OrderStatusTooltip({ active, payload }: TooltipContentProps) {
     <TooltipCard>
       <TooltipTitle>{row.label}</TooltipTitle>
       <TooltipRow color={statusColor(row.status)} label="Orders" value={formatNumber(row.count)} />
-      <TooltipFooter>{formatShare(row.share)} of orders created in this period.</TooltipFooter>
+      <TooltipFooter>{formatShare(row.share)} of orders created in this period. Click to view orders.</TooltipFooter>
     </TooltipCard>
   );
 }
@@ -48,11 +49,12 @@ export function OrdersDonut({
       title="Order distribution"
       description={`All orders created in ${range.label}, by current status.`}
       summary={summary}
+      action={<Link href="/admin/orders" className="text-[12px] font-semibold text-primary hover:underline">View orders</Link>}
       footer={
         visibleRows.length > 0 ? (
           <div className="grid gap-x-4 gap-y-1.5 min-[400px]:grid-cols-2 xl:gap-x-5 xl:gap-y-2">
             {visibleRows.map((row) => (
-              <div key={row.status} className="flex min-w-0 items-center justify-between gap-3 text-[13px] xl:text-sm">
+              <Link key={row.status} href={`/admin/orders?status=${encodeURIComponent(row.status)}`} className="flex min-w-0 items-center justify-between gap-3 rounded-lg px-1 py-0.5 text-[13px] transition-colors hover:bg-background xl:text-sm">
                 <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
                   <span
                     aria-hidden="true"
@@ -65,7 +67,7 @@ export function OrdersDonut({
                   {formatNumber(row.count)}
                   <span className="ml-1 text-muted-foreground/60">{formatShare(row.share)}</span>
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
         ) : null

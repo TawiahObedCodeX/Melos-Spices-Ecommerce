@@ -31,8 +31,8 @@ function CategoryTooltip({ active, payload }: TooltipContentProps) {
   return (
     <TooltipCard className="w-[156px] min-[360px]:w-[190px] min-[520px]:w-56 xl:w-60">
       <TooltipTitle>{row.name}</TooltipTitle>
-      <TooltipRow color="#C8901E" label="Revenue" value={formatCurrency(row.revenue)} />
-      <TooltipRow color={CHART_COLORS.brown} label="Units sold" value={formatNumber(row.units)} />
+      <TooltipRow color="CHART_COLORS.saffron" label="Revenue" value={formatCurrency(row.revenue)} />
+      <TooltipRow color={CHART_COLORS.neutral} label="Units sold" value={formatNumber(row.units)} />
       <TooltipFooter>{formatShare(row.share)} of paid-item revenue in this period.</TooltipFooter>
     </TooltipCard>
   );
@@ -67,6 +67,7 @@ export function CategoryRevenueChart({
       title="Revenue by category"
       description={`Settled order-item revenue in ${range.label}, attributed to each product's current category.`}
       summary={summary}
+      action={<a href="/admin/categories" className="text-[12px] font-semibold text-primary hover:underline">Categories</a>}
       footer={
         rows.length > 0 ? (
           <div className="grid gap-x-5 gap-y-1.5 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:gap-x-6 xl:gap-y-2">
@@ -126,7 +127,7 @@ export function CategoryRevenueChart({
               <Bar
                 dataKey="revenue"
                 name="Revenue"
-                fill="#C8901E"
+                fill="CHART_COLORS.saffron"
                 radius={[0, 5, 5, 0]}
                 maxBarSize={wide ? 26 : desktop ? 24 : 22}
                 isAnimationActive={!reduceMotion}

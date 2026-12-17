@@ -9,11 +9,12 @@ import { formatChange, formatCurrency, formatNumber } from "@/lib/analytics/form
 import { DEFAULT_ANALYTICS_FILTERS } from "@/lib/analytics/config";
 import { resolveAnalyticsRange } from "@/lib/analytics/date-range";
 import { getAnalytics } from "@/lib/analytics/queries";
-import type { AnalyticsFilters } from "@/lib/analytics/types";
+import type { AnalyticsData, AnalyticsFilters } from "@/lib/analytics/types";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requireStaffPage, userHasPermission } from "@/lib/auth/session";
+import { logger } from "@/lib/logger";
 import { getReportExtras } from "@/lib/reports/queries";
-import type { ReportBundle } from "@/lib/reports/types";
+import type { ReportBundle, ReportExtras } from "@/lib/reports/types";
 
 export const metadata: Metadata = {
   title: "Reports",
@@ -52,13 +53,62 @@ export default async function AdminReportsPage({
   const now = new Date();
   const range = resolveAnalyticsRange(filters, now);
 
-  const [analytics, extras] = await Promise.all([
-    getAnalytics(filters, now),
-    getReportExtras(range.from, range.to),
-  ]);
+  let analytics: AnalyticsData | null = null;
+  let extras: ReportExtras | null = null;
+  let loadError: string | null = null;
+  try {
+    [analytics, extras] = await Promise.all([
+      getAnalytics(filters, now),
+      getReportExtras(range.from, range.to),
+    ]);
+  } catch (error) {
+    logger.error("Reports page aggregation failed", {
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+    loadError = "The report could not load its figures. Please try again.";
+  }
+
+  const canExport = userHasPermission(user, PERMISSIONS.REPORTS_EXPORT);
+
+  if (!analytics || !extras) {
+    return (
+      <div>
+        <AdminPageHeader
+          eyebrow="Overview"
+          title="Reports"
+          description="Revenue, product and customer performance computed live from settled orders. Cancelled, refunded and failed orders are excluded from sales figures."
+          actions={
+            <div
+              role="group"
+              aria-label="Report period"
+              className="inline-flex rounded-full border border-border bg-background p-0.5"
+            >
+              {DAY_OPTIONS.map((option) => (
+                <a
+                  key={option}
+                  href={`/admin/reports?days=${option}`}
+                  aria-current={days === option ? "page" : undefined}
+                  className={`rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors ${
+                    days === option
+                      ? "bg-forest text-white shadow-soft"
+                      : "text-muted-foreground hover:bg-surface hover:text-forest"
+                  }`}
+                >
+                  {option}d
+                </a>
+              ))}
+            </div>
+          }
+        />
+        <div className="rounded-2xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error" role="status" aria-live="polite">
+          {loadError ?? "The report could not load its figures. Please try again."}
+        </div>
+      </div>
+    );
+  }
 
   const bundle: ReportBundle = { analytics, extras };
-  const canExport = userHasPermission(user, PERMISSIONS.REPORTS_EXPORT);
   const repeatRate =
     extras.buyingCustomers > 0
       ? Math.round((extras.repeatBuyers / extras.buyingCustomers) * 100)

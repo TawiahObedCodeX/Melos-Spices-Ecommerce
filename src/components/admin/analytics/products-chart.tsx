@@ -36,8 +36,8 @@ function ProductTooltip({ active, payload }: TooltipContentProps) {
   return (
     <TooltipCard className="w-[156px] min-[360px]:w-[190px] min-[520px]:w-56 xl:w-60">
       <TooltipTitle>{row.name}</TooltipTitle>
-      <TooltipRow color={CHART_COLORS.chilli} label="Revenue" value={formatCurrency(row.revenue)} />
-      <TooltipRow color={CHART_COLORS.orange} label="Units sold" value={formatNumber(row.units)} />
+      <TooltipRow color={CHART_COLORS.terracotta} label="Revenue" value={formatCurrency(row.revenue)} />
+      <TooltipRow color={CHART_COLORS.saffron} label="Units sold" value={formatNumber(row.units)} />
       <TooltipFooter>All variants of this product are combined.</TooltipFooter>
     </TooltipCard>
   );
@@ -68,7 +68,7 @@ export function ProductsChart({
     rows.length * (wide ? 54 : desktop ? 50 : 44) + (wide ? 30 : 24),
   );
   const nameByKey = new Map(rows.map((row) => [row.key, row.name]));
-  const barColor = metric === "revenue" ? CHART_COLORS.chilli : CHART_COLORS.orange;
+  const barColor = metric === "revenue" ? CHART_COLORS.terracotta : CHART_COLORS.saffron;
   const units = rows.reduce((sum, row) => sum + row.units, 0);
   const revenue = rows.reduce((sum, row) => sum + row.revenue, 0);
   const metricLabel = metric === "revenue" ? "revenue" : "units";

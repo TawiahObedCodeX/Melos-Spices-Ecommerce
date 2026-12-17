@@ -38,6 +38,8 @@ const BUNDLE: ReportBundle = {
         tooltipLabel: "9 Dec 2026",
         current: 50.25,
         previous: 40,
+        orders: 1,
+        previousOrders: 1,
       },
       {
         bucket: "2026-12-10T00:00:00.000Z",
@@ -45,6 +47,8 @@ const BUNDLE: ReportBundle = {
         tooltipLabel: "10 Dec 2026",
         current: 50.25,
         previous: 40,
+        orders: 1,
+        previousOrders: 0,
       },
     ],
     salesTotalCurrent: 100.5,
@@ -56,6 +60,7 @@ const BUNDLE: ReportBundle = {
     orderTotal: 2,
     categories: [{ name: "Chilli", units: 3, revenue: 100.5, share: 100 }],
     categoryTotal: 100.5,
+    inventory: { inStock: 10, lowStock: 2, outOfStock: 1, trackedUnits: 120, lowStockValue: 340 },
   },
   extras: {
     dailyOrders: {
@@ -89,22 +94,27 @@ describe("report exports", () => {
 
     expect(sections.map((section) => section.title)).toEqual([
       "Summary",
-      "Daily revenue (paid orders)",
+      "Revenue over time (paid orders)",
       "Top products by revenue",
       "Orders by status (all orders in range)",
       "Revenue by category (paid orders)",
+      "Inventory health (current snapshot)",
     ]);
     expect(sections[1]?.headers).toEqual([
-      "Date (UTC)",
+      "Period start (UTC)",
+      "Label",
       "Revenue (GHS)",
       "Previous revenue (GHS)",
       "Paid orders",
+      "Previous paid orders",
       "Average order value (GHS)",
     ]);
     expect(sections[1]?.rows[0]).toEqual([
       "2026-12-09",
+      "9 Dec 2026",
       moneyCell(50.25),
       moneyCell(40),
+      { value: 1, format: "integer" },
       { value: 1, format: "integer" },
       moneyCell(50.25),
     ]);
@@ -117,11 +127,11 @@ describe("report exports", () => {
 
     expect(lines[0]).toBe("Melo's Spices — Sales Report");
     expect(lines[1]).toBe("Period: 9 Dec – 15 Dec 2026");
-    const dailyHeading = lines.indexOf("Daily revenue (paid orders)");
+    const dailyHeading = lines.indexOf("Revenue over time (paid orders)");
     expect(lines[dailyHeading + 1]).toBe(
-      "Date (UTC),Revenue (GHS),Previous revenue (GHS),Paid orders,Average order value (GHS)",
+      "Period start (UTC),Label,Revenue (GHS),Previous revenue (GHS),Paid orders,Previous paid orders,Average order value (GHS)",
     );
-    expect(lines[dailyHeading + 2]).toBe("2026-12-09,50.25,40.00,1,50.25");
+    expect(lines[dailyHeading + 2]).toBe("2026-12-09,9 Dec 2026,50.25,40.00,1,1,50.25");
     expect(lines).toContain('1,"Smoked Chilli, Ground",3,100.50');
     expect(lines).toContain("Delivered,2,100.0");
   });

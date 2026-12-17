@@ -1,9 +1,10 @@
 "use client";
 
 import {
+  Area,
   CartesianGrid,
+  ComposedChart,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -15,6 +16,7 @@ import {
   PREVIOUS_SERIES_COLOR,
   formatCompactCurrency,
   formatCurrency,
+  formatNumber,
 } from "@/lib/analytics/format";
 import type { AnalyticsRange, SalesPoint } from "@/lib/analytics/types";
 import { ChartCard, ChartEmpty } from "./chart-card";
@@ -30,9 +32,10 @@ function SalesTooltip({ active, payload }: TooltipContentProps) {
   const hasPrevious = point.previous > 0;
 
   return (
-    <TooltipCard>
+    <TooltipCard className="w-[220px] sm:w-[260px]">
       <TooltipTitle>{point.tooltipLabel}</TooltipTitle>
-      <TooltipRow color={CURRENT_SERIES_COLOR} label="Selected period" value={formatCurrency(point.current)} />
+      <TooltipRow color={CURRENT_SERIES_COLOR} label="Revenue" value={formatCurrency(point.current)} />
+      <TooltipRow color="#8A837A" label="Orders" value={formatNumber(point.orders)} />
       <TooltipRow
         color={PREVIOUS_SERIES_COLOR}
         dashed
@@ -41,10 +44,10 @@ function SalesTooltip({ active, payload }: TooltipContentProps) {
       />
       <TooltipFooter>
         {hasPrevious
-          ? `${difference >= 0 ? "▲" : "▼"} ${formatCurrency(Math.abs(difference))} ${
-              difference >= 0 ? "ahead of" : "behind"
-            } the prior period.`
-          : "No paid revenue in the matching prior period."}
+          ? `${difference >= 0 ? "Up" : "Down"} ${formatCurrency(Math.abs(difference))} vs the prior period${
+              point.previousOrders ? ` (${formatNumber(point.previousOrders)} orders)` : ""
+            }.`
+          : "No settled revenue in the matching prior period."}
       </TooltipFooter>
     </TooltipCard>
   );
@@ -63,29 +66,37 @@ export function SalesChart({
 }) {
   const reduceMotion = usePrefersReducedMotion();
   const { desktop, wide } = useChartScale();
-  const tickSize = wide ? 14 : desktop ? 13 : 12;
-  const yAxisWidth = wide ? 88 : desktop ? 80 : 68;
-  const minTickGap = wide ? 40 : desktop ? 32 : 26;
+  const tickSize = wide ? 13 : desktop ? 12 : 11;
+  const yAxisWidth = wide ? 88 : desktop ? 78 : 64;
+  const minTickGap = wide ? 40 : desktop ? 28 : 22;
   const isEmpty = data.length === 0 || (currentTotal === 0 && previousTotal === 0);
+  const peak = data.reduce<SalesPoint | null>((best, p) => (!best || p.current > best.current ? p : best), null);
 
   const summary =
-    `Sales over ${range.label}. Selected period ${formatCurrency(currentTotal)}, ` +
+    `Revenue over ${range.label}. Selected period ${formatCurrency(currentTotal)}, ` +
     `previous period ${formatCurrency(previousTotal)}. ` +
     data
       .filter((point) => point.current > 0)
       .slice(0, 12)
-      .map((point) => `${point.tooltipLabel}: ${formatCurrency(point.current)}`)
+      .map((point) => `${point.tooltipLabel}: ${formatCurrency(point.current)} (${point.orders} orders)`)
       .join("; ");
 
   return (
     <ChartCard
-      title="Sales trend"
-      description={`Revenue from settled payments, grouped by ${range.bucket}. Compared with ${range.comparisonLabel}.`}
+      title="Revenue performance"
+      description={`Settled revenue (paid orders, excluding cancelled/refunded/failed), grouped by ${range.bucket}. Compared with ${range.comparisonLabel}.`}
       summary={summary}
+      action={
+        peak && peak.current > 0 ? (
+          <div className="rounded-full border border-border bg-background px-3 py-1.5 text-[11px] text-muted-foreground">
+            Peak: <span className="font-semibold tabular-nums text-forest">{peak.label}</span>
+          </div>
+        ) : null
+      }
       footer={
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] xl:gap-x-6 xl:text-sm">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
           <span className="flex items-center gap-2 text-muted-foreground">
-            <span aria-hidden="true" className="h-0.5 w-4 rounded-full" style={{ backgroundColor: CURRENT_SERIES_COLOR }} />
+            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: CURRENT_SERIES_COLOR }} />
             Selected period
             <strong className="font-semibold tabular-nums text-forest">{formatCurrency(currentTotal)}</strong>
           </span>
@@ -93,78 +104,89 @@ export function SalesChart({
             <span
               aria-hidden="true"
               className="h-0.5 w-4 rounded-full"
-              style={{
-                backgroundImage: `repeating-linear-gradient(90deg, ${PREVIOUS_SERIES_COLOR} 0 3px, transparent 3px 5px)`,
-              }}
+              style={{ backgroundImage: `repeating-linear-gradient(90deg, ${PREVIOUS_SERIES_COLOR} 0 3px, transparent 3px 5px)` }}
             />
             Previous period
             <strong className="font-semibold tabular-nums text-forest">{formatCurrency(previousTotal)}</strong>
           </span>
         </div>
       }
+      className="overflow-visible"
     >
       {isEmpty ? (
-        <div className="h-[260px] sm:h-[300px] xl:h-[330px] 2xl:h-[360px]">
+        <div className="h-[280px] sm:h-[340px] xl:h-[380px]">
           <ChartEmpty
-            title="No settled sales in this period"
-            description="Once a payment succeeds, daily revenue will appear here. Try widening the date range."
+            title="No settled revenue in this period"
+            description="When payments settle, revenue will appear here. Try a different date range."
           />
         </div>
       ) : (
-        <div className="h-[270px] w-full min-w-0 sm:h-[320px] xl:h-[350px] 2xl:h-[390px]">
+        <div className="h-[280px] w-full min-w-0 sm:h-[340px] xl:h-[390px] 2xl:h-[420px]">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart
-              data={data}
-              margin={{ top: 8, right: wide ? 30 : 26, left: 0, bottom: 4 }}
-              accessibilityLayer
-            >
-              <CartesianGrid stroke="#E9E3D8" strokeDasharray="3 4" vertical={false} />
+            <ComposedChart data={data} margin={{ top: 12, right: 18, left: 0, bottom: 0 }} accessibilityLayer>
+              <defs>
+                <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={CURRENT_SERIES_COLOR} stopOpacity={0.28} />
+                  <stop offset="100%" stopColor={CURRENT_SERIES_COLOR} stopOpacity={0.01} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="#ECE7DF" strokeDasharray="3 5" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: tickSize, fill: "#6B6760" }}
+                tick={{ fontSize: tickSize, fill: "#6F6A63" }}
                 tickLine={false}
-                axisLine={{ stroke: "#E9E3D8" }}
-                tickMargin={8}
+                axisLine={{ stroke: "#E7E1D8" }}
+                tickMargin={10}
                 minTickGap={minTickGap}
                 interval="preserveStartEnd"
               />
               <YAxis
                 width={yAxisWidth}
-                tick={{ fontSize: tickSize, fill: "#6B6760" }}
+                tick={{ fontSize: tickSize, fill: "#6F6A63" }}
                 tickLine={false}
                 axisLine={false}
-                tickMargin={4}
+                tickMargin={6}
                 tickFormatter={(value: number) => formatCompactCurrency(value)}
               />
               <Tooltip
                 content={SalesTooltip}
-                cursor={{ stroke: "#D2AD8D", strokeDasharray: "4 4" }}
+                cursor={{ stroke: "#D8C8B8", strokeDasharray: "4 4" }}
                 wrapperStyle={{ outline: "none", zIndex: 20 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="current"
+                name="Selected period"
+                stroke="none"
+                fill="url(#revenueFill)"
+                isAnimationActive={!reduceMotion}
+                animationDuration={650}
+                activeDot={false}
               />
               <Line
                 type="monotone"
                 dataKey="current"
                 name="Selected period"
                 stroke={CURRENT_SERIES_COLOR}
-                strokeWidth={2.4}
+                strokeWidth={2.6}
                 dot={false}
-                activeDot={{ r: 4, strokeWidth: 2, stroke: "#FFFFFF", fill: CURRENT_SERIES_COLOR }}
+                activeDot={{ r: 4.5, strokeWidth: 2, stroke: "#FFFFFF", fill: CURRENT_SERIES_COLOR }}
                 isAnimationActive={!reduceMotion}
-                animationDuration={600}
+                animationDuration={700}
               />
               <Line
                 type="monotone"
                 dataKey="previous"
                 name="Previous period"
                 stroke={PREVIOUS_SERIES_COLOR}
-                strokeWidth={1.8}
+                strokeWidth={1.6}
                 strokeDasharray="5 4"
                 dot={false}
                 activeDot={{ r: 3.5, strokeWidth: 2, stroke: "#FFFFFF", fill: PREVIOUS_SERIES_COLOR }}
                 isAnimationActive={!reduceMotion}
-                animationDuration={600}
+                animationDuration={700}
               />
-            </LineChart>
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
       )}

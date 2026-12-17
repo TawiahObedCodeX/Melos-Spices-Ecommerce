@@ -46,7 +46,13 @@ function makeMetric(value: number, previous: number): KpiMetric {
 }
 
 function buildSeries(
-  rows: ReadonlyArray<{ bucket: Date; current: number; previous: number }>,
+  rows: ReadonlyArray<{
+    bucket: Date;
+    current: number;
+    previous: number;
+    current_orders: number;
+    previous_orders: number;
+  }>,
   from: Date,
   to: Date,
   previousFrom: Date,
@@ -56,9 +62,8 @@ function buildSeries(
   const byBucket = new Map(rows.map((row) => [row.bucket.toISOString(), row]));
   const currentBuckets = generateBucketStarts(from, to, bucket);
   const previousBuckets = generateBucketStarts(previousFrom, previousTo, bucket);
-  const previousValues = previousBuckets.map(
-    (start) => byBucket.get(start.toISOString())?.previous ?? 0,
-  );
+  const previousValues = previousBuckets.map((start) => byBucket.get(start.toISOString())?.previous ?? 0);
+  const previousOrders = previousBuckets.map((start) => byBucket.get(start.toISOString())?.previous_orders ?? 0);
 
   return currentBuckets.map((start, index) => {
     const key = start.toISOString();
@@ -69,6 +74,8 @@ function buildSeries(
       tooltipLabel: formatBucketTooltip(start, bucket),
       current: roundCurrency(row?.current ?? 0),
       previous: roundCurrency(previousValues[index] ?? 0),
+      orders: row?.current_orders ?? 0,
+      previousOrders: previousOrders[index] ?? 0,
     };
   });
 }
@@ -85,8 +92,7 @@ export async function getAnalytics(
   const previousTo = range.previousTo.toISOString();
   const sortDirection = filters.productDirection === "top" ? "desc" : "asc";
 
-  const [kpiRows, unitRows, seriesRows, productRows, statusRows, categoryRows] =
-    await Promise.all([
+  const results = await Promise.all([
       db.query(
         db.raw.sql`
           SELECT
@@ -143,7 +149,13 @@ export async function getAnalytics(
               THEN "grandTotal" ELSE 0 END), 0)::float8 AS current,
             COALESCE(SUM(CASE
               WHEN "paidAt" >= ${previousFrom}::timestamptz AND "paidAt" < ${previousTo}::timestamptz
-              THEN "grandTotal" ELSE 0 END), 0)::float8 AS previous
+              THEN "grandTotal" ELSE 0 END), 0)::float8 AS previous,
+            COUNT(CASE
+              WHEN "paidAt" >= ${from}::timestamptz AND "paidAt" < ${to}::timestamptz
+              THEN 1 END)::int4 AS current_orders,
+            COUNT(CASE
+              WHEN "paidAt" >= ${previousFrom}::timestamptz AND "paidAt" < ${previousTo}::timestamptz
+              THEN 1 END)::int4 AS previous_orders
           FROM "Order" o
           WHERE o."paymentStatus" = 'SUCCEEDED'
             AND o."status" NOT IN ('CANCELLED', 'REFUNDED', 'FAILED')
@@ -152,9 +164,11 @@ export async function getAnalytics(
           GROUP BY 1
           ORDER BY 1
         `.returnsRow({
-          bucket: "pg/timestamp-date@1",
+          bucket: "pg/timestamptz-date@1",
           current: "pg/float8@1",
           previous: "pg/float8@1",
+          current_orders: "pg/int4@1",
+          previous_orders: "pg/int4@1",
         }).build(),
       ),
       db.query(
@@ -224,15 +238,38 @@ export async function getAnalytics(
           revenue: "pg/float8@1",
         }).build(),
       ),
+      db.query(
+        db.raw.sql`
+          SELECT
+            COUNT(*) FILTER (WHERE i."quantity" > i."lowStockThreshold")::int4 AS in_stock,
+            COUNT(*) FILTER (WHERE i."quantity" > 0 AND i."quantity" <= i."lowStockThreshold")::int4 AS low_stock,
+            COUNT(*) FILTER (WHERE i."quantity" <= 0)::int4 AS out_of_stock,
+            COALESCE(SUM(i."quantity"), 0)::int4 AS tracked_units,
+            COALESCE(SUM(CASE WHEN i."quantity" <= i."lowStockThreshold" THEN i."quantity" * v."price" ELSE 0 END), 0)::float8 AS low_stock_value
+          FROM "Inventory" i
+          JOIN "ProductVariant" v ON v."id" = i."variantId"
+          JOIN "Product" p ON p."id" = v."productId"
+          WHERE p."deletedAt" IS NULL
+        `.returnsRow({
+          in_stock: "pg/int4@1",
+          low_stock: "pg/int4@1",
+          out_of_stock: "pg/int4@1",
+          tracked_units: "pg/int4@1",
+          low_stock_value: "pg/float8@1",
+        }).build(),
+      ),
     ]);
 
-  const kpi = kpiRows[0] ?? {
-    current_revenue: 0,
-    previous_revenue: 0,
-    current_orders: 0,
-    previous_orders: 0,
-  };
+  const kpiRows = results[0] as Array<{ current_revenue: number; previous_revenue: number; current_orders: number; previous_orders: number }>;
+  const unitRows = results[1] as Array<{ current_units: number; previous_units: number }>;
+  const seriesRows = results[2] as Array<{ bucket: Date; current: number; previous: number; current_orders: number; previous_orders: number }>;
+  const productRows = results[3] as Array<{ product_key: string; product_name: string; units: number; revenue: number }>;
+  const statusRows = results[4] as Array<{ status: string; count: number }>;
+  const categoryRows = results[5] as Array<{ name: string; units: number; revenue: number }>;
+  const inventoryRows = ((results as unknown[])[6] ?? []) as Array<{ in_stock: number; low_stock: number; out_of_stock: number; tracked_units: number; low_stock_value: number }>;
+  const kpi = kpiRows[0] ?? { current_revenue: 0, previous_revenue: 0, current_orders: 0, previous_orders: 0 };
   const units = unitRows[0] ?? { current_units: 0, previous_units: 0 };
+  const inv = inventoryRows[0] ?? { in_stock: 0, low_stock: 0, out_of_stock: 0, tracked_units: 0, low_stock_value: 0 };
 
   const currentRevenue = roundCurrency(kpi.current_revenue);
   const previousRevenue = roundCurrency(kpi.previous_revenue);
@@ -282,6 +319,9 @@ export async function getAnalytics(
     range.bucket,
   );
 
+  const salesTotalCurrent = salesSeries.reduce((sum, point) => sum + point.current, 0);
+  const salesTotalPrevious = salesSeries.reduce((sum, point) => sum + point.previous, 0);
+
   return {
     generatedAt: now.toISOString(),
     range: serializeAnalyticsRange(range),
@@ -292,8 +332,8 @@ export async function getAnalytics(
       averageOrderValue: makeMetric(roundCurrency(currentAov), roundCurrency(previousAov)),
     },
     salesSeries,
-    salesTotalCurrent: salesSeries.reduce((sum, point) => sum + point.current, 0),
-    salesTotalPrevious: salesSeries.reduce((sum, point) => sum + point.previous, 0),
+    salesTotalCurrent,
+    salesTotalPrevious,
     products,
     productSort: filters.productSort,
     productDirection: filters.productDirection,
@@ -301,5 +341,12 @@ export async function getAnalytics(
     orderTotal: statusTotal,
     categories,
     categoryTotal: roundCurrency(categoryTotal),
+    inventory: {
+      inStock: inv.in_stock,
+      lowStock: inv.low_stock,
+      outOfStock: inv.out_of_stock,
+      trackedUnits: inv.tracked_units,
+      lowStockValue: roundCurrency(inv.low_stock_value),
+    },
   };
 }

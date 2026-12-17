@@ -80,21 +80,25 @@ export function buildReportSections(bundle: ReportBundle): ReportExportSection[]
       ],
     },
     {
-      title: "Daily revenue (paid orders)",
+      title: "Revenue over time (paid orders)",
       headers: [
-        "Date (UTC)",
+        "Period start (UTC)",
+        "Label",
         "Revenue (GHS)",
         "Previous revenue (GHS)",
         "Paid orders",
+        "Previous paid orders",
         "Average order value (GHS)",
       ],
       rows: analytics.salesSeries.map((point) => {
-        const dayOrders = extras.dailyOrders[point.bucket] ?? 0;
+        const dayOrders = point.orders ?? extras.dailyOrders[point.bucket] ?? 0;
         return [
           point.bucket.slice(0, 10),
+          point.tooltipLabel,
           moneyCell(point.current),
           moneyCell(point.previous),
           countCell(dayOrders),
+          countCell(point.previousOrders ?? 0),
           moneyCell(dayOrders > 0 ? point.current / dayOrders : 0),
         ];
       }),
@@ -127,6 +131,17 @@ export function buildReportSections(bundle: ReportBundle): ReportExportSection[]
         countCell(row.units),
         percentCell(row.share),
       ]),
+    },
+    {
+      title: "Inventory health (current snapshot)",
+      headers: ["Metric", "Value"],
+      rows: [
+        ["In-stock variants", countCell(analytics.inventory.inStock)],
+        ["Low-stock variants", countCell(analytics.inventory.lowStock)],
+        ["Out-of-stock variants", countCell(analytics.inventory.outOfStock)],
+        ["Tracked units", countCell(analytics.inventory.trackedUnits)],
+        ["At-risk stock value (GHS)", moneyCell(analytics.inventory.lowStockValue)],
+      ],
     },
   ];
 }

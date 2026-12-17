@@ -1,60 +1,66 @@
 /**
  * Presentation helpers shared by the analytics charts.
- *
- * These helpers are client-safe (no database or server imports) so they can be
- * used by both the server-rendered dashboard shell and the interactive charts.
+ * Client-safe (no DB/server imports).
  */
 
 export const CHART_COLORS = {
-  chilli: "#A92525",
-  deepRed: "#801B1B",
-  orange: "#E66B24",
-  gold: "#E5AC28",
-  ivory: "#FFF4E3",
-  cream: "#F3E3C9",
-  cocoa: "#302019",
-  brown: "#765D4C",
+  // brand
+  terracotta: "#B94A32",
+  terracottaDeep: "#8F3524",
+  saffron: "#D6A34A",
+  saffronSoft: "#E7C97A",
+  charcoal: "#292820",
+  sand: "#E9E3D8",
+  porcelain: "#F7F5F0",
+  white: "#FFFFFF",
+  success: "#5E7A5A",
+  danger: "#B45A4A",
+  info: "#6B8FA8",
+  neutral: "#9A948A",
+  // compat aliases used by existing reports components
+  chilli: "#B94A32",
+  deepRed: "#8F3524",
+  orange: "#D6A34A",
+  gold: "#E7C97A",
+  brown: "#8C7B6A",
+  ivory: "#F7F5F0",
+  cream: "#E9E3D8",
+  cocoa: "#292820",
 } as const;
 
-/** Ordered palette used for categorical series (categories, statuses). */
 export const CATEGORICAL_COLORS = [
-  CHART_COLORS.chilli,
-  CHART_COLORS.orange,
-  CHART_COLORS.gold,
-  CHART_COLORS.brown,
-  CHART_COLORS.deepRed,
-  "#B98A5E",
-  "#8A6A3B",
-  "#C9A227",
+  CHART_COLORS.terracotta,
+  CHART_COLORS.saffron,
+  "#7A8F6A",
+  "#6B8FA8",
   "#A86B5A",
-  "#6E7B5B",
+  "#8C7B6A",
+  "#C98B6A",
+  "#B7A46A",
+  "#7D746A",
 ] as const;
 
-export const CURRENT_SERIES_COLOR = CHART_COLORS.chilli;
-export const PREVIOUS_SERIES_COLOR = "#B8A28D";
+export const CURRENT_SERIES_COLOR = CHART_COLORS.terracotta;
+export const PREVIOUS_SERIES_COLOR = "#B9AEA1";
 
-/**
- * Deterministic status colours. Keeping the mapping stable means a status
- * keeps its colour when other statuses drop out of the selected period.
- */
 export const ORDER_STATUS_COLORS: Record<string, string> = {
-  PENDING_PAYMENT: "#C9A227",
-  PAYMENT_PROCESSING: "#D9B45B",
-  PAID: "#A92525",
-  CONFIRMED: "#B6472E",
-  PROCESSING: "#E66B24",
-  PACKED: "#E5AC28",
-  SHIPPED: "#B98A5E",
-  OUT_FOR_DELIVERY: "#8A6A3B",
-  DELIVERED: "#801B1B",
-  CANCELLED: "#765D4C",
-  REFUND_REQUESTED: "#A86B5A",
-  REFUNDED: "#8B6750",
-  FAILED: "#5A4638",
+  PENDING_PAYMENT: "#D6A34A",
+  PAYMENT_PROCESSING: "#D9B86A",
+  PAID: "#6B8FA8",
+  CONFIRMED: "#7A8F9A",
+  PROCESSING: "#8A7FA8",
+  PACKED: "#B98A5E",
+  SHIPPED: "#6B8FA8",
+  OUT_FOR_DELIVERY: "#5E8A96",
+  DELIVERED: "#5E7A5A",
+  CANCELLED: "#9A948A",
+  REFUND_REQUESTED: "#D08A5A",
+  REFUNDED: "#B45A4A",
+  FAILED: "#B45A4A",
 };
 
 export function statusColor(status: string): string {
-  return ORDER_STATUS_COLORS[status] ?? CHART_COLORS.brown;
+  return ORDER_STATUS_COLORS[status] ?? CHART_COLORS.neutral;
 }
 
 const currencyFormatter = new Intl.NumberFormat("en-GH", {
@@ -93,40 +99,30 @@ const decimalFormatter = new Intl.NumberFormat("en-GH", {
 export function formatCurrency(value: number): string {
   return Number.isFinite(value) ? currencyFormatter.format(value) : "—";
 }
-
-/** Currency without pesewas — used for KPI values where space is tight. */
 export function formatCurrencyWhole(value: number): string {
   return Number.isFinite(value) ? currencyWholeFormatter.format(value) : "—";
 }
-
 export function formatCompactCurrency(value: number): string {
   return Number.isFinite(value) ? compactCurrencyFormatter.format(value) : "—";
 }
-
 export function formatNumber(value: number): string {
   return Number.isFinite(value) ? numberFormatter.format(value) : "—";
 }
-
 export function formatCompactNumber(value: number): string {
   return Number.isFinite(value) ? compactNumberFormatter.format(value) : "—";
 }
-
 export function formatShare(value: number): string {
   return Number.isFinite(value) ? `${decimalFormatter.format(value)}%` : "—";
 }
-
 export function formatChange(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return "No comparison";
   const rounded = Math.round(value * 10) / 10;
   return `${rounded > 0 ? "+" : ""}${decimalFormatter.format(rounded)}%`;
 }
-
 export function truncateLabel(value: string, max = 22): string {
   if (value.length <= max) return value;
   return `${value.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
 }
-
-/** Screen-reader summary for a chart, kept in the DOM but visually hidden. */
 export function chartAriaLabel(title: string, description: string): string {
   return `${title}. ${description}`;
 }
