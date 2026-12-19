@@ -2,6 +2,7 @@ import "server-only";
 import Decimal from "decimal.js";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { AppError, conflict, notFound } from "@/lib/errors";
 import { calculateDiscount, calculateTax, decimal, roundMoney } from "@/lib/money";
 import type { CartLine } from "@/lib/cart";
@@ -185,7 +186,7 @@ export async function quoteCart(input: QuoteInput): Promise<Quote> {
     couponPublic = resolved.public;
   }
 
-  const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
+  const settings = await getStoreSettings();
   const threshold = settings?.freeShippingThreshold ?? null;
   const domestic = !method.isPickup && decimal(method.price).lessThanOrEqualTo(150);
   const freeShippingApplied = Boolean(

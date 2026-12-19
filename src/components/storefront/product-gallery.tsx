@@ -48,7 +48,7 @@ export function ProductGallery({
               aria-label={`View image ${index + 1}`}
               aria-pressed={index === active}
             >
-              <Image src={image.url} alt="" fill sizes="120px" className="object-cover" />
+              <Image src={image.url} alt="" fill sizes="120px" className="object-cover" loading="lazy" quality={70} />
             </button>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { errorResponse } from "@/lib/errors";
 import { contactSchema } from "@/lib/validation/schemas";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
       message: input.message,
     });
 
-    const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
+    const settings = await getStoreSettings();
     if (settings?.supportEmail) {
       await sendEmail({
         to: settings.supportEmail,

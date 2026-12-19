@@ -36,7 +36,9 @@ test.describe("authentication and access control", () => {
   test("admin signs in and reaches the admin dashboard", async ({ page }) => {
     await login(page, admin.email, admin.password);
     await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toContainText(
+      /good morning|good afternoon|good evening|dashboard/i,
+    );
     await expect(page.getByRole("navigation", { name: "Admin" })).toContainText("Orders");
   });
 

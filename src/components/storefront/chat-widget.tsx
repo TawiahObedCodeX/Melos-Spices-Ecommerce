@@ -29,8 +29,8 @@ function renderContent(content: string) {
   });
 }
 
-export function ChatWidget({ authed }: { authed: boolean }) {
-  const [open, setOpen] = useState(false);
+export function ChatWidget({ authed, initialOpen = false }: { authed: boolean; initialOpen?: boolean }) {
+  const [open, setOpen] = useState(initialOpen);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",

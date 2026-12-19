@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { SHOP_PAGE_SIZE } from "@/lib/constants";
@@ -88,16 +90,22 @@ function toCard(product: CardRow): ProductCardData {
   };
 }
 
-export async function getCategories() {
-  const rows = await db.orm.public.ProductCategory.where({ isActive: true, deletedAt: null })
-    .orderBy([(c) => c.position.asc(), (c) => c.name.asc()])
-    .include("products", (p) => p.where({ status: "ACTIVE", deletedAt: null }).count())
-    .all();
-  return rows.map((category) => ({
-    ...category,
-    _count: { products: category.products },
-  }));
-}
+const loadCategories = unstable_cache(
+  async () => {
+    const rows = await db.orm.public.ProductCategory.where({ isActive: true, deletedAt: null })
+      .orderBy([(c) => c.position.asc(), (c) => c.name.asc()])
+      .include("products", (p) => p.where({ status: "ACTIVE", deletedAt: null }).count())
+      .all();
+    return rows.map((category) => ({
+      ...category,
+      _count: { products: category.products },
+    }));
+  },
+  ["categories-active"],
+  { tags: ["categories"], revalidate: 300 },
+);
+
+export const getCategories = cache(async () => loadCategories());
 
 export interface ProductFilters {
   q?: string;
@@ -290,7 +298,7 @@ export async function getProductsByIds(ids: string[]) {
   return records.map(toCard);
 }
 
-export async function getProductBySlug(slug: string) {
+export const getProductBySlug = cache(async (slug: string) => {
   const product = await db.orm.public.Product.where({ slug })
     .include("category")
     .include("images", (i) => i.orderBy((img) => img.position.asc()))
@@ -304,7 +312,7 @@ export async function getProductBySlug(slug: string) {
     .first();
   if (!product || product.status !== "ACTIVE" || product.deletedAt) return null;
   return { ...product, images: sortImages(product.images) };
-}
+});
 
 export async function getRelatedProducts(productId: string, categoryId: string, limit = 4) {
   const records = await db.orm.public.Product.where({

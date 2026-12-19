@@ -31,7 +31,7 @@ export default defineConfig({
         // static assets and image optimization.
         command: "npm run build && npm run start",
         url: baseURL,
-        reuseExistingServer: false,
+        reuseExistingServer: !process.env.CI,
         timeout: 300_000,
       },
 });

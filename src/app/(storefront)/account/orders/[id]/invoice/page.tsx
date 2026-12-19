@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth/session";
 import { PrintButton } from "@/components/account/print-button";
 import { getOrderForUser } from "@/lib/orders";
 import { formatMoney, formatDate } from "@/lib/utils";
-import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 
 export const metadata: Metadata = {
   title: "Receipt",
@@ -19,9 +19,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const order = await getOrderForUser(id, user).catch(() => null);
   if (!order) notFound();
 
-  const settings = await db.orm.public.StoreSettings.where({ id: "default" })
-    .first()
-    .catch(() => null);
+  const settings = await getStoreSettings();
 
   return (
     <div className="mx-auto max-w-3xl">

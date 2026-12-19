@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireStaffPage } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { AdminPageHeader, AdminNotice } from "@/components/admin/admin-page";
 import { Alert } from "@/components/ui/card";
 import { saveSettingsAction } from "@/app/admin/actions";
@@ -20,7 +20,7 @@ export default async function AdminSettingsPage({
 }) {
   await requireStaffPage(PERMISSIONS.SETTINGS_MANAGE);
   const query = await searchParams;
-  const settings = await db.orm.public.StoreSettings.whereUnique({ id: "default" }).first();
+  const settings = await getStoreSettings();
 
   const paystackConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY && process.env.PAYSTACK_PUBLIC_KEY);
   const openaiConfigured = Boolean(process.env.OPENAI_API_KEY);

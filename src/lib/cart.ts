@@ -178,6 +178,17 @@ export const getCart = cache(async (user: SessionUser | null): Promise<ResolvedC
   return resolveQuantities(quantities);
 });
 
+export async function getCartCount(user: SessionUser | null): Promise<number> {
+  if (user) {
+    const cart = await db.orm.public.Cart.where({ userId: user.id })
+      .include("items", (i) => i.select("quantity"))
+      .first();
+    return (cart?.items ?? []).reduce((sum, item) => sum + item.quantity, 0);
+  }
+  const items = await readGuestItems();
+  return items.reduce((sum, item) => sum + item.quantity, 0);
+}
+
 export const getCartSummary = cache(async (): Promise<{ count: number; subtotal: string }> => {
   const { getCurrentUser } = await import("@/lib/auth/session");
   const user = await getCurrentUser();

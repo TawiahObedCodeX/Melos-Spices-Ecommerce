@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth/session";
@@ -444,8 +444,10 @@ export async function saveProductAction(formData: FormData) {
       entityId: product.id,
       metadata: { name: product.name, status: product.status },
     });
+    revalidateTag("categories");
     revalidatePath("/admin/products");
     revalidatePath("/shop");
+    revalidatePath("/categories");
     revalidatePath(`/product/${product.slug}`);
     ok(`/admin/products/${product.id}`, id ? "Product saved." : "Product created.");
   } catch (error) {
@@ -474,8 +476,10 @@ export async function toggleProductStatusAction(formData: FormData) {
       entityId: id,
       metadata: { status },
     });
+    revalidateTag("categories");
     revalidatePath("/admin/products");
     revalidatePath("/shop");
+    revalidatePath("/categories");
     revalidatePath(`/product/${product.slug}`);
     ok(returnTo, `Product ${status.toLowerCase()}.`);
   } catch (error) {
@@ -575,6 +579,8 @@ export async function saveCategoryAction(formData: FormData) {
       entityType: "ProductCategory",
       entityId: category.id,
     });
+    revalidateTag("categories");
+    revalidateTag("store-settings");
     revalidatePath("/admin/categories");
     revalidatePath("/categories");
     ok(returnTo, "Category saved.");
@@ -814,6 +820,7 @@ export async function saveSettingsAction(formData: FormData) {
       entityType: "StoreSettings",
       entityId: "default",
     });
+    revalidateTag("store-settings");
     revalidatePath("/", "layout");
     ok(returnTo, "Store settings saved.");
   } catch (error) {

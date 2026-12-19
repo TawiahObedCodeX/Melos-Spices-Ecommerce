@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { AppError, conflict, forbidden, notFound } from "@/lib/errors";
 import { roundMoney } from "@/lib/money";
 import { logger } from "@/lib/logger";
@@ -93,7 +94,7 @@ export async function createOrder(params: {
   const isCod = provider === "CASH_ON_DELIVERY";
 
   if (isCod) {
-    const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
+    const settings = await getStoreSettings();
     if (!settings?.codEnabled) {
       throw new AppError("Cash on delivery is not available right now.", {
         status: 422,

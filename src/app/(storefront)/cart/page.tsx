@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCart } from "@/lib/cart";
-import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { CartView } from "@/components/storefront/cart-view";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
 
@@ -17,7 +17,7 @@ export default async function CartPage() {
   const user = await getCurrentUser();
   const [cart, settings] = await Promise.all([
     getCart(user),
-    db.orm.public.StoreSettings.where({ id: "default" }).first(),
+    getStoreSettings(),
   ]);
 
   return (

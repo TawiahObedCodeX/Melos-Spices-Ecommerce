@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getCart } from "@/lib/cart";
+import { getStoreSettings } from "@/lib/store-settings";
 import { CheckoutForm } from "@/components/storefront/checkout-form";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
 import { Alert } from "@/components/ui/card";
@@ -21,7 +22,7 @@ export default async function CheckoutPage() {
   if (cart.items.length === 0) redirect("/cart");
 
   const [settings, addresses] = await Promise.all([
-    db.orm.public.StoreSettings.where({ id: "default" }).first(),
+    getStoreSettings(),
     db.orm.public.Address.where({ userId: user.id, deletedAt: null })
       .orderBy((a) => a.createdAt.desc())
       .limit(10)

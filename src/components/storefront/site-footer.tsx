@@ -2,8 +2,14 @@ import Link from "next/link";
 import { Instagram, Facebook, Mail, Phone, MapPin, Twitter } from "lucide-react";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
 import { BackToTop } from "@/components/storefront/back-to-top";
-import type { Models } from "@/prisma/contract";
 import type { HeaderCategory } from "@/components/storefront/site-header";
+
+export type FooterSettings = {
+  supportEmail?: string | null;
+  supportPhone?: string | null;
+  address?: string | null;
+  socialLinks?: unknown;
+} | null;
 
 const shopLinks = [
   { href: "/shop", label: "All spices" },
@@ -25,8 +31,8 @@ const supportLinks = [
 export function SiteFooter({
   settings,
   categories = [],
-}: {
-  settings: Models.public_StoreSettings | null;
+ }: {
+  settings: FooterSettings;
   categories?: HeaderCategory[];
 }) {
   const social = (settings?.socialLinks ?? {}) as {

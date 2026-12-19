@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
-import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
 import { ContactForm } from "@/components/storefront/contact-form";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function ContactPage() {
   const [user, settings] = await Promise.all([
     getCurrentUser(),
-    db.orm.public.StoreSettings.where({ id: "default" }).first().catch(() => null),
+    getStoreSettings(),
   ]);
 
   const email = settings?.supportEmail ?? "hello@melosspices.com";

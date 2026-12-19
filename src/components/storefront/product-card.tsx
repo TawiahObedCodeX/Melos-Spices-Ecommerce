@@ -100,6 +100,8 @@ export function ProductCard({
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                loading="lazy"
+                quality={70}
               />
             ) : null}
           </>

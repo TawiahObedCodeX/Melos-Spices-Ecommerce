@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
-import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { AppError, errorResponse } from "@/lib/errors";
 import { getCurrentUser } from "@/lib/auth/session";
 import { chatbotSchema } from "@/lib/validation/schemas";
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     enforceRateLimit(request, "chatbot-ip", env.AI_MAX_REQUESTS_PER_HOUR * 4, 60 * 60 * 1000);
 
     const user = await getCurrentUser();
-    const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
+    const settings = await getStoreSettings();
     if (settings && settings.aiEnabled === false) {
       throw new AppError("The assistant is temporarily unavailable.", { status: 503, code: "AI_DISABLED" });
     }

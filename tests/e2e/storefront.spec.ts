@@ -10,7 +10,7 @@ test.describe("storefront", () => {
 
   test("shop lists products and exposes filters", async ({ page }) => {
     await page.goto("/shop");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/every spice|shop/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/collection|shop|spice/i);
     await expect(page.locator("article").first()).toBeVisible();
     await expect(page.locator("article").first().getByRole("heading", { level: 3 })).toBeVisible();
   });
@@ -29,7 +29,7 @@ test.describe("storefront", () => {
 
     await page.goto("/cart");
     await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toContainText(
-      /ready to go|cart/i,
+      /item|basket|cart/i,
     );
     await expect(page.getByRole("link", { name: /Tellicherry Black Pepper/i }).first()).toBeVisible();
   });

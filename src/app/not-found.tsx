@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/auth/session";
-import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { getCartSummary } from "@/lib/cart";
 import { SiteHeader } from "@/components/storefront/site-header";
 import { SiteFooter } from "@/components/storefront/site-footer";
@@ -11,7 +11,7 @@ export default async function NotFound() {
   const [user, cart, settings] = await Promise.all([
     getCurrentUser().catch(() => null),
     getCartSummary().catch(() => ({ count: 0 })),
-    db.orm.public.StoreSettings.where({ id: "default" }).first().catch(() => null),
+    getStoreSettings(),
   ]);
 
   return (

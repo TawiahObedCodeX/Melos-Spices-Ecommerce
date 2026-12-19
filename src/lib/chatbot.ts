@@ -1,6 +1,7 @@
 import "server-only";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/store-settings";
 import { env, aiConfigured } from "@/lib/env";
 import { formatMoney } from "@/lib/utils";
 import { GHANA_REGIONS, ORDER_STATUS_LABELS } from "@/lib/constants";
@@ -258,7 +259,7 @@ async function getCategories() {
 }
 
 async function getStoreInfo(topic: string) {
-  const settings = await db.orm.public.StoreSettings.where({ id: "default" }).first();
+  const settings = await getStoreSettings();
   if (topic === "contact") {
     return {
       email: settings?.supportEmail ?? "hello@melosspices.com",

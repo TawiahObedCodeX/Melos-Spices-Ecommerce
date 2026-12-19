@@ -1,17 +1,16 @@
 import { getCurrentUser } from "@/lib/auth/session";
-import { db } from "@/lib/db";
-import { getCartSummary } from "@/lib/cart";
+import { getCartCount } from "@/lib/cart";
 import { getCategories } from "@/lib/catalogue";
+import { getStoreSettings } from "@/lib/store-settings";
 import { SiteHeader, type HeaderCategory } from "@/components/storefront/site-header";
 import { SiteFooter } from "@/components/storefront/site-footer";
-import { ChatWidget } from "@/components/storefront/chat-widget";
+import { ChatWidgetLazy } from "@/components/storefront/chat-widget-lazy";
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  const [user, cart] = await Promise.all([getCurrentUser(), getCartSummary()]);
-  const [settings, categories] = await Promise.all([
-    db.orm.public.StoreSettings.where({ id: "default" })
-      .first()
-      .catch(() => null),
+  const user = await getCurrentUser();
+  const [cartCount, settings, categories] = await Promise.all([
+    getCartCount(user),
+    getStoreSettings(),
     getCategories().catch(() => []),
   ]);
 
@@ -27,7 +26,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
     <>
       <SiteHeader
         user={user ? { name: user.name, email: user.email, isStaff: user.isStaff } : null}
-        cartCount={cart.count}
+        cartCount={cartCount}
         announcement={settings?.announcement ?? null}
         categories={navCategories}
       />
@@ -35,7 +34,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
         {children}
       </main>
       <SiteFooter settings={settings} categories={navCategories} />
-      {settings?.aiEnabled === false ? null : <ChatWidget authed={Boolean(user)} />}
+      {settings?.aiEnabled === false ? null : <ChatWidgetLazy authed={Boolean(user)} />}
     </>
   );
 }
