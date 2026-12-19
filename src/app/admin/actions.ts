@@ -189,26 +189,54 @@ export async function updateRefundStatusAction(formData: FormData) {
     if (!["APPROVED", "REJECTED", "PROCESSING", "COMPLETED", "FAILED"].includes(status)) {
       throw new AppError("Choose a valid refund status.", { status: 422 });
     }
-    const refund = await db.orm.public.Refund.where({ id: refundId }).update({
+    const refund = await db.orm.public.Refund.where({ id: refundId })
+      .include("order")
+      .include("payment")
+      .first();
+    if (!refund) throw new AppError("Refund not found.", { status: 404 });
+
+    if (status === "COMPLETED") {
+      // Only mark an order refunded when it was actually paid and the full paid amount is covered.
+      if (refund.order?.paymentStatus !== "SUCCEEDED") {
+        throw new AppError("Only paid orders can be marked as refunded.", { status: 422 });
+      }
+      const paidAmount = Number(refund.payment?.amount ?? refund.order.grandTotal);
+      const completed = await db.orm.public.Refund.where({ orderId: refund.orderId, status: "COMPLETED" }).aggregate(
+        (a) => ({ sum: a.sum("amount") }),
+      );
+      const already = Number(completed.sum ?? 0);
+      if (already + Number(refund.amount) + 0.009 < paidAmount) {
+        throw new AppError(
+          "This refund does not cover the full paid amount. Record the remaining refund before marking the order as refunded.",
+          { status: 422 },
+        );
+      }
+    }
+
+    const updated = await db.orm.public.Refund.where({ id: refundId }).update({
       status: status as never,
       adminNote,
       processedById: actor.id,
     });
-    if (status === "COMPLETED" && refund) {
+    if (!updated) throw new AppError("Refund not found.", { status: 404 });
+
+    if (status === "COMPLETED" && refund.order) {
       await db.orm.public.Order.where({ id: refund.orderId }).update({
         status: "REFUNDED",
         paymentStatus: "REFUNDED",
       });
     }
+
     await audit({
       actorId: actor.id,
       action: "admin.refund_status_changed",
       entityType: "Refund",
       entityId: refundId,
-      metadata: { status },
+      metadata: { status, orderId: refund.orderId },
     });
     revalidatePath("/admin/refunds");
     revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${refund.orderId}`);
     ok(returnTo, "Refund updated.");
   } catch (error) {
     fail(returnTo, error);

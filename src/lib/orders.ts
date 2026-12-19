@@ -332,7 +332,13 @@ export async function releaseOrderReservation(orderId: string, note: string): Pr
 async function deductInventoryForOrder(orderId: string, orderNumber: string) {
   await db.transaction(async (tx) => {
     const order = await tx.orm.public.Order.where({ id: orderId }).include("items").first();
-    if (!order) return;
+    // Only deduct once. reservationReleased is false while stock is reserved for an unpaid/undeducted order.
+    if (!order || order.reservationReleased) return;
+
+    const claimed = await tx.orm.public.Order.where({ id: orderId, reservationReleased: false }).updateAndCount({
+      reservationReleased: true,
+    });
+    if (claimed === 0) return;
 
     for (const item of order.items) {
       if (!item.variantId) continue;
@@ -360,8 +366,6 @@ async function deductInventoryForOrder(orderId: string, orderNumber: string) {
         }));
       }
     }
-
-    await tx.orm.public.Order.where({ id: orderId }).update({ reservationReleased: true });
   });
 }
 
@@ -391,6 +395,25 @@ export async function settlePayment(reference: string, verification: PaymentVeri
   if (!orderUser) throw notFound("Order user not found.");
 
   if (payment.status === "SUCCEEDED") {
+    return { alreadyProcessed: true, orderId: payment.orderId, orderNumber: order.orderNumber };
+  }
+
+  // Do not settle payments for orders that were already cancelled/refunded.
+  if (["CANCELLED", "REFUNDED"].includes(order.status)) {
+    await db.orm.public.Payment.where({ id: payment.id }).update({
+      status: verification.status === "success" ? "SUCCEEDED" : "FAILED",
+      failureReason:
+        verification.status === "success"
+          ? "Provider confirmed payment after the order was cancelled/refunded. Manual reconciliation required."
+          : "Provider reported failure for a cancelled/refunded order.",
+      rawPayload: (verification.raw as never) ?? undefined,
+    });
+    logger.error("Payment settlement blocked for cancelled/refunded order", {
+      reference,
+      orderId: order.id,
+      orderStatus: order.status,
+      verificationStatus: verification.status,
+    });
     return { alreadyProcessed: true, orderId: payment.orderId, orderNumber: order.orderNumber };
   }
 
@@ -451,6 +474,7 @@ export async function settlePayment(reference: string, verification: PaymentVeri
   }
 
   const now = new Date();
+  let claimedSuccess = false;
   await db.transaction(async (tx) => {
     const claimed = await tx.orm.public.Payment.where({ id: payment.id })
       .where((p) => p.status.neq("SUCCEEDED"))
@@ -463,6 +487,7 @@ export async function settlePayment(reference: string, verification: PaymentVeri
         failureReason: null,
       });
     if (claimed === 0) return;
+    claimedSuccess = true;
 
     await tx.orm.public.Order.where({ id: order.id }).update({
       status: "PAID",
@@ -477,6 +502,10 @@ export async function settlePayment(reference: string, verification: PaymentVeri
     });
     await tx.orm.public.CartItem.where((ci) => ci.cart.some({ userId: order.userId })).deleteAndCount();
   });
+
+  if (!claimedSuccess) {
+    return { alreadyProcessed: true, orderId: payment.orderId, orderNumber: order.orderNumber };
+  }
 
   await deductInventoryForOrder(payment.orderId, order.orderNumber);
 

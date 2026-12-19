@@ -31,7 +31,7 @@ function CategoryTooltip({ active, payload }: TooltipContentProps) {
   return (
     <TooltipCard className="w-[156px] min-[360px]:w-[190px] min-[520px]:w-56 xl:w-60">
       <TooltipTitle>{row.name}</TooltipTitle>
-      <TooltipRow color="CHART_COLORS.saffron" label="Revenue" value={formatCurrency(row.revenue)} />
+      <TooltipRow color={CHART_COLORS.saffron} label="Revenue" value={formatCurrency(row.revenue)} />
       <TooltipRow color={CHART_COLORS.neutral} label="Units sold" value={formatNumber(row.units)} />
       <TooltipFooter>{formatShare(row.share)} of paid-item revenue in this period.</TooltipFooter>
     </TooltipCard>
@@ -127,7 +127,7 @@ export function CategoryRevenueChart({
               <Bar
                 dataKey="revenue"
                 name="Revenue"
-                fill="CHART_COLORS.saffron"
+                fill={CHART_COLORS.saffron}
                 radius={[0, 5, 5, 0]}
                 maxBarSize={wide ? 26 : desktop ? 24 : 22}
                 isAnimationActive={!reduceMotion}

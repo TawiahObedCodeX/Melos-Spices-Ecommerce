@@ -56,22 +56,56 @@ export default async function AdminReportsPage({
   let analytics: AnalyticsData | null = null;
   let extras: ReportExtras | null = null;
   let loadError: string | null = null;
-  try {
-    [analytics, extras] = await Promise.all([
-      getAnalytics(filters, now),
-      getReportExtras(range.from, range.to),
-    ]);
-  } catch (error) {
-    logger.error("Reports page aggregation failed", {
-      error: error instanceof Error ? error.message : String(error),
-      stack: error instanceof Error ? error.stack : undefined,
+
+  const [analyticsResult, extrasResult] = await Promise.allSettled([
+    getAnalytics(filters, now),
+    getReportExtras(range.from, range.to),
+  ]);
+
+  if (analyticsResult.status === "fulfilled") {
+    analytics = analyticsResult.value;
+  } else {
+    logger.error("Reports page analytics aggregation failed", {
+      error:
+        analyticsResult.reason instanceof Error
+          ? analyticsResult.reason.message
+          : String(analyticsResult.reason),
+      stack:
+        analyticsResult.reason instanceof Error ? analyticsResult.reason.stack : undefined,
     });
-    loadError = "The report could not load its figures. Please try again.";
+  }
+
+  if (extrasResult.status === "fulfilled") {
+    extras = extrasResult.value;
+  } else {
+    logger.error("Reports page extras aggregation failed", {
+      error:
+        extrasResult.reason instanceof Error
+          ? extrasResult.reason.message
+          : String(extrasResult.reason),
+      stack:
+        extrasResult.reason instanceof Error ? extrasResult.reason.stack : undefined,
+    });
   }
 
   const canExport = userHasPermission(user, PERMISSIONS.REPORTS_EXPORT);
 
-  if (!analytics || !extras) {
+  // Fall back to empty report extras so the main analytics report can still render.
+  const safeExtras: ReportExtras = extras ?? {
+    dailyOrders: {},
+    newCustomers: 0,
+    repeatBuyers: 0,
+    buyingCustomers: 0,
+    refundedAmount: 0,
+    refundCount: 0,
+    allTimeRevenue: 0,
+    allTimeOrders: 0,
+    discounts: 0,
+    shipping: 0,
+  };
+
+  if (!analytics) {
+    loadError = "The report could not load its figures. Please try again.";
     return (
       <div>
         <AdminPageHeader
@@ -102,17 +136,20 @@ export default async function AdminReportsPage({
           }
         />
         <div className="rounded-2xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error" role="status" aria-live="polite">
-          {loadError ?? "The report could not load its figures. Please try again."}
+          {loadError}
         </div>
       </div>
     );
   }
 
-  const bundle: ReportBundle = { analytics, extras };
+  const bundle: ReportBundle = { analytics, extras: safeExtras };
   const repeatRate =
-    extras.buyingCustomers > 0
-      ? Math.round((extras.repeatBuyers / extras.buyingCustomers) * 100)
+    safeExtras.buyingCustomers > 0
+      ? Math.round((safeExtras.repeatBuyers / safeExtras.buyingCustomers) * 100)
       : 0;
+  const extrasWarning = !extras
+    ? "Some report details could not be loaded. Revenue and product charts are shown below."
+    : null;
 
   return (
     <div>
@@ -167,40 +204,46 @@ export default async function AdminReportsPage({
         />
         <Stat
           label={`New customers (${days}d)`}
-          value={formatNumber(extras.newCustomers)}
+          value={formatNumber(safeExtras.newCustomers)}
           hint="Registered accounts created in range"
           tone="clay"
         />
         <Stat
           label="Repeat buyers"
           value={`${repeatRate}%`}
-          hint={`${formatNumber(extras.repeatBuyers)} of ${formatNumber(extras.buyingCustomers)} buying customers`}
+          hint={`${formatNumber(safeExtras.repeatBuyers)} of ${formatNumber(safeExtras.buyingCustomers)} buying customers`}
         />
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="All-time revenue"
-          value={formatCurrency(extras.allTimeRevenue)}
-          hint={`${formatNumber(extras.allTimeOrders)} paid orders`}
+          value={formatCurrency(safeExtras.allTimeRevenue)}
+          hint={`${formatNumber(safeExtras.allTimeOrders)} paid orders`}
         />
         <Stat
           label="Discounts given"
-          value={formatCurrency(extras.discounts)}
+          value={formatCurrency(safeExtras.discounts)}
           hint="All time, paid orders"
         />
         <Stat
           label="Refunded in range"
-          value={formatCurrency(extras.refundedAmount)}
-          hint={`${formatNumber(extras.refundCount)} completed refunds`}
+          value={formatCurrency(safeExtras.refundedAmount)}
+          hint={`${formatNumber(safeExtras.refundCount)} completed refunds`}
         />
         <Stat
           label="Shipping collected"
-          value={formatCurrency(extras.shipping)}
+          value={formatCurrency(safeExtras.shipping)}
           hint="All time, paid orders"
           tone="gold"
         />
       </div>
+
+      {extrasWarning ? (
+        <div className="mt-3 rounded-2xl border border-amber-300/50 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status" aria-live="polite">
+          {extrasWarning}
+        </div>
+      ) : null}
 
       <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
         Range: {analytics.range.label}. Revenue is grouped by settlement date (UTC); comparisons use

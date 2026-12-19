@@ -143,7 +143,10 @@ export async function getAnalytics(
       db.query(
         db.raw.sql`
           SELECT
-            date_trunc(${range.bucket}, "paidAt" AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' AS bucket,
+            to_char(
+              date_trunc(${range.bucket}, "paidAt" AT TIME ZONE 'UTC'),
+              'YYYY-MM-DD"T"HH24:MI:SS"Z"'
+            ) AS bucket,
             COALESCE(SUM(CASE
               WHEN "paidAt" >= ${from}::timestamptz AND "paidAt" < ${to}::timestamptz
               THEN "grandTotal" ELSE 0 END), 0)::float8 AS current,
@@ -164,7 +167,7 @@ export async function getAnalytics(
           GROUP BY 1
           ORDER BY 1
         `.returnsRow({
-          bucket: "pg/timestamptz-date@1",
+          bucket: "pg/text@1",
           current: "pg/float8@1",
           previous: "pg/float8@1",
           current_orders: "pg/int4@1",
@@ -262,7 +265,10 @@ export async function getAnalytics(
 
   const kpiRows = results[0] as Array<{ current_revenue: number; previous_revenue: number; current_orders: number; previous_orders: number }>;
   const unitRows = results[1] as Array<{ current_units: number; previous_units: number }>;
-  const seriesRows = results[2] as Array<{ bucket: Date; current: number; previous: number; current_orders: number; previous_orders: number }>;
+  const seriesRows = (results[2] as Array<{ bucket: string | Date; current: number; previous: number; current_orders: number; previous_orders: number }>).map((row) => ({
+    ...row,
+    bucket: row.bucket instanceof Date ? row.bucket : new Date(row.bucket),
+  }));
   const productRows = results[3] as Array<{ product_key: string; product_name: string; units: number; revenue: number }>;
   const statusRows = results[4] as Array<{ status: string; count: number }>;
   const categoryRows = results[5] as Array<{ name: string; units: number; revenue: number }>;

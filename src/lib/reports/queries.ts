@@ -90,7 +90,10 @@ export async function getReportExtras(from: Date, to: Date): Promise<ReportExtra
     db.query(
       db.raw.sql`
         SELECT
-          date_trunc('day', "paidAt" AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' AS bucket,
+          to_char(
+            date_trunc('day', "paidAt" AT TIME ZONE 'UTC'),
+            'YYYY-MM-DD"T"HH24:MI:SS"Z"'
+          ) AS bucket,
           COUNT(*)::int4 AS orders
         FROM "Order"
         WHERE "paymentStatus" = 'SUCCEEDED'
@@ -100,7 +103,7 @@ export async function getReportExtras(from: Date, to: Date): Promise<ReportExtra
         GROUP BY 1
         ORDER BY 1
       `.returnsRow({
-        bucket: "pg/timestamptz-date@1",
+        bucket: "pg/text@1",
         orders: "pg/int4@1",
       }).build(),
     ),
@@ -121,7 +124,7 @@ export async function getReportExtras(from: Date, to: Date): Promise<ReportExtra
 
   const dailyOrders: Record<string, number> = {};
   for (const row of dailyOrderRows) {
-    dailyOrders[row.bucket.toISOString()] = row.orders;
+    dailyOrders[new Date(String(row.bucket)).toISOString()] = row.orders;
   }
 
   return {
