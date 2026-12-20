@@ -73,7 +73,7 @@ export default async function HomePage() {
   ]);
 
   const heroProduct = featured.find((product) => product.imageUrl) ?? bestSellers[0] ?? null;
-  const heroImage = heroProduct?.imageUrl ?? "/images/hero-spices.jpg";
+  const heroImage = heroProduct?.imageUrl ?? "/images/hero-spices.webp";
   const secondaryCategoryImages = new Map(
     categories.map((category) => [category.slug, category.imageUrl]),
   );
@@ -294,7 +294,7 @@ export default async function HomePage() {
           <div className="relative mx-auto w-full max-w-[540px]">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-soft">
               <Image
-                src="/images/story-cinnamon.jpg"
+                src="/images/story-cinnamon.webp"
                 alt="Warm spices and botanicals prepared with care"
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
@@ -304,7 +304,7 @@ export default async function HomePage() {
             <div className="absolute -bottom-6 -right-2 w-[44%] overflow-hidden rounded-[1.25rem] border-[6px] border-sand bg-surface shadow-lift sm:-right-6">
               <div className="relative aspect-square">
                 <Image
-                  src={secondaryCategoryImages.get("whole-spices") ?? "/images/about-spices.jpg"}
+                  src={secondaryCategoryImages.get("whole-spices") ?? "/images/about-spices.webp"}
                   alt="Whole spices from the Melo's collection"
                   fill
                   sizes="220px"
@@ -385,7 +385,7 @@ export default async function HomePage() {
               </div>
               <div className="relative min-h-[300px] bg-sand lg:min-h-full">
                 <Image
-                  src={primaryPromo?.bannerImage ?? "/images/products/jollof-blend.jpg"}
+                  src={primaryPromo?.bannerImage ?? "/images/products/jollof-blend.webp"}
                   alt={primaryPromo?.name ?? "Featured Melo's Spices collection"}
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"

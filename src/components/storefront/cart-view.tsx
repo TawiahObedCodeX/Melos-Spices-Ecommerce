@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Loader2, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { Loader2, Minus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { mutateCart } from "@/lib/cart-client";
 import { formatMoney, cn } from "@/lib/utils";
@@ -69,7 +69,7 @@ export function CartView({
       <EmptyState
         title="Your cart is empty"
         description="Start with a jar of something that still smells alive."
-        icon={<ShoppingCart className="h-8 w-8" />}
+        icon={<Image src="/images/illustrations/empty-cart.svg" alt="" width={64} height={64} className="h-16 w-16" />}
         action={
           <Link href="/shop" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-700">
             Shop the collection

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Heart, Loader2, ShoppingBag, Trash2 } from "lucide-react";
+import { Loader2, ShoppingBag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { mutateCart } from "@/lib/cart-client";
 import { formatMoney } from "@/lib/utils";
@@ -68,7 +68,7 @@ export function WishlistGrid({ items }: { items: WishlistEntry[] }) {
       <EmptyState
         title="Your wishlist is empty"
         description="Tap the heart on any spice to keep it here for later."
-        icon={<Heart className="h-8 w-8" />}
+        icon={<Image src="/images/illustrations/empty-cart.svg" alt="" width={64} height={64} className="h-16 w-16" />}
         action={
           <Link href="/shop" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white">
             Find something you love

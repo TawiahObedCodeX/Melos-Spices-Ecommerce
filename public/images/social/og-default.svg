@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#263C2D"/>
+      <stop offset="100%" stop-color="#405B43"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="980" cy="120" r="260" fill="#D5A447" fill-opacity="0.08"/>
+  <circle cx="160" cy="560" r="220" fill="#A3452D" fill-opacity="0.18"/>
+  <circle cx="980" cy="120" r="180" fill="none" stroke="#D5A447" stroke-opacity="0.2" stroke-width="2"/>
+  <g fill="#D5A447" fill-opacity="0.9">
+    <circle cx="980" cy="120" r="7"/><circle cx="1040" cy="170" r="5"/><circle cx="910" cy="190" r="5"/><circle cx="1080" cy="90" r="4"/>
+  </g>
+  <text x="96" y="250" font-family="Georgia, 'Times New Roman', serif" font-size="96" fill="#F8F4EC">Melo's Spices</text>
+  <text x="98" y="330" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#E8E1D5" letter-spacing="2">A WORLD OF FLAVOUR</text>
+  <rect x="98" y="370" width="120" height="4" rx="2" fill="#D5A447"/>
+  <text x="98" y="440" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#F8F4EC" fill-opacity="0.82">Premium spices &amp; blends, freshly packed in Accra.</text>
+  <text x="98" y="540" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#D5A447" letter-spacing="3">WWW.MELOSSPICES.COM</text>
+</svg>

@@ -94,7 +94,7 @@ export function TestimonialCarousel({ items }: { items: TestimonialItem[] }) {
               </span>
               {active.productImage ? (
                 <span className="relative ml-1 h-11 w-11 overflow-hidden rounded-full border border-border bg-sand">
-                  <Image src={active.productImage} alt="" fill sizes="44px" className="object-cover" />
+                  <Image src={active.productImage} alt={`${active.productName} product`} width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
                 </span>
               ) : null}
             </div>

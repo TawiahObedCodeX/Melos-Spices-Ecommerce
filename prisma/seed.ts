@@ -108,49 +108,49 @@ const CATEGORIES = [
     name: "Whole Spices",
     slug: "whole-spices",
     description: "Intact seeds, bark, buds and pods with their essential oils preserved.",
-    imageUrl: "/images/categories/whole-spices.jpg",
+    imageUrl: "/images/categories/whole-spices.webp",
     position: 1,
   },
   {
     name: "Ground Spices",
     slug: "ground-spices",
     description: "Stone-milled powders with vivid colour and a fresh, concentrated aroma.",
-    imageUrl: "/images/categories/ground-spices.jpg",
+    imageUrl: "/images/categories/ground-spices.webp",
     position: 2,
   },
   {
     name: "Spice Blends",
     slug: "spice-blends",
     description: "Small-batch West African and world blends, toasted and milled in Accra.",
-    imageUrl: "/images/categories/spice-blends.jpg",
+    imageUrl: "/images/categories/spice-blends.webp",
     position: 3,
   },
   {
     name: "Herbs & Seasonings",
     slug: "herbs-seasonings",
     description: "Dried leaves and aromatic seasonings for everyday cooking.",
-    imageUrl: "/images/categories/herbs-seasonings.jpg",
+    imageUrl: "/images/categories/herbs-seasonings.webp",
     position: 4,
   },
   {
     name: "Cooking Ingredients",
     slug: "cooking-ingredients",
     description: "Pantry essentials and tools that complete the spice kitchen.",
-    imageUrl: "/images/categories/cooking-ingredients.jpg",
+    imageUrl: "/images/categories/cooking-ingredients.webp",
     position: 5,
   },
   {
     name: "Specialty Spices",
     slug: "specialty-spices",
     description: "Rare, single-origin finds for curious cooks and serious kitchens.",
-    imageUrl: "/images/categories/specialty-spices.jpg",
+    imageUrl: "/images/categories/specialty-spices.webp",
     position: 6,
   },
   {
     name: "Gift Sets",
     slug: "gift-sets",
     description: "Considered gift collections in keepsake glass and recycled packaging.",
-    imageUrl: "/images/categories/gift-sets.jpg",
+    imageUrl: "/images/categories/gift-sets.webp",
     position: 7,
   },
 ];
@@ -196,7 +196,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Hand-selected Tellicherry peppercorns from the Malabar coast, prized for their large berries and complex, fruity heat. Crack them fresh over eggs, grilled fish or a slow-braised stew — the aroma is immediate and unmistakable. Packed in small batches to protect the volatile oils that make great pepper taste alive.",
     short: "Large-berry Malabar peppercorns with a bright, fruity heat.",
-    image: "/images/products/black-pepper.jpg",
+    image: "/images/products/black-pepper.webp",
     ingredients: "100% whole black peppercorns (Piper nigrum).",
     origin: "India",
     netWeight: "Available in 100g, 250g and 500g",
@@ -220,7 +220,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "True Ceylon cinnamon, rolled into fragile quills from the inner bark of young Sri Lankan trees. Delicate, sweet and floral rather than harsh, it is the cinnamon to use in rice, tea, desserts and slow-cooked meats. Each bundle is hand-graded for aroma and snap.",
     short: "Delicate, sweet quills of true Ceylon cinnamon.",
-    image: "/images/products/cinnamon.jpg",
+    image: "/images/products/cinnamon.webp",
     ingredients: "100% Ceylon cinnamon bark (Cinnamomum verum).",
     origin: "Sri Lanka",
     netWeight: "Available in 100g and 250g",
@@ -243,7 +243,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Single-origin turmeric with a deep ochre colour and earthy, peppery finish. Milled from sun-dried rhizomes, it brings warmth and colour to stews, rice, scrambled eggs and golden milk. Our batch testing screens for lead chromate adulteration — nothing but turmeric goes in the jar.",
     short: "Deep-gold ground turmeric with a clean, earthy finish.",
-    image: "/images/products/turmeric.jpg",
+    image: "/images/products/turmeric.webp",
     ingredients: "100% ground turmeric (Curcuma longa).",
     origin: "Ghana",
     netWeight: "Available in 100g and 250g",
@@ -265,7 +265,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Warm, nutty cumin seeds with a high essential-oil content. Toast them whole in a dry pan until they release their aroma, then crush or add whole to rice, beans, grilled meats and stews. A foundational spice in both West African and South Asian cooking.",
     short: "Aromatic whole cumin seeds, toasted for warmth.",
-    image: "/images/products/cumin.jpg",
+    image: "/images/products/cumin.webp",
     ingredients: "100% whole cumin seeds (Cuminum cyminum).",
     origin: "India",
     netWeight: "Available in 100g and 250g",
@@ -286,7 +286,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Sweet red peppers, slowly smoked over oak and finely milled into a fragrant crimson powder. It gives colour and a gentle campfire depth to chicken, roasted vegetables, eggs and beans without overwhelming heat. Add at the end of cooking to preserve the aroma.",
     short: "Oak-smoked sweet paprika with a rich, mellow depth.",
-    image: "/images/products/paprika.jpg",
+    image: "/images/products/paprika.webp",
     ingredients: "100% smoked sweet paprika (Capsicum annuum).",
     origin: "Spain",
     netWeight: "Available in 100g and 250g",
@@ -307,7 +307,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Pungent, lemony ginger milled from rhizomes dried in the Ghanaian sun. It dissolves smoothly into marinades, sauces, teas and baked goods, delivering a clean heat that lingers without grit. A pantry workhorse for both savoury and sweet cooking.",
     short: "Bright, pungent ground ginger with a clean finish.",
-    image: "/images/products/ginger.jpg",
+    image: "/images/products/ginger.webp",
     ingredients: "100% ground dried ginger (Zingiber officinale).",
     origin: "Ghana",
     netWeight: "Available in 100g and 250g",
@@ -328,7 +328,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Whole cloves from Zanzibar with plump buds and an intense, sweet-oily perfume. Use them to stud ham, perfume rice and braises, or steep in chai and mulled drinks. Their high eugenol content makes them exceptionally long-lasting in the jar.",
     short: "Plump Zanzibar cloves with a sweet, intense perfume.",
-    image: "/images/products/cloves.jpg",
+    image: "/images/products/cloves.webp",
     ingredients: "100% whole cloves (Syzygium aromaticum).",
     origin: "Tanzania",
     netWeight: "Available in 50g and 100g",
@@ -350,7 +350,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Plump, pale-green cardamom pods with a cool, resinous sweetness. Crush a pod into coffee, rice pudding, chai or a chicken marinade and the whole room changes. We source small lots and pack them quickly, because cardamom loses its magic fast once exposed to air.",
     short: "Fragrant green pods with a cool, resinous sweetness.",
-    image: "/images/products/cardamom.jpg",
+    image: "/images/products/cardamom.webp",
     ingredients: "100% green cardamom pods (Elettaria cardamomum).",
     origin: "Guatemala",
     netWeight: "Available in 100g and 250g",
@@ -372,7 +372,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Whole nutmegs from Grenada, dense with oil and sweet resin. Grate a little over béchamel, spinach, rum punch or a warming milk drink — pre-ground nutmeg cannot compare. Each nut is sound, aromatic and packed in a resealable pouch.",
     short: "Dense, oily whole nutmegs for grating fresh.",
-    image: "/images/products/nutmeg.jpg",
+    image: "/images/products/nutmeg.webp",
     ingredients: "100% whole nutmeg (Myristica fragrans).",
     origin: "Grenada",
     netWeight: "Available in 2-piece and 5-piece pouches",
@@ -393,7 +393,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Whole eight-point star anise with a glossy, mahogany shell and a sweet liquorice scent. Essential in pho, braised pork, chai masala and spiced poached fruit. A little goes a long way; one star can perfume an entire pot.",
     short: "Glossy whole stars with a sweet liquorice aroma.",
-    image: "/images/products/star-anise.jpg",
+    image: "/images/products/star-anise.webp",
     ingredients: "100% whole star anise (Illicium verum).",
     origin: "Vietnam",
     netWeight: "Available in 50g and 100g",
@@ -414,7 +414,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Whole, hand-picked bay leaves with a clean herbal fragrance. They add a quiet savoury backbone to beans, rice, soups and slow-cooked meat. Remove before serving. Stored whole and crushed only when needed for the brightest flavour.",
     short: "Whole aromatic bay leaves for beans, rice and braises.",
-    image: "/images/products/bay-leaves.jpg",
+    image: "/images/products/bay-leaves.webp",
     ingredients: "100% dried bay leaves (Laurus nobilis).",
     origin: "Turkey",
     netWeight: "Available in 30g and 100g",
@@ -435,7 +435,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "Our house jollof blend: toasted cumin, coriander, smoked paprika, ginger, garlic, bay and a measured kick of chilli. Built for the long simmer that gives Ghanaian jollof its deep red colour and layered smoke. Use one heaped tablespoon per two cups of rice, adjust for the pot, and taste as you go.",
     short: "A deep, smoky West African blend built for jollof rice.",
-    image: "/images/products/jollof-blend.jpg",
+    image: "/images/products/jollof-blend.webp",
     ingredients: "Smoked paprika, cumin, coriander, ginger, garlic, bay leaf, chilli, black pepper. No salt added.",
     origin: "Blended in Ghana",
     netWeight: "Available in 100g, 250g and 500g",
@@ -459,7 +459,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "A fiery northern-style yaji blend: groundnut, ginger, garlic, onion, paprika, chilli and our toasted spice base. Dust over grilled beef, chicken or mushrooms, or stir into oil for a quick marinade. Salty, nutty and hot in the right proportions — taste before you add more.",
     short: "Smoky, nutty, chilli-forward yaji for grilling.",
-    image: "/images/products/suya-blend.jpg",
+    image: "/images/products/suya-blend.webp",
     ingredients: "Roasted groundnut, paprika, chilli, ginger, garlic, onion, cumin, coriander, salt.",
     origin: "Blended in Ghana",
     netWeight: "Available in 100g and 250g",
@@ -481,7 +481,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "A considered introduction to the Melo's pantry: four apothecary jars of Tellicherry pepper, Ceylon cinnamon, jollof spice and smoked paprika, nested in a recycled kraft gift box with recipe cards. A generous housewarming, wedding or thank-you gift that will actually be used.",
     short: "Four signature spices in a keepsake gift box.",
-    image: "/images/products/gift-set.jpg",
+    image: "/images/products/gift-set.webp",
     ingredients: "Contains black pepper, Ceylon cinnamon, jollof spice blend and smoked paprika.",
     origin: "Assembled in Ghana",
     netWeight: "4 × 100g jars",
@@ -502,7 +502,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "A generous kitchen blend of dried thyme and rosemary, rubbed from whole leaves rather than dust. It wakes up roast chicken, potatoes, mushrooms and tomato sauces. Add early for depth, or crush between your palms at the end for a brighter herbal top note.",
     short: "Rubbed thyme and rosemary for roasting and sauces.",
-    image: "/images/products/dried-herbs.jpg",
+    image: "/images/products/dried-herbs.webp",
     ingredients: "Dried thyme, dried rosemary.",
     origin: "Blended in Ghana",
     netWeight: "Available in 50g and 150g",
@@ -523,7 +523,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "A balanced everyday seasoning with onion, garlic, pepper, paprika, thyme and a whisper of chilli. It is the shortcut you reach for when a pot needs rounding out — on eggs, fish, chicken, vegetables or rice. Salt is kept low so you stay in control of the final seasoning.",
     short: "A low-salt everyday blend for eggs, fish and vegetables.",
-    image: "/images/products/all-purpose.jpg",
+    image: "/images/products/all-purpose.webp",
     ingredients: "Onion, garlic, black pepper, paprika, thyme, coriander, chilli, sea salt.",
     origin: "Blended in Ghana",
     netWeight: "Available in 100g and 250g",
@@ -544,7 +544,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "A solid brass mill with an adjustable ceramic mechanism that cracks pepper rather than pulverising it. Heavy enough to stay steady, small enough for the table, and beautiful enough to leave out. Fill with our Tellicherry pepper for the full effect.",
     short: "Adjustable brass mill for freshly cracked pepper.",
-    image: "/images/products/peppercorn-grinder.jpg",
+    image: "/images/products/peppercorn-grinder.webp",
     ingredients: "Solid brass body, ceramic grinding mechanism.",
     origin: "Ghana",
     netWeight: "One grinder",
@@ -564,7 +564,7 @@ const PRODUCTS: SeedProduct[] = [
     description:
       "A warmly spiced Ethiopian-style berbere with chilli, fenugreek, cardamom, coriander and ginger. It is deep rather than simply hot, and brilliant in lentil stews, roasted carrots, chicken and butter-heavy sauces. Start with a teaspoon and build.",
     short: "A deep, aromatic Ethiopian-style chilli blend.",
-    image: "/images/products/berbere.jpg",
+    image: "/images/products/berbere.webp",
     ingredients: "Chilli, paprika, fenugreek, cardamom, coriander, ginger, garlic, onion, cumin.",
     origin: "Blended in Ghana",
     netWeight: "Available in 100g and 250g",
@@ -724,7 +724,7 @@ async function seedCatalogue() {
           images: (r) =>
             r.create([
               { url: product.image, alt: product.name, position: 0, isPrimary: true },
-              { url: `/images/categories/${product.category}.jpg`, alt: `${product.name} styling`, position: 1 },
+              { url: `/images/categories/${product.category}.webp`, alt: `${product.name} styling`, position: 1 },
             ]),
         });
     if (!record) throw new Error(`Could not seed product ${product.slug}.`);
@@ -1005,7 +1005,7 @@ async function seedPromotions() {
       scope: "ORDER",
       startsAt: now,
       isActive: true,
-      bannerImage: "/images/products/jollof-blend.jpg",
+      bannerImage: "/images/products/jollof-blend.webp",
       bannerUrl: "/product/jollof-rice-spice",
       position: 1,
     });
@@ -1024,7 +1024,7 @@ async function seedPromotions() {
       scope: "ORDER",
       startsAt: now,
       isActive: true,
-      bannerImage: "/images/products/gift-set.jpg",
+      bannerImage: "/images/products/gift-set.webp",
       bannerUrl: "/product/melos-signature-spice-set",
       position: 2,
     });
@@ -1089,7 +1089,7 @@ async function seedDemoOrders(users: Record<string, string>) {
             unitPrice: D(98),
             quantity: 1,
             lineTotal: D(98),
-            imageUrl: "/images/products/cinnamon.jpg",
+            imageUrl: "/images/products/cinnamon.webp",
           },
           {
             productId: jollof.id,
@@ -1100,7 +1100,7 @@ async function seedDemoOrders(users: Record<string, string>) {
             unitPrice: D(65),
             quantity: 1,
             lineTotal: D(65),
-            imageUrl: "/images/products/jollof-blend.jpg",
+            imageUrl: "/images/products/jollof-blend.webp",
           },
         ]),
       deliveryAddress: (r) => r.create({
@@ -1172,7 +1172,7 @@ async function seedDemoOrders(users: Record<string, string>) {
             unitPrice: D(42),
             quantity: 1,
             lineTotal: D(42),
-            imageUrl: "/images/products/black-pepper.jpg",
+            imageUrl: "/images/products/black-pepper.webp",
           },
           {
             productId: jollof.id,
@@ -1183,7 +1183,7 @@ async function seedDemoOrders(users: Record<string, string>) {
             unitPrice: D(65),
             quantity: 1,
             lineTotal: D(65),
-            imageUrl: "/images/products/jollof-blend.jpg",
+            imageUrl: "/images/products/jollof-blend.webp",
           },
         ]),
       deliveryAddress: (r) => r.create({

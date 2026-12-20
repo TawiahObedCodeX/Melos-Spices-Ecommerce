@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import Image from "next/image";
 
 export function ErrorContent({
   error,
@@ -18,7 +18,7 @@ export function ErrorContent({
   return (
     <div className="container flex max-w-2xl flex-col items-center py-20 text-center">
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-error/10 text-error">
-        <AlertTriangle className="h-8 w-8" />
+        <Image src="/images/illustrations/error.svg" alt="" width={64} height={64} className="h-16 w-16" />
       </span>
       <p className="mt-6 eyebrow">Something went wrong</p>
       <h1 className="mt-2 font-display text-[34px] leading-tight text-forest sm:text-[42px]">

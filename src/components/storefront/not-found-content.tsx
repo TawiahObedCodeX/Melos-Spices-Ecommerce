@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import Image from "next/image";
 
 export function NotFoundContent() {
   return (
     <div className="container flex max-w-2xl flex-col items-center py-20 text-center">
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-forest/8 text-forest">
-        <SearchX className="h-8 w-8" />
+        <Image src="/images/illustrations/empty-search.svg" alt="" width={64} height={64} className="h-16 w-16" />
       </span>
       <p className="mt-6 eyebrow">404 — page not found</p>
       <h1 className="mt-2 font-display text-[36px] leading-tight text-forest sm:text-[44px]">

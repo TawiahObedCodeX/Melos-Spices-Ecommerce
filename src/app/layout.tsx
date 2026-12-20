@@ -43,13 +43,18 @@ export const metadata: Metadata = {
     title: "Melo's Spices — A World of Flavour",
     description:
       "Authentic African spices, single-origin whole spices and small-batch blends, milled fresh in Accra.",
-    images: [{ url: "/images/hero-spices.jpg", width: 1200, height: 630, alt: "Melo's Spices — a world of flavour" }],
+    images: [{ url: "/images/hero-spices.webp", width: 1200, height: 630, alt: "Melo's Spices — a world of flavour" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Melo's Spices — A World of Flavour",
     description: "Authentic African spices and small-batch blends, milled fresh in Accra.",
-    images: ["/images/hero-spices.jpg"],
+    images: ["/images/hero-spices.webp"],
+  },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+    apple: [{ url: "/images/branding/chatbot/melos-chatbot-avatar.png" }],
   },
   robots: { index: true, follow: true },
 };
