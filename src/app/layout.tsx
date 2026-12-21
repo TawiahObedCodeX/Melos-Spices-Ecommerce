@@ -20,7 +20,7 @@ const dmSerif = DM_Serif_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
-    default: "Melo's Spices — A World of Flavour",
+    default: "mel's Spices — A World of Flavour",
     template: "%s | Melo's Spices",
   },
   description:
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     "African spices",
     "jollof spice",
     "suya spice",
-    "berbere",
+    "berber",
     "Ceylon cinnamon",
     "Tellicherry pepper",
     "Melo's Spices",
@@ -67,11 +67,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${dmSerif.variable}`}>
-      <body className="flex min-h-screen flex-col font-sans">
+    <html lang="en" className={`${manrope.variable} ${dmSerif.variable}`} suppressHydrationWarning>
+      <body className="flex min-h-screen flex-col font-sans" suppressHydrationWarning>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-white focus:shadow-soft"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-white focus:shadow-soft"
         >
           Skip to content
         </a>
