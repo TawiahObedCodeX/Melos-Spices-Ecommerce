@@ -13,32 +13,21 @@ import type { CartLine } from "@/lib/cart";
 import type { Quote } from "@/lib/pricing";
 import type { CheckoutInput } from "@/lib/validation/schemas";
 
-const TRANSITIONS: Record<string, string[]> = {
-  PENDING_PAYMENT: ["PAYMENT_PROCESSING", "PAID", "CANCELLED", "FAILED"],
-  PAYMENT_PROCESSING: ["PAID", "FAILED", "CANCELLED"],
-  PAID: ["CONFIRMED", "CANCELLED", "REFUND_REQUESTED"],
-  CONFIRMED: ["PROCESSING", "CANCELLED"],
-  PROCESSING: ["PACKED", "CANCELLED"],
-  PACKED: ["SHIPPED", "CANCELLED"],
-  SHIPPED: ["OUT_FOR_DELIVERY", "DELIVERED"],
-  OUT_FOR_DELIVERY: ["DELIVERED"],
-  DELIVERED: ["REFUND_REQUESTED"],
-  REFUND_REQUESTED: ["REFUNDED", "DELIVERED"],
-  CANCELLED: [],
-  REFUNDED: [],
-  FAILED: ["CANCELLED"],
-};
-
-const CUSTOMER_CANCELLABLE = new Set(["PENDING_PAYMENT", "PAID", "CONFIRMED", "PROCESSING"]);
+import {
+  canTransitionOrder,
+  customerCanCancelOrder,
+  isPaymentAmountMismatch,
+  paymentStatusAfterCancellation,
+} from "@/lib/orders.logic";
 
 type Mutator = { create: (row: unknown) => unknown };
 
 export function canTransition(from: string, to: string): boolean {
-  return (TRANSITIONS[from] ?? []).includes(to);
+  return canTransitionOrder(from, to);
 }
 
 export function customerCanCancel(status: string): boolean {
-  return CUSTOMER_CANCELLABLE.has(status);
+  return customerCanCancelOrder(status);
 }
 
 function randomSuffix(length = 5) {
@@ -81,7 +70,8 @@ export async function createOrder(params: {
 }): Promise<CreateOrderResult> {
   const { user, input, cart, quote } = params;
   if (cart.length === 0) throw conflict("Your cart is empty.");
-  if (quote.items.length !== cart.length) throw conflict("Your cart changed. Please review it again.");
+  if (quote.items.length !== cart.length)
+    throw conflict("Your cart changed. Please review it again.");
 
   const shipping = await db.orm.public.ShippingMethod.where({ id: input.shippingMethodId })
     .select("id", "isPickup")
@@ -128,7 +118,9 @@ export async function createOrder(params: {
           .build(),
       );
       if (updated.affectedRows === 0) {
-        throw conflict(`${item.name} (${item.variantName}) just sold out. Please adjust your cart.`);
+        throw conflict(
+          `${item.name} (${item.variantName}) just sold out. Please adjust your cart.`,
+        );
       }
       const inventory = await tx.orm.public.Inventory.where({ variantId: item.variantId }).first();
       if (inventory) {
@@ -152,7 +144,8 @@ export async function createOrder(params: {
           .affectedCount()
           .build(),
       );
-      if (updated.affectedRows === 0) throw conflict("That coupon has just reached its usage limit.");
+      if (updated.affectedRows === 0)
+        throw conflict("That coupon has just reached its usage limit.");
     }
 
     const order = await tx.orm.public.Order.create({
@@ -232,9 +225,10 @@ export async function createOrder(params: {
         deletedAt: null,
       }).first();
       if (!existing) {
-        const count = await tx.orm.public.Address.where({ userId: user.id, deletedAt: null }).aggregate(
-          (a) => ({ count: a.count() }),
-        );
+        const count = await tx.orm.public.Address.where({
+          userId: user.id,
+          deletedAt: null,
+        }).aggregate((a) => ({ count: a.count() }));
         if (count.count < 10) {
           await tx.orm.public.Address.create({
             userId: user.id,
@@ -293,7 +287,10 @@ export async function releaseOrderReservation(orderId: string, note: string): Pr
     const order = await tx.orm.public.Order.where({ id: orderId }).include("items").first();
     if (!order || order.reservationReleased) return;
 
-    const claimed = await tx.orm.public.Order.where({ id: orderId, reservationReleased: false }).updateAndCount({
+    const claimed = await tx.orm.public.Order.where({
+      id: orderId,
+      reservationReleased: false,
+    }).updateAndCount({
       reservationReleased: true,
     });
     if (claimed === 0) return;
@@ -305,7 +302,9 @@ export async function releaseOrderReservation(orderId: string, note: string): Pr
           UPDATE "Inventory"
           SET "reserved" = GREATEST("reserved" - ${item.quantity}, 0)
           WHERE "variantId" = ${item.variantId}
-        `.affectedCount().build(),
+        `
+          .affectedCount()
+          .build(),
       );
       const inventory = await tx.orm.public.Inventory.where({ variantId: item.variantId }).first();
       if (inventory) {
@@ -336,7 +335,10 @@ async function deductInventoryForOrder(orderId: string, orderNumber: string) {
     // Only deduct once. reservationReleased is false while stock is reserved for an unpaid/undeducted order.
     if (!order || order.reservationReleased) return;
 
-    const claimed = await tx.orm.public.Order.where({ id: orderId, reservationReleased: false }).updateAndCount({
+    const claimed = await tx.orm.public.Order.where({
+      id: orderId,
+      reservationReleased: false,
+    }).updateAndCount({
       reservationReleased: true,
     });
     if (claimed === 0) return;
@@ -349,7 +351,9 @@ async function deductInventoryForOrder(orderId: string, orderNumber: string) {
           SET "quantity" = GREATEST("quantity" - ${item.quantity}, 0),
               "reserved" = GREATEST("reserved" - ${item.quantity}, 0)
           WHERE "variantId" = ${item.variantId}
-        `.affectedCount().build(),
+        `
+          .affectedCount()
+          .build(),
       );
       const inventory = await tx.orm.public.Inventory.where({ variantId: item.variantId }).first();
       if (inventory) {
@@ -450,24 +454,70 @@ export async function settlePayment(reference: string, verification: PaymentVeri
 
   const paidAmount = typeof verification.amount === "number" ? verification.amount : null;
   const expected = Number(payment.amount);
-  if (paidAmount !== null && Math.abs(paidAmount - expected) > 0.009) {
+  if (paidAmount !== null && isPaymentAmountMismatch(expected, paidAmount)) {
     logger.error("Payment amount mismatch", {
       reference,
       expected,
       received: paidAmount,
       orderId: payment.orderId,
     });
-    await db.orm.public.Payment.where({ id: payment.id }).update({
-      status: "FAILED",
-      failureReason: `Amount mismatch: expected ${expected}, received ${paidAmount}.`,
-      rawPayload: (verification.raw as never) ?? undefined,
+    await db.transaction(async (tx) => {
+      await tx.orm.public.Payment.where({ id: payment.id }).update({
+        status: "FAILED",
+        failureReason: `Amount mismatch: expected ${expected}, received ${paidAmount}.`,
+        rawPayload: (verification.raw as never) ?? undefined,
+      });
+      await tx.orm.public.Order.where({ id: payment.orderId }).update({
+        paymentStatus: "FAILED",
+        status: order.status === "PENDING_PAYMENT" ? "FAILED" : order.status,
+        statusHistory: (r) =>
+          r.create({
+            fromStatus: order.status,
+            toStatus: order.status === "PENDING_PAYMENT" ? "FAILED" : order.status,
+            note: "Payment amount did not match the order total.",
+          }),
+      });
     });
+    await releaseOrderReservation(
+      payment.orderId,
+      "Payment amount mismatch — reservation released",
+    );
     throw new AppError("The payment amount did not match the order total.", {
       status: 422,
       code: "PAYMENT_MISMATCH",
     });
   }
-  if (verification.currency && verification.currency.toUpperCase() !== payment.currency.toUpperCase()) {
+  if (
+    verification.currency &&
+    verification.currency.toUpperCase() !== payment.currency.toUpperCase()
+  ) {
+    logger.error("Payment currency mismatch", {
+      reference,
+      expected: payment.currency,
+      received: verification.currency,
+      orderId: payment.orderId,
+    });
+    await db.transaction(async (tx) => {
+      await tx.orm.public.Payment.where({ id: payment.id }).update({
+        status: "FAILED",
+        failureReason: `Currency mismatch: expected ${payment.currency}, received ${verification.currency}.`,
+        rawPayload: (verification.raw as never) ?? undefined,
+      });
+      await tx.orm.public.Order.where({ id: payment.orderId }).update({
+        paymentStatus: "FAILED",
+        status: order.status === "PENDING_PAYMENT" ? "FAILED" : order.status,
+        statusHistory: (r) =>
+          r.create({
+            fromStatus: order.status,
+            toStatus: order.status === "PENDING_PAYMENT" ? "FAILED" : order.status,
+            note: "Payment currency did not match the order currency.",
+          }),
+      });
+    });
+    await releaseOrderReservation(
+      payment.orderId,
+      "Payment currency mismatch — reservation released",
+    );
     throw new AppError("The payment currency did not match the order currency.", {
       status: 422,
       code: "PAYMENT_MISMATCH",
@@ -501,7 +551,9 @@ export async function settlePayment(reference: string, verification: PaymentVeri
           note: "Payment verified with Paystack",
         }),
     });
-    await tx.orm.public.CartItem.where((ci) => ci.cart.some({ userId: order.userId })).deleteAndCount();
+    await tx.orm.public.CartItem.where((ci) =>
+      ci.cart.some({ userId: order.userId }),
+    ).deleteAndCount();
   });
 
   if (!claimedSuccess) {
@@ -581,8 +633,9 @@ export async function transitionOrder(params: {
   if (toStatus === "CANCELLED") {
     data.cancelledAt = now;
     data.cancellationReason = cancellationReason ?? null;
-    data.paymentStatus =
-      order.paymentStatus === "SUCCEEDED" ? "REFUNDED" : order.paymentStatus === "PENDING" ? "ABANDONED" : order.paymentStatus;
+    // Never mark a captured payment as refunded automatically. Refunds must be
+    // recorded through the refund workflow so finance/audit records stay truthful.
+    data.paymentStatus = paymentStatusAfterCancellation(order.paymentStatus);
   }
 
   await db.transaction(async (tx) => {
@@ -645,7 +698,7 @@ export async function cancelOrderByCustomer(params: {
   orderId: string;
   user: SessionUser;
   reason: string;
-}) {
+}): Promise<{ paymentWasCaptured: boolean }> {
   const order = await db.orm.public.Order.where({ id: params.orderId }).first();
   if (!order) throw notFound("Order not found.");
   if (order.userId !== params.user.id) throw forbidden("This is not your order.");
@@ -658,6 +711,9 @@ export async function cancelOrderByCustomer(params: {
       status: "CANCELLED",
       cancelledAt: new Date(),
       cancellationReason: params.reason,
+      // Abandon only unpaid/processing intents. Captured payments remain SUCCEEDED
+      // until an explicit refund record/process is completed.
+      paymentStatus: paymentStatusAfterCancellation(order.paymentStatus),
       statusHistory: (r) =>
         r.create({
           fromStatus: order.status,
@@ -671,9 +727,6 @@ export async function cancelOrderByCustomer(params: {
   await db.orm.public.Payment.where({ orderId: order.id })
     .where((p) => p.status.in(["PENDING", "PROCESSING"]))
     .updateAndCount({ status: "ABANDONED" });
-  if (order.paymentStatus === "SUCCEEDED") {
-    await db.orm.public.Order.where({ id: order.id }).update({ paymentStatus: "REFUNDED" });
-  }
   await notifyOrderStatus({
     orderId: order.id,
     orderNumber: order.orderNumber,
@@ -690,6 +743,11 @@ export async function cancelOrderByCustomer(params: {
     entityId: order.id,
     metadata: { reason: params.reason },
   });
+
+  return {
+    paymentWasCaptured:
+      order.paymentStatus === "SUCCEEDED" || order.paymentStatus === "PARTIALLY_REFUNDED",
+  };
 }
 
 export async function getOrderForUser(orderId: string, user: SessionUser) {

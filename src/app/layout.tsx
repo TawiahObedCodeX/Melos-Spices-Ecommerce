@@ -20,7 +20,7 @@ const dmSerif = DM_Serif_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
-    default: "mel's Spices — A World of Flavour",
+    default: "Melo's Spices — A World of Flavour",
     template: "%s | Melo's Spices",
   },
   description:
@@ -43,7 +43,14 @@ export const metadata: Metadata = {
     title: "Melo's Spices — A World of Flavour",
     description:
       "Authentic African spices, single-origin whole spices and small-batch blends, milled fresh in Accra.",
-    images: [{ url: "/images/hero-spices.webp", width: 1200, height: 630, alt: "Melo's Spices — a world of flavour" }],
+    images: [
+      {
+        url: "/images/hero-spices.webp",
+        width: 1200,
+        height: 630,
+        alt: "Melo's Spices — a world of flavour",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -71,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col font-sans" suppressHydrationWarning>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-white focus:shadow-soft"
+          className="focus:bg-primary focus:shadow-soft sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-full focus:px-4 focus:py-2 focus:text-white"
         >
           Skip to content
         </a>

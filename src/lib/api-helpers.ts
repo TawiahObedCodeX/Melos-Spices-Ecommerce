@@ -1,6 +1,7 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import type { ZodTypeAny, z } from "zod";
+import { appUrl } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { rateLimit } from "@/lib/security/rate-limit";
 
@@ -19,7 +20,10 @@ export function enforceRateLimit(request: Request, scope: string, limit: number,
   }
 }
 
-export async function readJson<S extends ZodTypeAny>(request: Request, schema: S): Promise<z.infer<S>> {
+export async function readJson<S extends ZodTypeAny>(
+  request: Request,
+  schema: S,
+): Promise<z.infer<S>> {
   let body: unknown;
   try {
     body = await request.json();
@@ -34,12 +38,50 @@ export function noStore<T>(response: NextResponse<T>): NextResponse<T> {
   return response;
 }
 
+function normalizeOrigin(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
 export function requestOriginAllowed(request: NextRequest): boolean {
-  const origin = request.headers.get("origin");
+  const origin = normalizeOrigin(request.headers.get("origin"));
   if (!origin) return true;
-  const host = request.headers.get("host");
-  const proto = request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol.replace(":", "");
-  const expected = `${proto}://${host}`;
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
-  return origin === expected || origin === configured;
+
+  const configured = normalizeOrigin(appUrl);
+  if (configured && origin === configured) return true;
+
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!host) return false;
+
+  const protoHeader =
+    request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol.replace(":", "");
+  const protos = protoHeader
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  for (const proto of protos) {
+    const expected = normalizeOrigin(`${proto}://${host}`);
+    if (expected && origin === expected) return true;
+  }
+
+  try {
+    const originUrl = new URL(origin);
+    const hostUrl = new URL(`http://${host}`);
+    const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
+    if (
+      localHosts.has(originUrl.hostname) &&
+      localHosts.has(hostUrl.hostname) &&
+      originUrl.port === hostUrl.port
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+
+  return false;
 }

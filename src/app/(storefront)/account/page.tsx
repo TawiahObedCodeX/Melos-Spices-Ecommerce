@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Bell, Heart, MapPin, Package, Sparkles } from "lucide-react";
+import { ArrowRight, Bell, Heart, MapPin, Package } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { Badge, EmptyState, Stat } from "@/components/ui/card";
@@ -184,7 +184,6 @@ export default async function AccountOverviewPage() {
 
         <section className="rounded-[1.25rem] border border-border bg-surface p-6 shadow-soft">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-accent" />
             <h2 className="font-display text-lg text-forest">Quick links</h2>
           </div>
           <ul className="mt-3 space-y-2 text-[13px]">

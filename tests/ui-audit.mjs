@@ -17,11 +17,6 @@ const pages = [
 
 const browser = await chromium.launch();
 
-function describe(el) {
-  const cls = (el.className && typeof el.className === "string" ? el.className : "").split(/\s+/).slice(0, 5).join(".");
-  return `${el.tagName.toLowerCase()}${cls ? "." + cls : ""}`;
-}
-
 for (const [label, viewport] of [
   ["desktop", { width: 1440, height: 1000 }],
   ["mobile", { width: 390, height: 844 }],
@@ -45,8 +40,16 @@ for (const [label, viewport] of [
         .slice(0, 12)
         .map((el) => {
           const r = el.getBoundingClientRect();
-          const cls = (typeof el.className === "string" ? el.className : "").split(/\s+/).slice(0, 6).join(".");
-          return { el: el.tagName.toLowerCase() + (cls ? "." + cls : ""), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) };
+          const cls = (typeof el.className === "string" ? el.className : "")
+            .split(/\s+/)
+            .slice(0, 6)
+            .join(".");
+          return {
+            el: el.tagName.toLowerCase() + (cls ? "." + cls : ""),
+            left: Math.round(r.left),
+            right: Math.round(r.right),
+            width: Math.round(r.width),
+          };
         });
 
       const clipped = [...document.querySelectorAll("body *")]
@@ -60,7 +63,10 @@ for (const [label, viewport] of [
         .slice(0, 12)
         .map((el) => ({
           el: (() => {
-            const cls = (typeof el.className === "string" ? el.className : "").split(/\s+/).slice(0, 5).join(".");
+            const cls = (typeof el.className === "string" ? el.className : "")
+              .split(/\s+/)
+              .slice(0, 5)
+              .join(".");
             return `${el.tagName.toLowerCase()}${cls ? "." + cls : ""}`;
           })(),
           text: el.textContent.trim().slice(0, 40),
@@ -85,13 +91,24 @@ for (const [label, viewport] of [
         overflow,
         clipped,
         badImages,
-        header: headerRect ? { height: Math.round(headerRect.height), bottom: Math.round(headerRect.bottom) } : null,
+        header: headerRect
+          ? { height: Math.round(headerRect.height), bottom: Math.round(headerRect.bottom) }
+          : null,
         mainTop: main ? Math.round(main.getBoundingClientRect().top) : null,
         mainChildren: main
           ? [...main.children].slice(0, 8).map((el) => {
               const r = el.getBoundingClientRect();
-              const cls = (typeof el.className === "string" ? el.className : "").split(/\s+/).slice(0, 4).join(".");
-              return { el: el.tagName.toLowerCase() + (cls ? "." + cls : ""), top: Math.round(r.top), height: Math.round(r.height), left: Math.round(r.left), width: Math.round(r.width) };
+              const cls = (typeof el.className === "string" ? el.className : "")
+                .split(/\s+/)
+                .slice(0, 4)
+                .join(".");
+              return {
+                el: el.tagName.toLowerCase() + (cls ? "." + cls : ""),
+                top: Math.round(r.top),
+                height: Math.round(r.height),
+                left: Math.round(r.left),
+                width: Math.round(r.width),
+              };
             })
           : [],
       };

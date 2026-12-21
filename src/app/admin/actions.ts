@@ -93,7 +93,8 @@ export async function updateOrderStatusAction(formData: FormData) {
       toStatus: status,
       actor,
       note,
-      cancellationReason: status === "CANCELLED" ? text(formData, "cancellationReason") || note : undefined,
+      cancellationReason:
+        status === "CANCELLED" ? text(formData, "cancellationReason") || note : undefined,
     });
     await audit({
       actorId: actor.id,
@@ -120,7 +121,8 @@ export async function createRefundAction(formData: FormData) {
 
   try {
     if (!orderId) throw new AppError("Choose an order.", { status: 422 });
-    if (Number(amount) <= 0) throw new AppError("Refund amount must be greater than zero.", { status: 422 });
+    if (Number(amount) <= 0)
+      throw new AppError("Refund amount must be greater than zero.", { status: 422 });
     if (reason.length < 3) throw new AppError("Add a reason for the refund.", { status: 422 });
 
     const order = await db.orm.public.Order.where({ id: orderId })
@@ -136,7 +138,9 @@ export async function createRefundAction(formData: FormData) {
       .aggregate((a) => ({ sum: a.sum("amount") }));
     const already = Number(existing.sum ?? 0);
     if (already + Number(amount) > Number(order.grandTotal)) {
-      throw new AppError("This refund would exceed the remaining refundable balance.", { status: 422 });
+      throw new AppError("This refund would exceed the remaining refundable balance.", {
+        status: 422,
+      });
     }
 
     await db.transaction(async (tx) => {
@@ -195,22 +199,20 @@ export async function updateRefundStatusAction(formData: FormData) {
       .first();
     if (!refund) throw new AppError("Refund not found.", { status: 404 });
 
+    let completedCoversFullAmount = false;
     if (status === "COMPLETED") {
-      // Only mark an order refunded when it was actually paid and the full paid amount is covered.
-      if (refund.order?.paymentStatus !== "SUCCEEDED") {
-        throw new AppError("Only paid orders can be marked as refunded.", { status: 422 });
+      // Only mark an order refunded when it was actually captured/paid.
+      // Partial refunds are supported by marking paymentStatus as PARTIALLY_REFUNDED.
+      if (!["SUCCEEDED", "PARTIALLY_REFUNDED"].includes(refund.order?.paymentStatus ?? "")) {
+        throw new AppError("Only captured/paid orders can be marked as refunded.", { status: 422 });
       }
-      const paidAmount = Number(refund.payment?.amount ?? refund.order.grandTotal);
-      const completed = await db.orm.public.Refund.where({ orderId: refund.orderId, status: "COMPLETED" }).aggregate(
-        (a) => ({ sum: a.sum("amount") }),
-      );
+      const paidAmount = Number(refund.payment?.amount ?? refund.order?.grandTotal ?? 0);
+      const completed = await db.orm.public.Refund.where({
+        orderId: refund.orderId,
+        status: "COMPLETED",
+      }).aggregate((a) => ({ sum: a.sum("amount") }));
       const already = Number(completed.sum ?? 0);
-      if (already + Number(refund.amount) + 0.009 < paidAmount) {
-        throw new AppError(
-          "This refund does not cover the full paid amount. Record the remaining refund before marking the order as refunded.",
-          { status: 422 },
-        );
-      }
+      completedCoversFullAmount = already + Number(refund.amount) + 0.009 >= paidAmount;
     }
 
     const updated = await db.orm.public.Refund.where({ id: refundId }).update({
@@ -223,7 +225,7 @@ export async function updateRefundStatusAction(formData: FormData) {
     if (status === "COMPLETED" && refund.order) {
       await db.orm.public.Order.where({ id: refund.orderId }).update({
         status: "REFUNDED",
-        paymentStatus: "REFUNDED",
+        paymentStatus: completedCoversFullAmount ? "REFUNDED" : "PARTIALLY_REFUNDED",
       });
     }
 
@@ -305,14 +307,19 @@ export async function saveProductAction(formData: FormData) {
       countryOfOrigin: text(formData, "countryOfOrigin") || "Ghana",
       netWeight: text(formData, "netWeight"),
       basePrice: numberValue(formData, "basePrice", 0),
-      compareAtPrice: text(formData, "compareAtPrice") ? numberValue(formData, "compareAtPrice", 0) : null,
+      compareAtPrice: text(formData, "compareAtPrice")
+        ? numberValue(formData, "compareAtPrice", 0)
+        : null,
       status: text(formData, "status") || "DRAFT",
       isFeatured: checkbox(formData, "isFeatured"),
       isBestSeller: checkbox(formData, "isBestSeller"),
       seoTitle: text(formData, "seoTitle"),
       seoDescription: text(formData, "seoDescription"),
       tags: parseJsonArray(formData.get("tags")),
-      images: parseJsonArray(formData.get("images")).map((url) => ({ url, alt: text(formData, "name") })),
+      images: parseJsonArray(formData.get("images")).map((url) => ({
+        url,
+        alt: text(formData, "name"),
+      })),
       variants: [
         {
           name: text(formData, "variantName") || "Default",
@@ -361,7 +368,9 @@ export async function saveProductAction(formData: FormData) {
         await tx.orm.public.ProductVariant.where({ productId: id })
           .where((v) => v.sku.neq(input.variants[0]?.sku ?? ""))
           .deleteAndCount();
-        await tx.execute(tx.raw.sql`DELETE FROM "_ProductTags" WHERE "A" = ${id}`.affectedCount().build());
+        await tx.execute(
+          tx.raw.sql`DELETE FROM "_ProductTags" WHERE "A" = ${id}`.affectedCount().build(),
+        );
       } else {
         record = await tx.orm.public.Product.create(data);
       }
@@ -605,7 +614,9 @@ export async function saveCouponAction(formData: FormData) {
       type: text(formData, "type"),
       value: numberValue(formData, "value", 0),
       scope: text(formData, "scope") || "ORDER",
-      minOrderAmount: text(formData, "minOrderAmount") ? numberValue(formData, "minOrderAmount", 0) : null,
+      minOrderAmount: text(formData, "minOrderAmount")
+        ? numberValue(formData, "minOrderAmount", 0)
+        : null,
       maxDiscountAmount: text(formData, "maxDiscountAmount")
         ? numberValue(formData, "maxDiscountAmount", 0)
         : null,
@@ -625,7 +636,9 @@ export async function saveCouponAction(formData: FormData) {
       value: roundMoney(input.value).toString(),
       scope: input.scope as never,
       minOrderAmount: input.minOrderAmount ? roundMoney(input.minOrderAmount).toString() : null,
-      maxDiscountAmount: input.maxDiscountAmount ? roundMoney(input.maxDiscountAmount).toString() : null,
+      maxDiscountAmount: input.maxDiscountAmount
+        ? roundMoney(input.maxDiscountAmount).toString()
+        : null,
       startsAt: new Date(input.startsAt),
       endsAt: input.endsAt ? new Date(input.endsAt) : null,
       usageLimit: input.usageLimit ?? null,
@@ -696,6 +709,9 @@ export async function moderateReviewAction(formData: FormData) {
       moderationNote: note ?? null,
     });
     if (!review) throw new AppError("Review not found.", { status: 404 });
+
+    // Recompute public rating from APPROVED, non-deleted reviews only.
+    // Pending/rejected reviews must never influence storefront ratings.
     const aggregate = await db.orm.public.ProductReview.where({
       productId: review.productId,
       status: "APPROVED",
@@ -937,7 +953,10 @@ export async function createStaffAction(formData: FormData) {
     ok(returnTo, "Staff account created.");
   } catch (error) {
     if ((error as { sqlState?: string }).sqlState === "23505") {
-      fail(returnTo, new AppError("A user or role with that value already exists.", { status: 409 }));
+      fail(
+        returnTo,
+        new AppError("A user or role with that value already exists.", { status: 409 }),
+      );
     }
     fail(returnTo, error);
   }

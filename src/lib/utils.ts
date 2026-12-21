@@ -81,6 +81,15 @@ export function initials(name: string): string {
     .join("");
 }
 
+/**
+ * Builds an absolute URL using the configured public app URL.
+ * Do not derive security-sensitive links (email verification/reset, payment
+ * callbacks) from request headers; host headers can be spoofed.
+ *
+ * NOTE: This reads NEXT_PUBLIC_APP_URL directly (not the server-only env module)
+ * so it can be imported by shared utility consumers without pulling server-only
+ * dependencies into client bundles. Server code should prefer the validated env.
+ */
 export function absoluteUrl(path: string): string {
   const base = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;

@@ -57,6 +57,13 @@ export const isProduction = env.NODE_ENV === "production";
 export const isDevelopment = env.NODE_ENV === "development";
 export const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
 
+/**
+ * Trusted public origin derived from the configured app URL.
+ * Use this for server-side origin checks and link generation; never trust
+ * request Host/Origin headers alone for security-sensitive flows.
+ */
+export const appOrigin = new URL(appUrl).origin;
+
 export const paystackConfigured = Boolean(env.PAYSTACK_SECRET_KEY);
 export const emailConfigured = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASSWORD);
 export const aiConfigured = Boolean(env.OPENAI_API_KEY);

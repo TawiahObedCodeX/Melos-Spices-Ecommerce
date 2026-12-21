@@ -13,7 +13,6 @@ import {
   Search,
   ShoppingBag,
   ShoppingCart,
-  Sparkles,
   Truck,
   User,
   X,
@@ -231,7 +230,6 @@ export function SiteHeader({
                             ))}
                           </div>
                           <div className="relative m-1 flex flex-col justify-between overflow-hidden rounded-xl bg-sand p-5 text-forest">
-                            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
                             <div className="mt-6">
                               <p className="font-display text-xl leading-tight">The full collection</p>
                               <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
@@ -320,7 +318,7 @@ export function SiteHeader({
                           <button
                             type="button"
                             onClick={logout}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm text-primary transition-colors hover:bg-primary/[0.06]"
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm text-primary transition-colors hover:bg-primary/6"
                           >
                             <LogOut className="h-4 w-4" /> Sign out
                           </button>

@@ -4,6 +4,7 @@ import { verifyWebhookSignature } from "@/lib/paystack";
 import { settlePayment } from "@/lib/orders";
 import { fromPesewas } from "@/lib/money";
 import { audit } from "@/lib/auth/audit";
+import { AppError } from "@/lib/errors";
 
 interface PaystackEvent {
   event: string;
@@ -63,6 +64,12 @@ export async function POST(request: Request) {
     logger.error("Paystack webhook processing failed", {
       error: error instanceof Error ? error.message : String(error),
     });
+    // Amount/currency mismatches are non-retryable business conflicts: we've
+    // already recorded the failure and released reservation. Acknowledge so
+    // Paystack does not retry forever; ops can reconcile from logs/audit.
+    if (error instanceof AppError && error.code === "PAYMENT_MISMATCH") {
+      return NextResponse.json({ received: true, warning: error.code });
+    }
     // Returning 500 lets Paystack retry; settlement is idempotent.
     return NextResponse.json({ error: "Webhook processing failed." }, { status: 500 });
   }

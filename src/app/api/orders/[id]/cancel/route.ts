@@ -17,8 +17,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const user = await requireApiUser();
     const { id } = await context.params;
     const input = await readJson(request, schema);
-    await cancelOrderByCustomer({ orderId: id, user, reason: input.reason });
-    return NextResponse.json({ ok: true, message: "Order cancelled. Reserved stock has been released." });
+    const result = await cancelOrderByCustomer({ orderId: id, user, reason: input.reason });
+    return NextResponse.json({
+      ok: true,
+      message: result.paymentWasCaptured
+        ? "Order cancelled. A captured payment remains on record and will need refund processing by our team."
+        : "Order cancelled. Any reserved stock has been released.",
+    });
   } catch (error) {
     return errorResponse(error);
   }
