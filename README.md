@@ -1,9 +1,20 @@
 # Melo's Spices
 
-A production-oriented, full-stack e-commerce platform for **Melo's Spices**, a premium
-botanical spice merchant in Ghana. It includes a customer storefront, account area, secure
-authentication, cart and checkout, Paystack integration, order and inventory management, a
-grounded AI assistant, and a permission-gated admin workspace.
+Melo's Spices is a full-stack e-commerce web application for a premium botanical spice brand based in Ghana. It provides a complete online shopping experience for customers and an operations dashboard for managing the business.
+
+## About the Project
+
+This project was built as a practical, real-world commerce platform that covers both the customer-facing store and the internal admin workflow.
+
+### What the platform includes
+
+- **Customer storefront:** Browse the spice catalog, view product details and categories, search products, and learn about the brand.
+- **Shopping & checkout:** Add items to a cart, apply coupons, select shipping, and place orders with server-verified pricing.
+- **Payments:** Paystack integration for secure payment initialization, verification, and webhook handling.
+- **Customer accounts:** Registration/login, order history and invoices, wishlist, saved addresses, profile management, and support.
+- **Admin workspace:** Permission-gated dashboard for managing products, categories, inventory, orders, customers, coupons, shipping, content, and staff roles.
+- **AI assistant:** A grounded chatbot that answers store/product questions using approved data tools, with a safe fallback when no AI key is configured.
+- **Operational reliability:** Transactional order/inventory handling, audit logging, notification outbox tracking, and role-based access control.
 
 > **Status:** complete implementation, not a live-certified production deployment. Paystack,
 > SMTP and OpenAI require credentials and end-to-end verification. See
