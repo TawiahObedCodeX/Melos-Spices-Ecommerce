@@ -45,7 +45,7 @@ export const metadata: Metadata = {
       "Authentic African spices, single-origin whole spices and small-batch blends, milled fresh in Accra.",
     images: [
       {
-        url: "/images/hero-spices.webp",
+        url: "/images/melos/african-calabash.png",
         width: 1200,
         height: 630,
         alt: "Melo's Spices — a world of flavour",
@@ -56,12 +56,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Melo's Spices — A World of Flavour",
     description: "Authentic African spices and small-batch blends, milled fresh in Accra.",
-    images: ["/images/hero-spices.webp"],
+    images: ["/images/melos/african-calabash.png"],
   },
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    shortcut: ["/icon.svg"],
-    apple: [{ url: "/images/branding/chatbot/melos-chatbot-avatar.png" }],
+    icon: [{ url: "/icon.png", type: "image/png" }],
+    shortcut: ["/icon.png"],
+    apple: [{ url: "/images/melos/african-calabash.png" }],
   },
   robots: { index: true, follow: true },
 };

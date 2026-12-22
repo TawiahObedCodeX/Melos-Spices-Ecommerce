@@ -103,7 +103,7 @@ export default function AboutPage() {
 
           <div className="relative min-h-[340px] overflow-hidden rounded-[1.5rem] border border-border sm:min-h-[440px] lg:min-h-[600px]">
             <Image
-              src="/images/about-spices.webp"
+              src="/images/melos/ginger-garlic-mix.png"
               alt="Spices arranged on a table at Melo's Spices"
               fill
               priority
@@ -128,7 +128,7 @@ export default function AboutPage() {
         <div className="mt-12 grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div className="relative min-h-[360px] overflow-hidden rounded-[1.5rem] border border-border shadow-soft sm:min-h-[440px]">
             <Image
-              src="/images/story-cinnamon.webp"
+              src="/images/melos/rosemary-powder.png"
               alt="Cinnamon quills being handled in the Melo's Spices kitchen"
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"

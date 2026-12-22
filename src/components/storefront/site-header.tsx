@@ -145,11 +145,11 @@ export function SiteHeader({
       {/* Main navigation */}
       <div
         className={cn(
-          "border-b bg-background/96 backdrop-blur-md transition-all duration-300 supports-[backdrop-filter]:bg-background/88",
+          "border-b bg-background/96 backdrop-blur-md transition-all duration-300 supports-backdrop-filter:bg-background/88",
           scrolled ? "border-border shadow-soft" : "border-border/60",
         )}
       >
-        <div className="container grid h-[74px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[86px]">
+        <div className="container grid h-18.5 grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-21.5">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -202,14 +202,14 @@ export function SiteHeader({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-primary transition-transform duration-200",
+                        "absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-primary transition-transform duration-200",
                         active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
                       )}
                     />
                   </Link>
 
                   {hasMenu ? (
-                    <div className="pointer-events-none absolute left-1/2 top-full z-50 w-[480px] -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+                    <div className="pointer-events-none absolute left-1/2 top-full z-50 w-120 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
                       <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2 shadow-lift">
                         <div className="grid grid-cols-[1.1fr_0.9fr] gap-1">
                           <div className="p-2">
@@ -264,7 +264,7 @@ export function SiteHeader({
               aria-label="Search"
               aria-expanded={searchOpen}
             >
-              <Search className="h-[18px] w-[18px]" />
+              <Search className="h-4.5 w-4.5" />
             </button>
 
             <div className="relative hidden sm:block">
@@ -278,8 +278,8 @@ export function SiteHeader({
                 aria-label="Account menu"
                 aria-expanded={accountOpen}
               >
-                <User className="h-[18px] w-[18px]" />
-                <span className="hidden max-w-[96px] truncate text-[12px] font-medium text-forest/75 xl:block">
+                <User className="h-4.5 w-4.5" />
+                <span className="hidden max-w-24 truncate text-[12px] font-medium text-forest/75 xl:block">
                   {user ? user.name.split(" ")[0] : "Account"}
                 </span>
                 <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", accountOpen && "rotate-180")} />
@@ -347,7 +347,7 @@ export function SiteHeader({
               className="hidden h-10 w-10 items-center justify-center rounded-full text-forest transition-colors hover:bg-primary/5 hover:text-primary sm:inline-flex"
               aria-label="Wishlist"
             >
-              <Heart className="h-[18px] w-[18px]" />
+              <Heart className="h-4.5 w-4.5" />
             </Link>
 
             <span className="mx-1 hidden h-6 w-px bg-border/80 lg:block" aria-hidden="true" />
@@ -357,12 +357,12 @@ export function SiteHeader({
               className="group relative ml-0.5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-3.5 text-white shadow-soft transition-all hover:bg-primary-700"
               aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
             >
-              <ShoppingCart className="h-[18px] w-[18px]" />
+              <ShoppingCart className="h-4.5 w-4.5" />
               <span className="hidden text-[12px] font-semibold tracking-wide sm:inline">Cart</span>
               <span
                 key={count}
                 className={cn(
-                  "inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none",
+                  "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none",
                   count > 0 ? "animate-cart-pop bg-white text-primary" : "bg-white/20 text-white",
                 )}
               >
@@ -408,7 +408,7 @@ export function SiteHeader({
       {/* Mobile drawer */}
       <div
         className={cn(
-          "fixed inset-0 z-[60] lg:hidden",
+          "fixed inset-0 z-60 lg:hidden",
           menuOpen ? "pointer-events-auto" : "pointer-events-none",
         )}
         aria-hidden={!menuOpen}
@@ -428,7 +428,7 @@ export function SiteHeader({
           aria-modal="true"
           aria-label="Site menu"
           className={cn(
-            "absolute inset-y-0 left-0 flex w-[86%] max-w-[370px] flex-col bg-background shadow-lift transition-transform duration-300 ease-out",
+            "absolute inset-y-0 left-0 flex w-[86%] max-w-92.5 flex-col bg-background shadow-lift transition-transform duration-300 ease-out",
             menuOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >

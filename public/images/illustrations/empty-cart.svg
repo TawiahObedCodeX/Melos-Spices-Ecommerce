@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="Empty spice basket">
-  <circle cx="120" cy="120" r="104" fill="#F8F4EC"/>
-  <circle cx="120" cy="120" r="88" fill="none" stroke="#E8E1D5" stroke-width="2" stroke-dasharray="6 8"/>
-  <path d="M68 96h104l-10 82H78L68 96Z" fill="#263C2D" fill-opacity=".08" stroke="#263C2D" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M96 98c0-16 11-29 24-29s24 13 24 29" fill="none" stroke="#A3452D" stroke-width="4" stroke-linecap="round"/>
-  <g fill="#D5A447"><circle cx="105" cy="126" r="6"/><circle cx="128" cy="140" r="5"/><circle cx="116" cy="158" r="4"/></g>
-  <path d="M88 188h64" stroke="#405B43" stroke-width="3" stroke-linecap="round"/>
-</svg>

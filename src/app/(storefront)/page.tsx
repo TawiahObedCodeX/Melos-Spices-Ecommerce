@@ -73,7 +73,8 @@ export default async function HomePage() {
   ]);
 
   const heroProduct = featured.find((product) => product.imageUrl) ?? bestSellers[0] ?? null;
-  const heroImage = heroProduct?.imageUrl ?? "/images/hero-spices.webp";
+  const heroImage = "/images/melos/african-calabash.png";
+  const heroProductImage = heroProduct?.imageUrl ?? "/images/melos/ginger-garlic-mix.png";
   const secondaryCategoryImages = new Map(
     categories.map((category) => [category.slug, category.imageUrl]),
   );
@@ -177,11 +178,9 @@ export default async function HomePage() {
                   href={`/product/${heroProduct.slug}`}
                   className="group flex items-center gap-4 rounded-2xl border border-border bg-surface/96 p-4 shadow-lift backdrop-blur transition-transform duration-300 hover:-translate-y-1"
                 >
-                  {heroProduct.imageUrl ? (
-                    <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-sand">
-                      <Image src={heroProduct.imageUrl} alt="" fill sizes="80px" className="object-cover" />
+                  <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-sand">
+                      <Image src={heroProductImage} alt="" fill sizes="80px" className="object-cover" />
                     </span>
-                  ) : null}
                   <span className="min-w-0">
                     <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Featured spice</span>
                     <span className="mt-1 block truncate font-display text-[22px] leading-tight text-forest">{heroProduct.name}</span>
@@ -294,7 +293,7 @@ export default async function HomePage() {
           <div className="relative mx-auto w-full max-w-[540px]">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-soft">
               <Image
-                src="/images/story-cinnamon.webp"
+                src="/images/melos/ginger-powder.png"
                 alt="Warm spices and botanicals prepared with care"
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
@@ -304,7 +303,7 @@ export default async function HomePage() {
             <div className="absolute -bottom-6 -right-2 w-[44%] overflow-hidden rounded-[1.25rem] border-[6px] border-sand bg-surface shadow-lift sm:-right-6">
               <div className="relative aspect-square">
                 <Image
-                  src={secondaryCategoryImages.get("whole-spices") ?? "/images/about-spices.webp"}
+                  src={secondaryCategoryImages.get("ground-spices") ?? "/images/melos/turmeric-mix.png"}
                   alt="Whole spices from the Melo's collection"
                   fill
                   sizes="220px"
@@ -385,7 +384,7 @@ export default async function HomePage() {
               </div>
               <div className="relative min-h-[300px] bg-sand lg:min-h-full">
                 <Image
-                  src={primaryPromo?.bannerImage ?? "/images/products/jollof-blend.webp"}
+                  src={primaryPromo?.bannerImage ?? "/images/melos/african-calabash.png"}
                   alt={primaryPromo?.name ?? "Featured Melo's Spices collection"}
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"

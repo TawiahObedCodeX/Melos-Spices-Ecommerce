@@ -103,7 +103,7 @@ export function ChatWidget({ authed, initialOpen = false }: { authed: boolean; i
         <div className="fixed bottom-24 right-4 z-50 flex h-[540px] max-h-[calc(100dvh-7rem)] w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-lift">
           <div className="flex items-center gap-2.5 border-b border-border bg-forest px-4 py-3.5 text-white">
             <span className="relative h-8 w-8 overflow-hidden rounded-full border border-cream/40 bg-background/15">
-              <Image src="/images/branding/chatbot/melos-chatbot-avatar.png" alt="" fill sizes="32px" className="object-cover" />
+              <Image src="/images/melos/african-calabash.png" alt="" fill sizes="32px" className="object-cover" />
             </span>
             <div>
               <p className="text-sm font-semibold">Ask Melo</p>

@@ -1,3 +1,4 @@
+<!-- MELOS-ASSET REPLACEMENT NOTE: Old image assets were replaced by /public/images/melos/* sourced from /public/Melos asset on 2026-12-21. Paths below may be historical. -->
 # Image Asset Manifest
 
 Status legend: Integrated = referenced by code/seed/metadata. Retained = kept for compatibility but not canonical.

@@ -5,7 +5,7 @@ export function NotFoundContent() {
   return (
     <div className="container flex max-w-2xl flex-col items-center py-20 text-center">
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-forest/8 text-forest">
-        <Image src="/images/illustrations/empty-search.svg" alt="" width={64} height={64} className="h-16 w-16" />
+        <Image src="/images/melos/ginger-garlic-mix.png" alt="" width={96} height={96} className="h-24 w-24 rounded-2xl object-cover" />
       </span>
       <p className="mt-6 eyebrow">404 — page not found</p>
       <h1 className="mt-2 font-display text-[36px] leading-tight text-forest sm:text-[44px]">

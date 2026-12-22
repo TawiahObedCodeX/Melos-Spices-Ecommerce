@@ -68,7 +68,7 @@ export function WishlistGrid({ items }: { items: WishlistEntry[] }) {
       <EmptyState
         title="Your wishlist is empty"
         description="Tap the heart on any spice to keep it here for later."
-        icon={<Image src="/images/illustrations/empty-cart.svg" alt="" width={64} height={64} className="h-16 w-16" />}
+        icon={<Image src="/images/melos/ginger-garlic-mix.png" alt="" width={96} height={96} className="h-24 w-24 rounded-2xl object-cover" />}
         action={
           <Link href="/shop" className="rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-white">
             Find something you love

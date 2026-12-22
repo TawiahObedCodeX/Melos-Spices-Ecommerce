@@ -69,7 +69,7 @@ export function CartView({
       <EmptyState
         title="Your cart is empty"
         description="Start with a jar of something that still smells alive."
-        icon={<Image src="/images/illustrations/empty-cart.svg" alt="" width={64} height={64} className="h-16 w-16" />}
+        icon={<Image src="/images/melos/ginger-garlic-mix.png" alt="" width={96} height={96} className="h-24 w-24 rounded-2xl object-cover" />}
         action={
           <Link href="/shop" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-700">
             Shop the collection

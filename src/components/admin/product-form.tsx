@@ -288,7 +288,7 @@ export function ProductForm({
               <summary className="cursor-pointer text-[12px] font-medium text-muted-foreground hover:text-forest">Advanced: paste image URLs/paths</summary>
               <div className="mt-2">
                 <label className={labelClass} htmlFor="images">Image URLs (one per line)</label>
-                <textarea id="images" rows={3} className="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-[13px] focus:border-primary focus:outline-none" placeholder="/images/products/black-pepper.webp" value={values.images} onChange={(e) => update("images", e.target.value)} />
+                <textarea id="images" rows={3} className="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-[13px] focus:border-primary focus:outline-none" placeholder="/images/melos/black-pepper.png" value={values.images} onChange={(e) => update("images", e.target.value)} />
               </div>
             </details>
           </div>
